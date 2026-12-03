@@ -1,319 +1,532 @@
-<!doctype html>
-<html lang="en" data-brand="hues">
-  <head>
-    <meta charset="utf-8" />
-    <title>Netlify</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta
-      name="google-site-verification"
-      content="G4JqDTXMHpDyWoqIRwgw8PBqg-AncXqtdkHehcOR7kc"
-    />
-    <meta
-      name="description"
-      content="Create with AI or code, deploy instantly on production infrastructure. One platform to build and ship."
-    />
-    <meta property="og:title" content="Netlify" />
-    <meta
-      property="og:description"
-      content="Create with AI or code, deploy instantly on production infrastructure. One platform to build and ship."
-    />
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:image"
-      content="https://app.netlify.com/og-image-default-app.png"
-    />
-    <meta property="og:image:width" content="1800" />
-    <meta property="og:image:height" content="960" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="slack-app-id" content="A05P27DR8C8" />
-    <link
-      rel="preconnect"
-      href="https://featureflags.netlify.com"
-      crossorigin
-    />
-    <link
-      rel="preconnect"
-      href="https://screenshot-proxy.netlify.app"
-      crossorigin
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="https://www.netlify.com/v3/static/favicon/apple-touch-icon.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon-prod-remote-default-hues-16x16.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/favicon-prod-remote-default-hues-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="48x48"
-      href="/favicon-prod-remote-default-hues-48x48.png"
-    />
-    <script src="https://www.google.com/recaptcha/enterprise.js?render=6Lfj2-EtAAAAAABMy0F1oAGRPQOCTZhnt1KQ7Xat" async defer nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE"></script>
-    <script type="module" crossorigin src="/assets/index-D8zxc2vq.js" nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE"></script>
-    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BCiCTKAo.js">
-    <link rel="modulepreload" crossorigin href="/assets/react.vendor-B8yd6wBz.js">
-    <link rel="modulepreload" crossorigin href="/assets/routerRedux.vendor-DftIFRkH.js">
-    <link rel="modulepreload" crossorigin href="/assets/monitoring.vendor-B-M4vSB2.js">
-    <link rel="modulepreload" crossorigin href="/assets/reactUiUtilities.vendor-BY5NGTQ5.js">
-    <link rel="modulepreload" crossorigin href="/assets/immutable.vendor-Bh1Ko7iv.js">
-    <link rel="modulepreload" crossorigin href="/assets/lodash.vendor-4yw-FJIB.js">
-    <link rel="modulepreload" crossorigin href="/assets/markdown.vendor-DPIsCoGn.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-Su9N-SFi.css">
-  </head>
-  <body>
-    <svg style="bottom: 0; position: absolute; z-index: -1" aria-hidden="true">
-      <defs>
-        <symbol id="netlify-logomark" viewBox="0 0 128 128">
-          <g style="display: var(--logoCurrentDisplay)">
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoDiamond)"
-              d="m125.2 54.8-52-52L71.3.9 69.2 0H58.8l-2.1.9-1.9 1.9-52 52-1.9 1.9-.9 2.1v10.3l.9 2.1 1.9 1.9 52 52 1.9 1.9 2.1.9h10.3l2.1-.9 1.9-1.9 52-52 1.9-1.9.9-2.1V58.8l-.9-2.1-1.8-1.9z"
-            />
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoN)"
-              d="M78.9 80.5H71l-.7-.7V61.3c0-3.3-1.3-5.9-5.3-6-2-.1-4.4 0-6.9.1l-.4.4v24l-.7.7h-7.9l-.7-.7V48.1l.7-.7H67c6.9 0 12.6 5.6 12.6 12.6v19.8l-.7.7z"
-            />
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoSpark)"
-              d="m38.4 30.8 7.3 7.3v5.8l-.8.8h-5.8l-7.3-7.3v-1.1l5.5-5.5h1.1zm.2 37.2v-8l-.7-.7h-28l-.7.7v8l.7.7H38l.6-.7zm.5 15.7L31.8 91v1.1l5.5 5.5h1.1l7.3-7.3v-5.8l-.8-.8h-5.8zM60 11.3l-.6.7v25l.7.7H68l.7-.7V12l-.7-.7h-8zm0 79.1-.7.7v25l.7.7h8l.7-.7v-25l-.7-.7h-8zm58.1-31h-28l-.7.6v8l.7.7h28.1l.7-.7v-8l-.8-.6z"
-            />
-          </g>
-          <g style="display: var(--logoHuesDisplay)" transform="translate(12.8 13.36) scale(0.280548)">
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoFill)"
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z"
-            />
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoFill)"
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z"
-            />
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoFill)"
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z"
-            />
-            <path
-              style="transition: fill 200ms ease-out"
-              fill="var(--logoFill)"
-              d="M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z"
-            />
-          </g>
-        </symbol>
-        <symbol id="netlify-logo" viewBox="0 0 48 48">
-          <use href="#netlify-logomark" />
-        </symbol>
-        <symbol id="netlify-logo-mono" viewBox="0 0 48 48">
-          <use href="#netlify-logomark" />
-        </symbol>
-      </defs>
-    </svg>
-    <style>:root{--logoDiamond:none;--logoN:rgb(var(--colorRgbFacetsTeal800));--logoSpark:rgb(var(--colorRgbFacetsTeal400));--logoFill:#131619;--logoCurrentDisplay:inline;--logoHuesDisplay:none}.tw-dark{--logoN:rgb(var(--colorRgbFacetsNeutralDark000));--logoSpark:rgb(var(--colorRgbFacetsTeal200));--logoFill:white}:root[data-brand=hues]{--logoCurrentDisplay:none;--logoHuesDisplay:inline}#netlify-logo-mono{--logoN:currentColor;--logoSpark:currentColor;--logoFill:currentColor}</style>
+<title>Luyện từ vựng N5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+  /* Layout: một cột hẹp, thanh công cụ ở trên, thẻ lớn ở giữa, nút điều khiển bên dưới */
+  :root {
+    --bg: #f2f4f9;
+    --surface: #ffffff;
+    --fg: #1b2233;
+    --muted: #596378;
+    --accent: #2b4a8c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2e8f5;
+    --line: #d6dce8;
+    --good: #1d7a4b;
+    --good-soft: #def2e6;
+    --bad: #b0342d;
+    --bad-soft: #f8e1df;
+    --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1320;
+      --surface: #171e2e;
+      --fg: #e8ecf5;
+      --muted: #9ba5bb;
+      --accent: #8fabf0;
+      --accent-ink: #0e1320;
+      --accent-soft: #232d48;
+      --line: #2a3350;
+      --good: #62d09a;
+      --good-soft: #17352a;
+      --bad: #f28d85;
+      --bad-soft: #3d1f1e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1320;
+    --surface: #171e2e;
+    --fg: #e8ecf5;
+    --muted: #9ba5bb;
+    --accent: #8fabf0;
+    --accent-ink: #0e1320;
+    --accent-soft: #232d48;
+    --line: #2a3350;
+    --good: #62d09a;
+    --good-soft: #17352a;
+    --bad: #f28d85;
+    --bad-soft: #3d1f1e;
+    color-scheme: dark;
+  }
 
-    <div id="root" tabindex="-1"></div>
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.5;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .app { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .jp { font-family: var(--font-jp); }
 
-    <div hidden>
-      <span id="open-in-new-tab">Opens in a new tab</span>
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .tabs { display: inline-flex; padding: 4px; background: var(--accent-soft); border-radius: 999px; gap: 4px; }
+  .tab { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--muted); }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  select {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 12px; min-width: 0; max-width: 100%;
+  }
+
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .progress { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+
+  /* Flashcard */
+  .scene { perspective: 1200px; }
+  .card {
+    position: relative; display: block; width: 100%; height: 300px; padding: 0; border: 0; background: none; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 0.45s ease; text-align: center;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px;
+    box-shadow: 0 1px 2px rgba(20, 30, 60, 0.06);
+  }
+  .face.back { transform: rotateY(180deg); }
+  .tag { position: absolute; top: 14px; left: 16px; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .known-badge { position: absolute; top: 12px; right: 14px; font-size: 0.78rem; font-weight: 600; color: var(--good); background: var(--good-soft); padding: 2px 10px; border-radius: 99px; }
+  .big { font-family: var(--font-jp); font-size: clamp(2.6rem, 14vw, 4.6rem); font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+  .mid { font-family: var(--font-jp); font-size: clamp(1.6rem, 8vw, 2.2rem); font-weight: 500; overflow-wrap: anywhere; }
+  .vi { font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 600; text-wrap: balance; }
+  .hint { color: var(--muted); font-size: 0.85rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--line); background: var(--surface); padding: 11px 18px; border-radius: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.good { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .spacer { flex: 1 1 auto; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .controls .btn { flex: 1 1 auto; }
+
+  /* Quiz */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panel h2 { margin: 0; font-size: 1.15rem; }
+  .qprompt { text-align: center; padding: 10px 0 4px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 520px) { .options { grid-template-columns: 1fr 1fr; } }
+  .opt {
+    text-align: left; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 13px 14px; cursor: pointer; min-width: 0;
+    overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 600; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .opt.jp-opt { font-family: var(--font-jp); font-size: 1.2rem; }
+  .explain { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 0.95rem; }
+  .explain b { font-family: var(--font-jp); font-weight: 700; }
+  .score { font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .wrong-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wrong-list li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--accent-soft); border-radius: 12px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .progress > i { transition: none; }
+  }
+</style>
+
+<main class="app">
+  <header>
+    <h1>Luyện từ vựng N5</h1>
+    <p class="sub">Flashcard và quiz cho hơn 400 từ N5 thường gặp, chia theo chủ đề.</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Chế độ luyện tập">
+      <button class="tab" role="tab" id="tabCard" aria-selected="true" aria-controls="cardView">Flashcard</button>
+      <button class="tab" role="tab" id="tabQuiz" aria-selected="false" aria-controls="quizView">Quiz</button>
     </div>
+    <div class="field">
+      <label for="cat">Chủ đề</label>
+      <select id="cat"></select>
+    </div>
+  </div>
 
-    <script nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE">
-      // crypto.randomUUID() polyfill
-      (() => {
-        if (
-          window.crypto &&
-          typeof window.crypto.randomUUID !== 'function' &&
-          typeof window.crypto.getRandomValues === 'function' &&
-          typeof Uint8Array === 'function'
-        ) {
-          function randomUUID() {
-            const callback = (c) => {
-              const num = Number(c);
-              return (
-                num ^
-                (window.crypto.getRandomValues(new Uint8Array(1))[0] &
-                  (15 >> (num / 4)))
-              ).toString(16);
-            };
-            return '10000000-1000-4000-8000-100000000000'.replace(
-              /[018]/g,
-              callback
-            );
-          }
-          console.log('Polyfilling crypto.randomUUID()');
-          window.crypto.randomUUID = randomUUID;
-        }
-      })();
-    </script>
-    <script nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE">
-      // preload the critical path fetch requests that the app
-      // loads (some in a serial fashion) during bootstrap
-      (() => {
-        // we are confident the user is authenticated
-        // if we have the auth cookie hint.
-        // A token in the hash means this page is about to sign someone in,
-        // possibly a different user than the hint's session. Responses
-        // prefetched with that session would be handed to the new user.
-        var isSigningIn = /(^#|&)(access_token|verify_token)=/.test(
-          window.location.hash
-        );
-        if (document.cookie.includes('_nf-auth-hint') && !isSigningIn) {
-          // ParallelData allows for async loading and handoff to the app. It also
-          // allows us to pull data from a parallel loaded request to use to make other
-          // parallel requests.
-          // This is the fetch-only version (does not include XHR parallel loading)
-          // ParallelData v1.3.0 - https://github.com/sean-roberts/parallel-data
-          // Changed: a rejected fetch calls the `onParallelDataError` option.
-          // prettier-ignore
-          !function(){"use strict";var e="ParallelData";function t(){try{for(var t,r=arguments.length,n=Array(r),o=0;o<r;o++)n[o]=arguments[o];(t=console).error.apply(t,[e].concat(n))}catch(e){}}function r(e,t){return Object.assign.apply(Object,arguments)}var n={},o={},a={},c=function(e,t){return e.toUpperCase()+"-"+t},i=function(){};i=function(e,n,i){var l=c(e,n);if(!o[l])var u=o[l]=fetch(n,r({},i,{__PDFetch__:!0,method:e,headers:r({},a.headers,i.headers||{}),credentials:i.credentials||"include",redirect:i.redirect||"follow"})).then(function(e){return i&&i.onParallelDataResponse&&i.onParallelDataResponse(e.clone(),{transferredToApp:!!u.__PDConsumed__}),e}).catch(function(e){throw i&&i.onParallelDataError&&i.onParallelDataError(e),t("fetch request failed",e),e})},window.ParallelData={version:"1.3.0",configure:function(e){var t;(e=e||{}).allRequests&&(t=e.allRequests,a=r({},a,t||{}))}},window.ParallelData.getForFetch=function(e,r){r=r||{};try{"fetch"in window&&"Promise"in window&&i("GET",e,r)}catch(e){t("fetch request failed",e)}},function(){try{var e=window.fetch;if(!e||!window.Promise)return;window.fetch=function(t,r){t=t||{},r=r||{};var a=void 0;"string"==typeof t?a=t:t.url&&(a=t.url);var i=function(e,t){if(e&&e.method&&e.url){var r=c(e.method,e.url);return"xhr"===t?n[r]:o[r]}}({method:r.method?r.method:t.method?t.method:"GET",url:a},"fetch");return r.__PDFetch__||!i||i.__PDConsumed__?e.apply(window,arguments):(i.__PDConsumed__=!0,i)}}catch(e){t("failed to run fetchInterceptor",e)}}()}();
-          // These requests were chosen because they were the most common critical path
-          // requests across all pages
-          // DirectApiAuthSync keeps this localStorage value equal to the
-          // project_spiritomb_ui flag (DIRECT_API_AUTH_STORAGE_KEY in
-          // src/lib/direct-api-auth.ts). When the value is true, the app calls
-          // the API origin directly with the auth cookie. The prefetch must
-          // use the same URLs, or the app does not use the prefetch responses.
-          // vite.config.ts fills in the env config's `apiBase`.
-          // The app uses the direct path only after a direct `/user` request
-          // succeeds (see isDirectApiAuthVerified). Thus the other prefetches
-          // wait for that response and then use the same path as the app.
-          var proxyBase = '/access-control/bb-api';
-          var directBase = null;
-          try {
-            if (localStorage.getItem('nf-direct-api-auth') === 'true') {
-              directBase = 'https://api.netlify.com';
-            }
-          } catch (e) {}
-          var prefetchAccounts = function (apiBase) {
-            ParallelData.getForFetch(apiBase + '/api/v1/accounts?minimal=true');
-            ParallelData.getForFetch(apiBase + '/api/v1/organizations');
-          };
-          if (directBase) {
-            ParallelData.getForFetch(directBase + '/api/v1/user', {
-              onParallelDataResponse: function (response) {
-                prefetchAccounts(response.ok ? directBase : proxyBase);
-              },
-              onParallelDataError: function () {
-                prefetchAccounts(proxyBase);
-              },
-            });
-          } else {
-            ParallelData.getForFetch(proxyBase + '/api/v1/user');
-            prefetchAccounts(proxyBase);
-          }
-          // Only the classic frame shows the news feed. The app asks for it
-          // before a `/user` response could be parsed here, so this decides
-          // synchronously from the experience this browser last resolved
-          // (`EXPERIENCE_LAST_VALUE_LOCAL_STORAGE_STR` in src/lib/experience.ts;
-          // keep the values here in step with `LEGACY_EXPERIENCES` there). A
-          // browser that has not resolved one yet still prefetches the feed.
-          var lastExperience = null;
-          try {
-            lastExperience = localStorage.getItem('nf-experience');
-          } catch (e) {}
-          if (lastExperience !== 'studio' && lastExperience !== 'lite') {
-            ParallelData.getForFetch('/.netlify/functions/notifications');
-          }
-        }
-      })();
-    </script>
-    <script nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE">
-      if (
-        window.location.host === 'app.netlify.com' ||
-        window.location.search.includes('force-load-segment')
-      ) {
-        // Segment snippet
-        // running snippet here because it will set up the initial mocked
-        // methods/properties for immediate use but we call analytics.load() later after the
-        // page has loaded so that segment is out of the critical path
-        // prettier-ignore
+  <section id="cardView" aria-label="Flashcard">
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="meta"><span id="cardPos">Thẻ 1 / 1</span><span id="cardKnown">Đã thuộc 0</span></div>
+      <div class="progress" aria-hidden="true"><i id="cardBar"></i></div>
+      <div class="scene">
+        <button class="card" id="card" type="button" aria-label="Lật thẻ"></button>
+      </div>
+      <p class="hint" style="margin:0; text-align:center;">Chạm vào thẻ hoặc nhấn Space để lật. Dùng phím ← → để chuyển thẻ.</p>
+      <div class="controls">
+        <button class="btn" id="prev" type="button">← Trước</button>
+        <button class="btn" id="known" type="button">Đã thuộc</button>
+        <button class="btn primary" id="next" type="button">Sau →</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="shuffle" type="button">Xáo trộn thẻ</button>
+        <button class="btn" id="resetKnown" type="button">Xóa đánh dấu đã thuộc</button>
+      </div>
+    </div>
+  </section>
 
-        !function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","register"];analytics.factory=function(e){return function(){if(window[i].initialized)return window[i][e].apply(window[i],arguments);var n=Array.prototype.slice.call(arguments);if(["track","screen","alias","group","page","identify"].indexOf(e)>-1){var c=document.querySelector("link[rel='canonical']");n.push({__t:"bpc",c:c&&c.getAttribute("href")||void 0,p:location.pathname,u:location.href,s:location.search,t:document.title,r:document.referrer})}n.unshift(e);analytics.push(n);return analytics}};for(var n=0;n<analytics.methods.length;n++){var key=analytics.methods[n];analytics[key]=analytics.factory(key)}analytics.load=function(key,n){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.setAttribute("data-global-segment-analytics-key",i);t.src="https://cdn.segment.com/analytics.js/v1/" + key + "/analytics.min.js";var r=document.getElementsByTagName("script")[0];r.parentNode.insertBefore(t,r);analytics._loadOptions=n};analytics._writeKey="bHbADSxnRvrpFMYP6pMNP38JC4J7Av75";;analytics.SNIPPET_VERSION="5.2.0";
-        }}();
-
-        window._asyncScriptsWaitingLoad = window._asyncScriptsWaitingLoad || [];
-        window._asyncScriptsWaitingLoad.push(() => {
-          // load Segment
-          if (window.analytics) {
-            analytics.load('bHbADSxnRvrpFMYP6pMNP38JC4J7Av75');
-            // Initialize Segment-Amplitude session replay integration after Segment loads
-            if (window.initSegmentAmplitudeIntegration) {
-              window.initSegmentAmplitudeIntegration();
-            }
-          }
-        });
-      }
-    </script>
-
-    <script nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE">
-      // PartnerStacks partner/referral tracking
-      if (window.location.host === 'app.netlify.com') {
-        window._asyncScriptsWaitingLoad = window._asyncScriptsWaitingLoad || [];
-        window._asyncScriptsWaitingLoad.push(() => {
-          var gs = document.createElement('script');
-          gs.src = 'https://join.netlify.com/pr/js';
-          gs.type = 'text/javascript';
-          gs.async = 'true';
-          gs.onload = gs.onreadystatechange = function () {
-            var rs = this.readyState;
-            if (rs && rs != 'complete' && rs != 'loaded') return;
-            try {
-              growsumo._initialize('pk_F7MBXU66eGsOfaL4aSFGnB5bV0RuxRDj', [
-                'join.netlify.com',
-                'netlify.partnerlinks.io',
-                'trialco7lrnrzrby4sbrbnetlify.partnerlinks.io',
-              ]);
-              if (typeof growsumoInit === 'function') {
-                growsumoInit();
-              }
-            } catch (e) {}
-          };
-          var s = document.getElementsByTagName('script')[0];
-          s.parentNode.insertBefore(gs, s);
-        });
-      }
-    </script>
-    <noscript>
-      <div class="app">
-        <div
-          class="tw-flex tw-z-overlay tw-inset-0 tw-fixed tw-items-center tw-justify-center tw-m-0 tw-text-center tw-w-full tw-min-h-screen tw-bg-white"
-        >
-          <div class="container">
-            <h1>The Netlify dashboard needs JavaScript :(</h1>
-            <p>
-              You can enable JavaScript in
-              <a
-                href="https://enable-javascript.com/"
-                class="highlight-link"
-                target="_blank"
-                >your browser settings</a
-              >.
-            </p>
-          </div>
+  <section id="quizView" aria-label="Quiz" hidden>
+    <div id="quizSetup" class="panel">
+      <h2>Thiết lập bài quiz</h2>
+      <div class="field">
+        <label>Hướng hỏi</label>
+        <div class="seg" id="dirSeg">
+          <button type="button" data-dir="jv" aria-pressed="true">Nhật → Việt</button>
+          <button type="button" data-dir="vj" aria-pressed="false">Việt → Nhật</button>
         </div>
       </div>
-    </noscript>
-  </body>
-</html>
-<script async id="netlify-rum-container" src="/.netlify/scripts/rum" data-netlify-rum-site-id="5f9562c1-be9c-4898-bc6a-5b40de4e1450" data-netlify-deploy-branch="main" data-netlify-deploy-context="production" data-netlify-cwv-token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzaXRlX2lkIjoiNWY5NTYyYzEtYmU5Yy00ODk4LWJjNmEtNWI0MGRlNGUxNDUwIiwiYWNjb3VudF9pZCI6IjU4ZGE4ODkzZDY4NjVkMzVjOTJhNzJiOCIsImRlcGxveV9pZCI6IjZiMTA2M2Y3MjBhMzQyNDQxMzIzMmYxZiIsImlzcyI6Im5ldGxpZnkifQ.pEBPLuXJGPEhV554QFxppk6MVlsakBUHbqkrufP0stY" nonce="UjObOsVs/7sLJPXaCGe273t5vkXiy/qE"></script>
+      <div class="field">
+        <label>Số câu</label>
+        <div class="seg" id="numSeg">
+          <button type="button" data-n="10" aria-pressed="true">10</button>
+          <button type="button" data-n="20" aria-pressed="false">20</button>
+          <button type="button" data-n="30" aria-pressed="false">30</button>
+        </div>
+      </div>
+      <p class="hint" id="setupNote" style="margin:0;"></p>
+      <div class="row"><button class="btn primary" id="startQuiz" type="button">Bắt đầu</button></div>
+    </div>
+
+    <div id="quizPlay" class="panel" hidden>
+      <div class="meta"><span id="qPos">Câu 1 / 10</span><span id="qScore">Đúng 0</span></div>
+      <div class="progress" aria-hidden="true"><i id="qBar"></i></div>
+      <div class="qprompt" id="qPrompt"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="explain" id="qExplain" hidden aria-live="polite"></div>
+      <div class="row"><button class="btn primary" id="qNext" type="button" hidden>Câu tiếp</button></div>
+    </div>
+
+    <div id="quizDone" class="panel" hidden>
+      <h2>Kết quả</h2>
+      <div class="score" id="finalScore"></div>
+      <p class="hint" id="finalNote" style="margin:0;"></p>
+      <div id="wrongWrap" hidden>
+        <h2 style="font-size:1rem; margin-bottom:10px;">Các từ cần ôn lại</h2>
+        <ul class="wrong-list" id="wrongList"></ul>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="again" type="button">Làm lại</button>
+        <button class="btn" id="backSetup" type="button">Đổi thiết lập</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var CATS = [
+    ["time", "Số đếm và thời gian"],
+    ["people", "Con người và cơ thể"],
+    ["things", "Đồ vật và đồ ăn"],
+    ["places", "Địa điểm, giao thông, thiên nhiên"],
+    ["verbs", "Động từ"],
+    ["adj", "Tính từ"],
+    ["misc", "Từ thường dùng và câu chào"]
+  ];
+  // Mỗi dòng: hiragana/katakana | kanji (để trống nếu không có) | nghĩa tiếng Việt
+  var RAW = {
+    time: [
+      "いま|今|bây giờ","きのう|昨日|hôm qua","きょう|今日|hôm nay","あした|明日|ngày mai","まいにち|毎日|mỗi ngày",
+      "まいあさ|毎朝|mỗi sáng","まいばん|毎晩|mỗi tối","らいしゅう|来週|tuần sau","せんしゅう|先週|tuần trước","こんしゅう|今週|tuần này",
+      "らいげつ|来月|tháng sau","せんげつ|先月|tháng trước","ことし|今年|năm nay","きょねん|去年|năm ngoái","らいねん|来年|năm sau",
+      "あさ|朝|buổi sáng","ひる|昼|buổi trưa","よる|夜|ban đêm","ごぜん|午前|buổi sáng (trước 12 giờ)","ごご|午後|buổi chiều (sau 12 giờ)",
+      "にちようび|日曜日|Chủ nhật","げつようび|月曜日|thứ Hai","かようび|火曜日|thứ Ba","すいようび|水曜日|thứ Tư","もくようび|木曜日|thứ Năm",
+      "きんようび|金曜日|thứ Sáu","どようび|土曜日|thứ Bảy","ついたち|一日|ngày mùng 1","ふつか|二日|ngày mùng 2","みっか|三日|ngày mùng 3",
+      "とおか|十日|ngày mùng 10","はつか|二十日|ngày 20","なんじ|何時|mấy giờ","なんようび|何曜日|thứ mấy",
+      "ひゃく|百|trăm","せん|千|nghìn","まん|万|mười nghìn","ひとつ|一つ|một cái","ふたつ|二つ|hai cái",
+      "みっつ|三つ|ba cái","ひとり|一人|một người","ふたり|二人|hai người","はる|春|mùa xuân","なつ|夏|mùa hè","あき|秋|mùa thu","ふゆ|冬|mùa đông",
+      "まえ|前|trước (thời gian)","あと|後|sau (thời gian)","しゅうまつ|週末|cuối tuần","ときどき|時々|thỉnh thoảng"
+    ],
+    people: [
+      "わたし|私|tôi","ともだち|友達|bạn bè","かぞく|家族|gia đình","りょうしん|両親|bố mẹ","ちち|父|bố (của mình)","はは|母|mẹ (của mình)",
+      "おとうさん|お父さん|bố (của người khác)","おかあさん|お母さん|mẹ (của người khác)","あに|兄|anh trai (của mình)","あね|姉|chị gái (của mình)",
+      "おとうと|弟|em trai","いもうと|妹|em gái","きょうだい|兄弟|anh chị em","せんせい|先生|giáo viên","がくせい|学生|học sinh, sinh viên",
+      "りゅうがくせい|留学生|du học sinh","いしゃ|医者|bác sĩ","かんごし|看護師|y tá","かいしゃいん|会社員|nhân viên công ty","ぎんこういん|銀行員|nhân viên ngân hàng",
+      "こども|子供|trẻ con","おとな|大人|người lớn","おとこのひと|男の人|người đàn ông","おんなのひと|女の人|người phụ nữ","おとこのこ|男の子|bé trai","おんなのこ|女の子|bé gái",
+      "からだ|体|cơ thể","あたま|頭|đầu","かお|顔|mặt","め|目|mắt","みみ|耳|tai","はな|鼻|mũi","くち|口|miệng","は|歯|răng","かみ|髪|tóc",
+      "て|手|tay","ゆび|指|ngón tay","あし|足|chân","おなか|—|bụng","のど|喉|họng","かぜ|風邪|cảm lạnh","ねつ|熱|sốt","くすり|薬|thuốc","びょうき|病気|bệnh",
+      "なまえ|名前|tên","じゅうしょ|住所|địa chỉ","たんじょうび|誕生日|sinh nhật"
+    ],
+    things: [
+      "ほん|本|sách","ざっし|雑誌|tạp chí","しんぶん|新聞|báo","じしょ|辞書|từ điển","ノート|—|vở","えんぴつ|鉛筆|bút chì","ボールペン|—|bút bi","けしゴム|消しゴム|cục tẩy",
+      "かばん|鞄|cặp, túi","かさ|傘|ô, dù","とけい|時計|đồng hồ","くつ|靴|giày","くつした|靴下|tất, vớ","ぼうし|帽子|mũ","めがね|眼鏡|kính mắt","さいふ|財布|ví","かぎ|鍵|chìa khóa",
+      "でんわ|電話|điện thoại","しゃしん|写真|ảnh","てがみ|手紙|thư","きって|切手|tem","おかね|お金|tiền","にもつ|荷物|hành lý","おみやげ|お土産|quà lưu niệm",
+      "ふく|服|quần áo","シャツ|—|áo sơ mi","セーター|—|áo len","ズボン|—|quần dài","スカート|—|váy","コート|—|áo khoác",
+      "カメラ|—|máy ảnh","テレビ|—|tivi","ラジオ|—|đài radio","パソコン|—|máy tính cá nhân","れいぞうこ|冷蔵庫|tủ lạnh","せんたくき|洗濯機|máy giặt",
+      "ごはん|ご飯|cơm, bữa ăn","あさごはん|朝ご飯|bữa sáng","ひるごはん|昼ご飯|bữa trưa","ばんごはん|晩ご飯|bữa tối","たべもの|食べ物|đồ ăn","のみもの|飲み物|đồ uống",
+      "たまご|卵|trứng","にく|肉|thịt","さかな|魚|cá","やさい|野菜|rau","くだもの|果物|trái cây","りんご|—|táo","みかん|—|quýt","パン|—|bánh mì","ケーキ|—|bánh ngọt",
+      "みず|水|nước","おちゃ|お茶|trà","コーヒー|—|cà phê","ぎゅうにゅう|牛乳|sữa bò","おさけ|お酒|rượu","ビール|—|bia","さとう|砂糖|đường","しお|塩|muối",
+      "はし|箸|đũa","さら|皿|đĩa","スプーン|—|thìa","ナイフ|—|dao","いえ|家|nhà","へや|部屋|phòng","にわ|庭|vườn","まど|窓|cửa sổ","ドア|—|cửa",
+      "つくえ|机|bàn học","いす|椅子|ghế","ベッド|—|giường","トイレ|—|nhà vệ sinh","おふろ|お風呂|bồn tắm","だいどころ|台所|nhà bếp"
+    ],
+    places: [
+      "がっこう|学校|trường học","だいがく|大学|đại học","としょかん|図書館|thư viện","びょういん|病院|bệnh viện","ぎんこう|銀行|ngân hàng","ゆうびんきょく|郵便局|bưu điện",
+      "えき|駅|ga tàu","くうこう|空港|sân bay","かいしゃ|会社|công ty","みせ|店|cửa hàng","こうえん|公園|công viên","レストラン|—|nhà hàng","ホテル|—|khách sạn",
+      "スーパー|—|siêu thị","デパート|—|trung tâm bách hóa","きっさてん|喫茶店|quán cà phê","えいがかん|映画館|rạp chiếu phim","おてら|お寺|chùa","じんじゃ|神社|đền thần đạo",
+      "くに|国|đất nước","にほん|日本|Nhật Bản","ベトナム|—|Việt Nam","ちゅうごく|中国|Trung Quốc","かんこく|韓国|Hàn Quốc","アメリカ|—|Mỹ",
+      "まち|町|thị trấn, phố","みち|道|con đường","こうさてん|交差点|ngã tư","でんしゃ|電車|tàu điện","ちかてつ|地下鉄|tàu điện ngầm","バス|—|xe buýt",
+      "タクシー|—|taxi","くるま|車|ô tô","じてんしゃ|自転車|xe đạp","ひこうき|飛行機|máy bay","ふね|船|tàu thủy, thuyền","ちず|地図|bản đồ",
+      "てんき|天気|thời tiết","あめ|雨|mưa","ゆき|雪|tuyết","かぜ|風|gió","そら|空|bầu trời","つき|月|mặt trăng","ほし|星|ngôi sao",
+      "やま|山|núi","かわ|川|sông","うみ|海|biển","いけ|池|ao","もり|森|rừng","き|木|cây","はな|花|hoa","いぬ|犬|chó","ねこ|猫|mèo","とり|鳥|chim","うま|馬|ngựa",
+      "みぎ|右|phải","ひだり|左|trái","うえ|上|trên","した|下|dưới","なか|中|bên trong","そと|外|bên ngoài","うしろ|後ろ|phía sau","となり|隣|bên cạnh",
+      "きた|北|hướng bắc","みなみ|南|hướng nam","ひがし|東|hướng đông","にし|西|hướng tây"
+    ],
+    verbs: [
+      "いく|行く|đi","くる|来る|đến","かえる|帰る|về","でかける|出かける|ra ngoài","はいる|入る|vào","でる|出る|ra",
+      "たべる|食べる|ăn","のむ|飲む|uống","みる|見る|xem, nhìn","きく|聞く|nghe, hỏi","よむ|読む|đọc","かく|書く|viết","はなす|話す|nói chuyện","いう|言う|nói",
+      "かう|買う|mua","うる|売る|bán","あう|会う|gặp","ねる|寝る|ngủ","おきる|起きる|thức dậy","はたらく|働く|làm việc","やすむ|休む|nghỉ",
+      "あるく|歩く|đi bộ","はしる|走る|chạy","およぐ|泳ぐ|bơi","あそぶ|遊ぶ|chơi","まつ|待つ|đợi","つかう|使う|sử dụng","つくる|作る|làm, chế tạo",
+      "おしえる|教える|dạy","ならう|習う|học (từ người khác)","わかる|分かる|hiểu","しる|知る|biết","すむ|住む|sống, cư trú","のる|乗る|lên (xe, tàu)","おりる|降りる|xuống (xe, tàu)",
+      "あける|開ける|mở","しめる|閉める|đóng","つける|—|bật","けす|消す|tắt, xóa","かりる|借りる|mượn","かす|貸す|cho mượn","あらう|洗う|rửa, giặt",
+      "きる|着る|mặc (áo)","とる|撮る|chụp (ảnh)","ふる|降る|rơi (mưa, tuyết)","わすれる|忘れる|quên","おぼえる|覚える|nhớ, học thuộc","おわる|終わる|kết thúc",
+      "はじまる|始まる|bắt đầu","あげる|—|cho, tặng","もらう|—|nhận","かかる|—|tốn (thời gian, tiền)","すわる|座る|ngồi","たつ|立つ|đứng","おく|置く|để, đặt",
+      "もつ|持つ|cầm, mang","よぶ|呼ぶ|gọi","ひく|引く|kéo","おす|押す|đẩy, nhấn","まがる|曲がる|rẽ","わたる|渡る|băng qua","のぼる|登る|leo","する|—|làm"
+    ],
+    adj: [
+      "おおきい|大きい|to, lớn","ちいさい|小さい|nhỏ","たかい|高い|cao, đắt","やすい|安い|rẻ","ひくい|低い|thấp","あたらしい|新しい|mới","ふるい|古い|cũ",
+      "ながい|長い|dài","みじかい|短い|ngắn","ちかい|近い|gần","とおい|遠い|xa","はやい|早い|sớm","おそい|遅い|chậm, muộn","ひろい|広い|rộng","せまい|狭い|hẹp, chật",
+      "おもい|重い|nặng","かるい|軽い|nhẹ","おおい|多い|nhiều (số lượng)","すくない|少ない|ít (số lượng)","むずかしい|難しい|khó","やさしい|易しい|dễ",
+      "おいしい|—|ngon","まずい|—|dở","あまい|甘い|ngọt","からい|辛い|cay","にがい|苦い|đắng","たのしい|楽しい|vui","つまらない|—|chán","おもしろい|面白い|thú vị",
+      "いそがしい|忙しい|bận","あぶない|危ない|nguy hiểm","いたい|痛い|đau","こわい|怖い|đáng sợ","かわいい|可愛い|dễ thương","きたない|汚い|bẩn",
+      "あつい|暑い|nóng (thời tiết)","さむい|寒い|lạnh (thời tiết)","すずしい|涼しい|mát","つめたい|冷たい|lạnh (đồ vật)","あたたかい|暖かい|ấm",
+      "つよい|強い|mạnh","よわい|弱い|yếu","わかい|若い|trẻ","あかるい|明るい|sáng","くらい|暗い|tối","いい|良い|tốt","わるい|悪い|xấu, tệ",
+      "あかい|赤い|đỏ","あおい|青い|xanh dương","しろい|白い|trắng","くろい|黒い|đen","きいろい|黄色い|vàng",
+      "しずか|静か|yên tĩnh","にぎやか|賑やか|náo nhiệt","げんき|元気|khỏe","ゆうめい|有名|nổi tiếng","べんり|便利|tiện lợi","ふべん|不便|bất tiện",
+      "すき|好き|thích","きらい|嫌い|ghét","じょうず|上手|giỏi","へた|下手|kém","しんせつ|親切|tốt bụng","きれい|綺麗|đẹp, sạch","ひま|暇|rảnh rỗi","たいへん|大変|vất vả"
+    ],
+    misc: [
+      "だれ|誰|ai","なに|何|cái gì","いつ|—|khi nào","どこ|—|ở đâu","どう|—|thế nào","いくら|—|bao nhiêu tiền","どうして|—|tại sao",
+      "これ|—|cái này","それ|—|cái đó","あれ|—|cái kia","ここ|—|chỗ này","そこ|—|chỗ đó","あそこ|—|chỗ kia",
+      "とても|—|rất","ちょっと|—|hơi, một chút","すこし|少し|ít, một chút","たくさん|沢山|nhiều","いつも|—|luôn luôn","ぜんぜん|全然|hoàn toàn không","よく|—|thường, hay",
+      "もう|—|đã, nữa","まだ|—|vẫn, chưa","いちばん|一番|nhất","もっと|—|hơn nữa","いっしょに|一緒に|cùng nhau","みんな|皆|mọi người","ぜんぶ|全部|toàn bộ",
+      "すぐ|—|ngay lập tức","ゆっくり|—|chậm rãi","はじめて|初めて|lần đầu tiên","たぶん|多分|có lẽ","そして|—|và, sau đó","でも|—|nhưng","だから|—|vì vậy","しかし|—|tuy nhiên",
+      "おはよう|—|chào buổi sáng","こんにちは|今日は|xin chào","こんばんは|今晩は|chào buổi tối","おやすみなさい|お休みなさい|chúc ngủ ngon","さようなら|—|tạm biệt",
+      "ありがとう|有難う|cảm ơn","すみません|—|xin lỗi, xin phép","ごめんなさい|—|xin lỗi","おねがいします|お願いします|xin nhờ, làm ơn","どうぞ|—|xin mời",
+      "はじめまして|初めまして|rất vui được gặp lần đầu","いってきます|行ってきます|tôi đi đây","ただいま|—|tôi về rồi","いただきます|—|xin phép ăn","ごちそうさま|—|cảm ơn bữa ăn",
+      "はい|—|vâng, dạ","いいえ|—|không","そうです|—|đúng vậy"
+    ]
+  };
+
+  var WORDS = [];
+  CATS.forEach(function (c) {
+    RAW[c[0]].forEach(function (line) {
+      var p = line.split("|");
+      WORDS.push({ k: p[0], j: p[1] === "—" ? "" : p[1], v: p[2], c: c[0], id: p[0] + "|" + p[1] });
+    });
+  });
+
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[r]; a[r] = t; }
+    return a;
+  }
+  function poolFor(cat) { return cat === "all" ? WORDS : WORDS.filter(function (w) { return w.c === cat; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
+  function front(w) { return w.j || w.k; }
+
+  var catSel = $("cat");
+  catSel.innerHTML = '<option value="all">Tất cả (' + WORDS.length + ' từ)</option>' +
+    CATS.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + " (" + poolFor(c[0]).length + ")</option>"; }).join("");
+
+  var state = { cat: "all", deck: [], idx: 0, known: {}, dir: "jv", num: 10 };
+
+  /* ---------- Tabs ---------- */
+  function setTab(which) {
+    var card = which === "card";
+    $("tabCard").setAttribute("aria-selected", card);
+    $("tabQuiz").setAttribute("aria-selected", !card);
+    $("cardView").hidden = !card;
+    $("quizView").hidden = card;
+    if (!card) refreshSetup();
+  }
+  $("tabCard").onclick = function () { setTab("card"); };
+  $("tabQuiz").onclick = function () { setTab("quiz"); };
+  catSel.onchange = function () {
+    state.cat = catSel.value;
+    buildDeck(false);
+    showSetup();
+  };
+
+  /* ---------- Flashcard ---------- */
+  function buildDeck(doShuffle) {
+    var p = poolFor(state.cat);
+    state.deck = doShuffle ? shuffle(p) : p.slice();
+    state.idx = 0;
+    renderCard();
+  }
+  function renderCard() {
+    var w = state.deck[state.idx];
+    var card = $("card");
+    card.classList.remove("flipped");
+    var known = !!state.known[w.id];
+    var kanjiLine = w.j ? '<div class="hint jp">Chữ Hán: ' + esc(w.j) + "</div>" : '<div class="hint">Không có kanji</div>';
+    card.innerHTML =
+      '<span class="face front"><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" +
+      (known ? '<span class="known-badge">Đã thuộc</span>' : "") +
+      '<span class="big">' + esc(front(w)) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span>' +
+      '<span class="face back"><span class="tag">Đáp án</span>' +
+      (known ? '<span class="known-badge">Đã thuộc</span>' : "") +
+      '<span class="mid">' + esc(w.k) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
+    $("cardPos").textContent = "Thẻ " + (state.idx + 1) + " / " + state.deck.length;
+    var n = state.deck.filter(function (x) { return state.known[x.id]; }).length;
+    $("cardKnown").textContent = "Đã thuộc " + n + " / " + state.deck.length;
+    $("cardBar").style.width = ((state.idx + 1) / state.deck.length * 100) + "%";
+    $("known").textContent = known ? "Bỏ đánh dấu" : "Đã thuộc";
+    $("known").className = "btn" + (known ? "" : " good");
+    $("prev").disabled = state.idx === 0;
+    $("next").disabled = state.idx === state.deck.length - 1;
+  }
+  $("card").onclick = function () { $("card").classList.toggle("flipped"); };
+  $("prev").onclick = function () { if (state.idx > 0) { state.idx--; renderCard(); } };
+  $("next").onclick = function () { if (state.idx < state.deck.length - 1) { state.idx++; renderCard(); } };
+  $("known").onclick = function () {
+    var w = state.deck[state.idx];
+    if (state.known[w.id]) delete state.known[w.id]; else state.known[w.id] = true;
+    var flipped = $("card").classList.contains("flipped");
+    renderCard();
+    if (flipped) $("card").classList.add("flipped");
+  };
+  $("shuffle").onclick = function () { buildDeck(true); };
+  $("resetKnown").onclick = function () { state.known = {}; renderCard(); };
+  document.addEventListener("keydown", function (e) {
+    if ($("cardView").hidden) return;
+    if (e.target && (e.target.tagName === "SELECT")) return;
+    if (e.key === "ArrowRight") { $("next").click(); }
+    else if (e.key === "ArrowLeft") { $("prev").click(); }
+  });
+
+  /* ---------- Quiz ---------- */
+  var Q = { list: [], i: 0, score: 0, wrong: [], answered: false };
+
+  function bindSeg(id, attr, cb) {
+    var seg = $(id);
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b); });
+      cb(b.getAttribute(attr));
+    });
+  }
+  bindSeg("dirSeg", "data-dir", function (v) { state.dir = v; });
+  bindSeg("numSeg", "data-n", function (v) { state.num = parseInt(v, 10); refreshSetup(); });
+
+  function refreshSetup() {
+    var size = poolFor(state.cat).length;
+    var n = Math.min(state.num, size);
+    $("setupNote").textContent = "Chủ đề đang chọn có " + size + " từ. Bài quiz sẽ gồm " + n + " câu, mỗi câu 4 đáp án.";
+  }
+  function showSetup() {
+    $("quizSetup").hidden = false; $("quizPlay").hidden = true; $("quizDone").hidden = true;
+    refreshSetup();
+  }
+
+  function makeQuestions() {
+    var pool = poolFor(state.cat);
+    var picked = shuffle(pool).slice(0, Math.min(state.num, pool.length));
+    return picked.map(function (w) {
+      var others = shuffle(WORDS.filter(function (x) {
+        if (x.id === w.id || x.v === w.v || x.k === w.k) return false;
+        return true;
+      }));
+      var same = others.filter(function (x) { return x.c === w.c; });
+      var chosen = [], seenV = {}, seenK = {};
+      seenV[w.v] = true; seenK[w.k] = true;
+      var src = same.concat(others);
+      for (var i = 0; i < src.length && chosen.length < 3; i++) {
+        var x = src[i];
+        if (seenV[x.v] || seenK[x.k]) continue;
+        seenV[x.v] = true; seenK[x.k] = true; chosen.push(x);
+      }
+      return { w: w, options: shuffle(chosen.concat([w])) };
+    });
+  }
+
+  function startQuiz() {
+    Q.list = makeQuestions(); Q.i = 0; Q.score = 0; Q.wrong = [];
+    $("quizSetup").hidden = true; $("quizDone").hidden = true; $("quizPlay").hidden = false;
+    renderQ();
+  }
+  function renderQ() {
+    var q = Q.list[Q.i], w = q.w;
+    Q.answered = false;
+    $("qPos").textContent = "Câu " + (Q.i + 1) + " / " + Q.list.length;
+    $("qScore").textContent = "Đúng " + Q.score;
+    $("qBar").style.width = (Q.i / Q.list.length * 100) + "%";
+    if (state.dir === "jv") {
+      $("qPrompt").innerHTML = '<span class="hint">Từ này có nghĩa là gì?</span><span class="big">' + esc(front(w)) + "</span>";
+    } else {
+      $("qPrompt").innerHTML = '<span class="hint">Chọn từ tiếng Nhật đúng</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>";
+    }
+    var html = q.options.map(function (o, idx) {
+      if (state.dir === "jv") return '<button type="button" class="opt" data-i="' + idx + '">' + esc(o.v) + "</button>";
+      return '<button type="button" class="opt jp-opt" data-i="' + idx + '">' + esc(o.k) + "</button>";
+    }).join("");
+    $("qOptions").innerHTML = html;
+    $("qExplain").hidden = true;
+    $("qNext").hidden = true;
+    $("qNext").textContent = Q.i === Q.list.length - 1 ? "Xem kết quả" : "Câu tiếp";
+  }
+  $("qOptions").addEventListener("click", function (e) {
+    var b = e.target.closest(".opt");
+    if (!b || Q.answered) return;
+    Q.answered = true;
+    var q = Q.list[Q.i], w = q.w;
+    var chosen = q.options[parseInt(b.getAttribute("data-i"), 10)];
+    var ok = chosen.id === w.id;
+    if (ok) Q.score++; else Q.wrong.push(w);
+    Array.prototype.forEach.call($("qOptions").children, function (btn, idx) {
+      btn.disabled = true;
+      if (q.options[idx].id === w.id) btn.classList.add("correct");
+      else if (btn === b) btn.classList.add("wrong");
+    });
+    var ex = $("qExplain");
+    ex.innerHTML = (ok ? "Chính xác. " : "Chưa đúng. ") + "<b>" + esc(w.j ? w.j + " · " + w.k : w.k) + "</b> nghĩa là " + esc(w.v) + ".";
+    ex.hidden = false;
+    $("qScore").textContent = "Đúng " + Q.score;
+    $("qNext").hidden = false;
+    $("qNext").focus();
+  });
+  $("qNext").onclick = function () {
+    if (Q.i < Q.list.length - 1) { Q.i++; renderQ(); } else { finish(); }
+  };
+  function finish() {
+    $("quizPlay").hidden = true; $("quizDone").hidden = false;
+    var total = Q.list.length, pct = Math.round(Q.score / total * 100);
+    $("finalScore").textContent = Q.score + " / " + total;
+    $("finalNote").textContent = pct >= 90 ? "Rất tốt, bạn nhớ gần hết số từ này." : pct >= 60 ? "Khá ổn. Ôn lại các từ sai bên dưới rồi làm lại." : "Nên xem lại bằng flashcard trước khi làm lại bài.";
+    var list = $("wrongList");
+    list.innerHTML = Q.wrong.map(function (w) {
+      return '<li><span class="jp"><b>' + esc(w.j ? w.j + " · " + w.k : w.k) + "</b></span> " + esc(w.v) + "</li>";
+    }).join("");
+    $("wrongWrap").hidden = Q.wrong.length === 0;
+  }
+  $("startQuiz").onclick = startQuiz;
+  $("again").onclick = startQuiz;
+  $("backSetup").onclick = showSetup;
+
+  buildDeck(false);
+  refreshSetup();
+})();
+</script>
