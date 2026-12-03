@@ -488,7 +488,7 @@
   var savedName = localStorage.getItem('n5_username') || "";
   $("userName").value = savedName;
 
-  var STORE = "n5.progress.v8";
+  var STORE = "n5.progress.v9"; // Tăng version lên để tránh lỗi cache cũ
   function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   function save() {
     try { 
