@@ -1,5 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}</style>
 <title>Luyện từ vựng N5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Luyện từ vựng tiếng Nhật N5 bằng flashcard và quiz, hơn 400 từ theo chủ đề.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Luyện từ vựng N5">
+<meta property="og:description" content="Flashcard và quiz từ vựng tiếng Nhật N5, có nghĩa tiếng Việt, kanji và cách đọc.">
+<meta property="og:locale" content="vi_VN">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
   /* Layout: một cột hẹp, thanh công cụ ở trên, thẻ lớn ở giữa, nút điều khiển bên dưới */
@@ -173,15 +184,17 @@
       <div class="scene">
         <button class="card" id="card" type="button" aria-label="Lật thẻ"></button>
       </div>
-      <p class="hint" style="margin:0; text-align:center;">Chạm vào thẻ hoặc nhấn Space để lật. Dùng phím ← → để chuyển thẻ.</p>
+      <p class="hint" style="margin:0; text-align:center;">Chạm vào thẻ hoặc nhấn Space để lật. Dùng phím ← → để chuyển thẻ. Tiến độ đã thuộc được lưu ngay trên trình duyệt này.</p>
       <div class="controls">
         <button class="btn" id="prev" type="button">← Trước</button>
         <button class="btn" id="known" type="button">Đã thuộc</button>
         <button class="btn primary" id="next" type="button">Sau →</button>
       </div>
       <div class="row">
+        <button class="btn" id="speak" type="button">Nghe phát âm</button>
         <button class="btn" id="shuffle" type="button">Xáo trộn thẻ</button>
         <button class="btn" id="resetKnown" type="button">Xóa đánh dấu đã thuộc</button>
+        <p class="hint" id="speakNote" style="margin:0; flex-basis:100%;" hidden></p>
       </div>
     </div>
   </section>
@@ -214,7 +227,8 @@
       <div class="qprompt" id="qPrompt"></div>
       <div class="options" id="qOptions"></div>
       <div class="explain" id="qExplain" hidden aria-live="polite"></div>
-      <div class="row"><button class="btn primary" id="qNext" type="button" hidden>Câu tiếp</button></div>
+      <div class="row"><button class="btn" id="qSpeak" type="button" hidden>Nghe phát âm</button><button class="btn primary" id="qNext" type="button" hidden>Câu tiếp</button></div>
+      <p class="hint" id="qSpeakNote" style="margin:0;" hidden></p>
     </div>
 
     <div id="quizDone" class="panel" hidden>
@@ -350,7 +364,22 @@
   catSel.innerHTML = '<option value="all">Tất cả (' + WORDS.length + ' từ)</option>' +
     CATS.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + " (" + poolFor(c[0]).length + ")</option>"; }).join("");
 
-  var state = { cat: "all", deck: [], idx: 0, known: {}, dir: "jv", num: 10 };
+  var STORE = "n5.progress.v1";
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ known: state.known, cat: state.cat, dir: state.dir, num: state.num })); } catch (e) {}
+  }
+  var saved = load();
+  var state = {
+    cat: "all", deck: [], idx: 0,
+    known: (saved.known && typeof saved.known === "object") ? saved.known : {},
+    dir: saved.dir === "vj" ? "vj" : "jv",
+    num: [10, 20, 30].indexOf(saved.num) >= 0 ? saved.num : 10
+  };
+  if (saved.cat && RAW[saved.cat]) state.cat = saved.cat;
+  catSel.value = state.cat;
+  Array.prototype.forEach.call($("dirSeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-dir") === state.dir); });
+  Array.prototype.forEach.call($("numSeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-n") === String(state.num)); });
 
   /* ---------- Tabs ---------- */
   function setTab(which) {
@@ -365,6 +394,7 @@
   $("tabQuiz").onclick = function () { setTab("quiz"); };
   catSel.onchange = function () {
     state.cat = catSel.value;
+    save();
     buildDeck(false);
     showSetup();
   };
@@ -404,12 +434,13 @@
   $("known").onclick = function () {
     var w = state.deck[state.idx];
     if (state.known[w.id]) delete state.known[w.id]; else state.known[w.id] = true;
+    save();
     var flipped = $("card").classList.contains("flipped");
     renderCard();
     if (flipped) $("card").classList.add("flipped");
   };
   $("shuffle").onclick = function () { buildDeck(true); };
-  $("resetKnown").onclick = function () { state.known = {}; renderCard(); };
+  $("resetKnown").onclick = function () { state.known = {}; save(); renderCard(); };
   document.addEventListener("keydown", function (e) {
     if ($("cardView").hidden) return;
     if (e.target && (e.target.tagName === "SELECT")) return;
@@ -429,8 +460,8 @@
       cb(b.getAttribute(attr));
     });
   }
-  bindSeg("dirSeg", "data-dir", function (v) { state.dir = v; });
-  bindSeg("numSeg", "data-n", function (v) { state.num = parseInt(v, 10); refreshSetup(); });
+  bindSeg("dirSeg", "data-dir", function (v) { state.dir = v; save(); });
+  bindSeg("numSeg", "data-n", function (v) { state.num = parseInt(v, 10); save(); refreshSetup(); });
 
   function refreshSetup() {
     var size = poolFor(state.cat).length;
@@ -486,6 +517,8 @@
     $("qOptions").innerHTML = html;
     $("qExplain").hidden = true;
     $("qNext").hidden = true;
+    $("qSpeak").hidden = true;
+    $("qSpeakNote").hidden = true;
     $("qNext").textContent = Q.i === Q.list.length - 1 ? "Xem kết quả" : "Câu tiếp";
   }
   $("qOptions").addEventListener("click", function (e) {
@@ -506,6 +539,7 @@
     ex.hidden = false;
     $("qScore").textContent = "Đúng " + Q.score;
     $("qNext").hidden = false;
+    $("qSpeak").hidden = false;
     $("qNext").focus();
   });
   $("qNext").onclick = function () {
@@ -526,7 +560,37 @@
   $("again").onclick = startQuiz;
   $("backSetup").onclick = showSetup;
 
+  /* ---------- Phát âm ---------- */
+  function speak(w, noteEl) {
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      noteEl.textContent = "Trình duyệt này không hỗ trợ đọc thành tiếng.";
+      noteEl.hidden = false;
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(w.k);
+      u.lang = "ja-JP";
+      u.rate = 0.85;
+      var vs = window.speechSynthesis.getVoices();
+      var ja = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0];
+      if (ja) { u.voice = ja; noteEl.hidden = true; }
+      else if (vs.length) {
+        noteEl.textContent = "Thiết bị chưa có giọng đọc tiếng Nhật nên có thể nghe sai. Hãy thêm giọng Japanese trong cài đặt ngôn ngữ của hệ thống.";
+        noteEl.hidden = false;
+      }
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      noteEl.textContent = "Không phát được âm thanh trên thiết bị này.";
+      noteEl.hidden = false;
+    }
+  }
+  $("speak").onclick = function () { speak(state.deck[state.idx], $("speakNote")); };
+  $("qSpeak").onclick = function () { speak(Q.list[Q.i].w, $("qSpeakNote")); };
+
   buildDeck(false);
   refreshSetup();
 })();
 </script>
+
+</html>
