@@ -13,7 +13,6 @@
 <meta property="og:locale" content="vi_VN">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
-  /* Layout: một cột hẹp, thanh công cụ ở trên, thẻ lớn ở giữa, nút điều khiển bên dưới */
   :root {
     --bg: #f2f4f9;
     --surface: #ffffff;
@@ -80,7 +79,7 @@
   .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
   .jp { font-family: var(--font-jp); }
 
-  button, select { font: inherit; color: inherit; }
+  button, select, input { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
@@ -93,6 +92,14 @@
     background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
     padding: 9px 12px; min-width: 0; max-width: 100%;
   }
+
+  /* Chart Dashboard */
+  .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .chart-bar-container { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .chart-bar-fill { height: 100%; background: var(--good); transition: width 0.4s ease; }
 
   .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
   .progress { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
@@ -134,17 +141,31 @@
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   .panel h2 { margin: 0; font-size: 1.15rem; }
   .qprompt { text-align: center; padding: 10px 0 4px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  
+  /* Typing Mode */
+  .typing-area { display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: center; }
+  .typing-input {
+    width: 100%; max-width: 300px; padding: 12px 16px; font-size: 1.2rem; text-align: center;
+    border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg);
+    font-family: var(--font-jp);
+  }
+  .typing-input:focus { border-color: var(--accent); outline: none; }
+  .typing-input.correct { border-color: var(--good); background: var(--good-soft); }
+  .typing-input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
   .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
   @media (min-width: 520px) { .options { grid-template-columns: 1fr 1fr; } }
   .opt {
     text-align: left; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 13px 14px; cursor: pointer; min-width: 0;
-    overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px;
+    overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; position: relative;
   }
   .opt:hover:not(:disabled) { border-color: var(--accent); }
   .opt:disabled { cursor: default; }
   .opt.correct { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 600; }
   .opt.wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
   .opt.jp-opt { font-family: var(--font-jp); font-size: 1.2rem; }
+  .kbd-shortcut { position: absolute; top: 8px; right: 10px; font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
   .explain { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 0.95rem; }
   .explain b { font-family: var(--font-jp); font-weight: 700; }
   .score { font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -156,15 +177,32 @@
 
   @media (prefers-reduced-motion: reduce) {
     .card { transition: none; }
-    .progress > i { transition: none; }
+    .progress > i, .chart-bar-fill { transition: none; }
   }
 </style>
 
 <main class="app">
   <header>
     <h1>Luyện từ vựng N5</h1>
-    <p class="sub">Flashcard và quiz cho hơn 400 từ N5 thường gặp, chia theo chủ đề.</p>
+    <p class="sub">Flashcard, Quiz và Đánh máy cho hơn 400 từ N5 thường gặp.</p>
   </header>
+
+  <!-- Dashboard Tiến độ -->
+  <div class="dashboard" id="dashboard" hidden>
+    <div class="stat-item">
+      <span class="stat-value" id="statTotal">0</span>
+      <span class="stat-label">Từ đã thuộc</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="statAccuracy">0%</span>
+      <span class="stat-label">Tỉ lệ đúng (Quiz)</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="statStreak">0</span>
+      <span class="stat-label">Chuỗi ngày học</span>
+      <div class="chart-bar-container"><div class="chart-bar-fill" id="statChart" style="width: 0%;"></div></div>
+    </div>
+  </div>
 
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Chế độ luyện tập">
@@ -181,10 +219,10 @@
     <div style="display:flex; flex-direction:column; gap:14px;">
       <div class="meta"><span id="cardPos">Thẻ 1 / 1</span><span id="cardKnown">Đã thuộc 0</span></div>
       <div class="progress" aria-hidden="true"><i id="cardBar"></i></div>
-      <div class="scene">
+      <div class="scene" id="cardScene">
         <button class="card" id="card" type="button" aria-label="Lật thẻ"></button>
       </div>
-      <p class="hint" style="margin:0; text-align:center;">Chạm vào thẻ hoặc nhấn Space để lật. Dùng phím ← → để chuyển thẻ. Tiến độ đã thuộc được lưu ngay trên trình duyệt này.</p>
+      <p class="hint" style="margin:0; text-align:center;">Chạm/vuốt thẻ để lật hoặc chuyển. Nhấn phím ← → để chuyển thẻ. Nhấn Space để lật.</p>
       <div class="controls">
         <button class="btn" id="prev" type="button">← Trước</button>
         <button class="btn" id="known" type="button">Đã thuộc</button>
@@ -202,6 +240,13 @@
   <section id="quizView" aria-label="Quiz" hidden>
     <div id="quizSetup" class="panel">
       <h2>Thiết lập bài quiz</h2>
+      <div class="field">
+        <label>Chế độ chơi</label>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="quiz" aria-pressed="true">Trắc nghiệm</button>
+          <button type="button" data-mode="type" aria-pressed="false">Đánh máy (Typing)</button>
+        </div>
+      </div>
       <div class="field">
         <label>Hướng hỏi</label>
         <div class="seg" id="dirSeg">
@@ -225,7 +270,7 @@
       <div class="meta"><span id="qPos">Câu 1 / 10</span><span id="qScore">Đúng 0</span></div>
       <div class="progress" aria-hidden="true"><i id="qBar"></i></div>
       <div class="qprompt" id="qPrompt"></div>
-      <div class="options" id="qOptions"></div>
+      <div id="qContent"></div> <!-- Vùng chứa đáp án trắc nghiệm hoặc ô input typing -->
       <div class="explain" id="qExplain" hidden aria-live="polite"></div>
       <div class="row"><button class="btn" id="qSpeak" type="button" hidden>Nghe phát âm</button><button class="btn primary" id="qNext" type="button" hidden>Câu tiếp</button></div>
       <p class="hint" id="qSpeakNote" style="margin:0;" hidden></p>
@@ -258,7 +303,6 @@
     ["adj", "Tính từ"],
     ["misc", "Từ thường dùng và câu chào"]
   ];
-  // Mỗi dòng: hiragana/katakana | kanji (để trống nếu không có) | nghĩa tiếng Việt
   var RAW = {
     time: [
       "いま|今|bây giờ","きのう|昨日|hôm qua","きょう|今日|hôm nay","あした|明日|ngày mai","まいにち|毎日|mỗi ngày",
@@ -308,289 +352,4 @@
     ],
     verbs: [
       "いく|行く|đi","くる|来る|đến","かえる|帰る|về","でかける|出かける|ra ngoài","はいる|入る|vào","でる|出る|ra",
-      "たべる|食べる|ăn","のむ|飲む|uống","みる|見る|xem, nhìn","きく|聞く|nghe, hỏi","よむ|読む|đọc","かく|書く|viết","はなす|話す|nói chuyện","いう|言う|nói",
-      "かう|買う|mua","うる|売る|bán","あう|会う|gặp","ねる|寝る|ngủ","おきる|起きる|thức dậy","はたらく|働く|làm việc","やすむ|休む|nghỉ",
-      "あるく|歩く|đi bộ","はしる|走る|chạy","およぐ|泳ぐ|bơi","あそぶ|遊ぶ|chơi","まつ|待つ|đợi","つかう|使う|sử dụng","つくる|作る|làm, chế tạo",
-      "おしえる|教える|dạy","ならう|習う|học (từ người khác)","わかる|分かる|hiểu","しる|知る|biết","すむ|住む|sống, cư trú","のる|乗る|lên (xe, tàu)","おりる|降りる|xuống (xe, tàu)",
-      "あける|開ける|mở","しめる|閉める|đóng","つける|—|bật","けす|消す|tắt, xóa","かりる|借りる|mượn","かす|貸す|cho mượn","あらう|洗う|rửa, giặt",
-      "きる|着る|mặc (áo)","とる|撮る|chụp (ảnh)","ふる|降る|rơi (mưa, tuyết)","わすれる|忘れる|quên","おぼえる|覚える|nhớ, học thuộc","おわる|終わる|kết thúc",
-      "はじまる|始まる|bắt đầu","あげる|—|cho, tặng","もらう|—|nhận","かかる|—|tốn (thời gian, tiền)","すわる|座る|ngồi","たつ|立つ|đứng","おく|置く|để, đặt",
-      "もつ|持つ|cầm, mang","よぶ|呼ぶ|gọi","ひく|引く|kéo","おす|押す|đẩy, nhấn","まがる|曲がる|rẽ","わたる|渡る|băng qua","のぼる|登る|leo","する|—|làm"
-    ],
-    adj: [
-      "おおきい|大きい|to, lớn","ちいさい|小さい|nhỏ","たかい|高い|cao, đắt","やすい|安い|rẻ","ひくい|低い|thấp","あたらしい|新しい|mới","ふるい|古い|cũ",
-      "ながい|長い|dài","みじかい|短い|ngắn","ちかい|近い|gần","とおい|遠い|xa","はやい|早い|sớm","おそい|遅い|chậm, muộn","ひろい|広い|rộng","せまい|狭い|hẹp, chật",
-      "おもい|重い|nặng","かるい|軽い|nhẹ","おおい|多い|nhiều (số lượng)","すくない|少ない|ít (số lượng)","むずかしい|難しい|khó","やさしい|易しい|dễ",
-      "おいしい|—|ngon","まずい|—|dở","あまい|甘い|ngọt","からい|辛い|cay","にがい|苦い|đắng","たのしい|楽しい|vui","つまらない|—|chán","おもしろい|面白い|thú vị",
-      "いそがしい|忙しい|bận","あぶない|危ない|nguy hiểm","いたい|痛い|đau","こわい|怖い|đáng sợ","かわいい|可愛い|dễ thương","きたない|汚い|bẩn",
-      "あつい|暑い|nóng (thời tiết)","さむい|寒い|lạnh (thời tiết)","すずしい|涼しい|mát","つめたい|冷たい|lạnh (đồ vật)","あたたかい|暖かい|ấm",
-      "つよい|強い|mạnh","よわい|弱い|yếu","わかい|若い|trẻ","あかるい|明るい|sáng","くらい|暗い|tối","いい|良い|tốt","わるい|悪い|xấu, tệ",
-      "あかい|赤い|đỏ","あおい|青い|xanh dương","しろい|白い|trắng","くろい|黒い|đen","きいろい|黄色い|vàng",
-      "しずか|静か|yên tĩnh","にぎやか|賑やか|náo nhiệt","げんき|元気|khỏe","ゆうめい|有名|nổi tiếng","べんり|便利|tiện lợi","ふべん|不便|bất tiện",
-      "すき|好き|thích","きらい|嫌い|ghét","じょうず|上手|giỏi","へた|下手|kém","しんせつ|親切|tốt bụng","きれい|綺麗|đẹp, sạch","ひま|暇|rảnh rỗi","たいへん|大変|vất vả"
-    ],
-    misc: [
-      "だれ|誰|ai","なに|何|cái gì","いつ|—|khi nào","どこ|—|ở đâu","どう|—|thế nào","いくら|—|bao nhiêu tiền","どうして|—|tại sao",
-      "これ|—|cái này","それ|—|cái đó","あれ|—|cái kia","ここ|—|chỗ này","そこ|—|chỗ đó","あそこ|—|chỗ kia",
-      "とても|—|rất","ちょっと|—|hơi, một chút","すこし|少し|ít, một chút","たくさん|沢山|nhiều","いつも|—|luôn luôn","ぜんぜん|全然|hoàn toàn không","よく|—|thường, hay",
-      "もう|—|đã, nữa","まだ|—|vẫn, chưa","いちばん|一番|nhất","もっと|—|hơn nữa","いっしょに|一緒に|cùng nhau","みんな|皆|mọi người","ぜんぶ|全部|toàn bộ",
-      "すぐ|—|ngay lập tức","ゆっくり|—|chậm rãi","はじめて|初めて|lần đầu tiên","たぶん|多分|có lẽ","そして|—|và, sau đó","でも|—|nhưng","だから|—|vì vậy","しかし|—|tuy nhiên",
-      "おはよう|—|chào buổi sáng","こんにちは|今日は|xin chào","こんばんは|今晩は|chào buổi tối","おやすみなさい|お休みなさい|chúc ngủ ngon","さようなら|—|tạm biệt",
-      "ありがとう|有難う|cảm ơn","すみません|—|xin lỗi, xin phép","ごめんなさい|—|xin lỗi","おねがいします|お願いします|xin nhờ, làm ơn","どうぞ|—|xin mời",
-      "はじめまして|初めまして|rất vui được gặp lần đầu","いってきます|行ってきます|tôi đi đây","ただいま|—|tôi về rồi","いただきます|—|xin phép ăn","ごちそうさま|—|cảm ơn bữa ăn",
-      "はい|—|vâng, dạ","いいえ|—|không","そうです|—|đúng vậy"
-    ]
-  };
-
-  var WORDS = [];
-  CATS.forEach(function (c) {
-    RAW[c[0]].forEach(function (line) {
-      var p = line.split("|");
-      WORDS.push({ k: p[0], j: p[1] === "—" ? "" : p[1], v: p[2], c: c[0], id: p[0] + "|" + p[1] });
-    });
-  });
-
-  function $(id) { return document.getElementById(id); }
-  function shuffle(a) {
-    a = a.slice();
-    for (var i = a.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[r]; a[r] = t; }
-    return a;
-  }
-  function poolFor(cat) { return cat === "all" ? WORDS : WORDS.filter(function (w) { return w.c === cat; }); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
-  function front(w) { return w.j || w.k; }
-
-  var catSel = $("cat");
-  catSel.innerHTML = '<option value="all">Tất cả (' + WORDS.length + ' từ)</option>' +
-    CATS.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + " (" + poolFor(c[0]).length + ")</option>"; }).join("");
-
-  var STORE = "n5.progress.v1";
-  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  function save() {
-    try { localStorage.setItem(STORE, JSON.stringify({ known: state.known, cat: state.cat, dir: state.dir, num: state.num })); } catch (e) {}
-  }
-  var saved = load();
-  var state = {
-    cat: "all", deck: [], idx: 0,
-    known: (saved.known && typeof saved.known === "object") ? saved.known : {},
-    dir: saved.dir === "vj" ? "vj" : "jv",
-    num: [10, 20, 30].indexOf(saved.num) >= 0 ? saved.num : 10
-  };
-  if (saved.cat && RAW[saved.cat]) state.cat = saved.cat;
-  catSel.value = state.cat;
-  Array.prototype.forEach.call($("dirSeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-dir") === state.dir); });
-  Array.prototype.forEach.call($("numSeg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-n") === String(state.num)); });
-
-  /* ---------- Tabs ---------- */
-  function setTab(which) {
-    var card = which === "card";
-    $("tabCard").setAttribute("aria-selected", card);
-    $("tabQuiz").setAttribute("aria-selected", !card);
-    $("cardView").hidden = !card;
-    $("quizView").hidden = card;
-    if (!card) refreshSetup();
-  }
-  $("tabCard").onclick = function () { setTab("card"); };
-  $("tabQuiz").onclick = function () { setTab("quiz"); };
-  catSel.onchange = function () {
-    state.cat = catSel.value;
-    save();
-    buildDeck(false);
-    showSetup();
-  };
-
-  /* ---------- Flashcard ---------- */
-  function buildDeck(doShuffle) {
-    var p = poolFor(state.cat);
-    state.deck = doShuffle ? shuffle(p) : p.slice();
-    state.idx = 0;
-    renderCard();
-  }
-  function renderCard() {
-    var w = state.deck[state.idx];
-    var card = $("card");
-    card.classList.remove("flipped");
-    var known = !!state.known[w.id];
-    var kanjiLine = w.j ? '<div class="hint jp">Chữ Hán: ' + esc(w.j) + "</div>" : '<div class="hint">Không có kanji</div>';
-    card.innerHTML =
-      '<span class="face front"><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" +
-      (known ? '<span class="known-badge">Đã thuộc</span>' : "") +
-      '<span class="big">' + esc(front(w)) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span>' +
-      '<span class="face back"><span class="tag">Đáp án</span>' +
-      (known ? '<span class="known-badge">Đã thuộc</span>' : "") +
-      '<span class="mid">' + esc(w.k) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
-    $("cardPos").textContent = "Thẻ " + (state.idx + 1) + " / " + state.deck.length;
-    var n = state.deck.filter(function (x) { return state.known[x.id]; }).length;
-    $("cardKnown").textContent = "Đã thuộc " + n + " / " + state.deck.length;
-    $("cardBar").style.width = ((state.idx + 1) / state.deck.length * 100) + "%";
-    $("known").textContent = known ? "Bỏ đánh dấu" : "Đã thuộc";
-    $("known").className = "btn" + (known ? "" : " good");
-    $("prev").disabled = state.idx === 0;
-    $("next").disabled = state.idx === state.deck.length - 1;
-  }
-  $("card").onclick = function () { $("card").classList.toggle("flipped"); };
-  $("prev").onclick = function () { if (state.idx > 0) { state.idx--; renderCard(); } };
-  $("next").onclick = function () { if (state.idx < state.deck.length - 1) { state.idx++; renderCard(); } };
-  $("known").onclick = function () {
-    var w = state.deck[state.idx];
-    if (state.known[w.id]) delete state.known[w.id]; else state.known[w.id] = true;
-    save();
-    var flipped = $("card").classList.contains("flipped");
-    renderCard();
-    if (flipped) $("card").classList.add("flipped");
-  };
-  $("shuffle").onclick = function () { buildDeck(true); };
-  $("resetKnown").onclick = function () { state.known = {}; save(); renderCard(); };
-  document.addEventListener("keydown", function (e) {
-    if ($("cardView").hidden) return;
-    if (e.target && (e.target.tagName === "SELECT")) return;
-    if (e.key === "ArrowRight") { $("next").click(); }
-    else if (e.key === "ArrowLeft") { $("prev").click(); }
-  });
-
-  /* ---------- Quiz ---------- */
-  var Q = { list: [], i: 0, score: 0, wrong: [], answered: false };
-
-  function bindSeg(id, attr, cb) {
-    var seg = $(id);
-    seg.addEventListener("click", function (e) {
-      var b = e.target.closest("button");
-      if (!b) return;
-      Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b); });
-      cb(b.getAttribute(attr));
-    });
-  }
-  bindSeg("dirSeg", "data-dir", function (v) { state.dir = v; save(); });
-  bindSeg("numSeg", "data-n", function (v) { state.num = parseInt(v, 10); save(); refreshSetup(); });
-
-  function refreshSetup() {
-    var size = poolFor(state.cat).length;
-    var n = Math.min(state.num, size);
-    $("setupNote").textContent = "Chủ đề đang chọn có " + size + " từ. Bài quiz sẽ gồm " + n + " câu, mỗi câu 4 đáp án.";
-  }
-  function showSetup() {
-    $("quizSetup").hidden = false; $("quizPlay").hidden = true; $("quizDone").hidden = true;
-    refreshSetup();
-  }
-
-  function makeQuestions() {
-    var pool = poolFor(state.cat);
-    var picked = shuffle(pool).slice(0, Math.min(state.num, pool.length));
-    return picked.map(function (w) {
-      var others = shuffle(WORDS.filter(function (x) {
-        if (x.id === w.id || x.v === w.v || x.k === w.k) return false;
-        return true;
-      }));
-      var same = others.filter(function (x) { return x.c === w.c; });
-      var chosen = [], seenV = {}, seenK = {};
-      seenV[w.v] = true; seenK[w.k] = true;
-      var src = same.concat(others);
-      for (var i = 0; i < src.length && chosen.length < 3; i++) {
-        var x = src[i];
-        if (seenV[x.v] || seenK[x.k]) continue;
-        seenV[x.v] = true; seenK[x.k] = true; chosen.push(x);
-      }
-      return { w: w, options: shuffle(chosen.concat([w])) };
-    });
-  }
-
-  function startQuiz() {
-    Q.list = makeQuestions(); Q.i = 0; Q.score = 0; Q.wrong = [];
-    $("quizSetup").hidden = true; $("quizDone").hidden = true; $("quizPlay").hidden = false;
-    renderQ();
-  }
-  function renderQ() {
-    var q = Q.list[Q.i], w = q.w;
-    Q.answered = false;
-    $("qPos").textContent = "Câu " + (Q.i + 1) + " / " + Q.list.length;
-    $("qScore").textContent = "Đúng " + Q.score;
-    $("qBar").style.width = (Q.i / Q.list.length * 100) + "%";
-    if (state.dir === "jv") {
-      $("qPrompt").innerHTML = '<span class="hint">Từ này có nghĩa là gì?</span><span class="big">' + esc(front(w)) + "</span>";
-    } else {
-      $("qPrompt").innerHTML = '<span class="hint">Chọn từ tiếng Nhật đúng</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>";
-    }
-    var html = q.options.map(function (o, idx) {
-      if (state.dir === "jv") return '<button type="button" class="opt" data-i="' + idx + '">' + esc(o.v) + "</button>";
-      return '<button type="button" class="opt jp-opt" data-i="' + idx + '">' + esc(o.k) + "</button>";
-    }).join("");
-    $("qOptions").innerHTML = html;
-    $("qExplain").hidden = true;
-    $("qNext").hidden = true;
-    $("qSpeak").hidden = true;
-    $("qSpeakNote").hidden = true;
-    $("qNext").textContent = Q.i === Q.list.length - 1 ? "Xem kết quả" : "Câu tiếp";
-  }
-  $("qOptions").addEventListener("click", function (e) {
-    var b = e.target.closest(".opt");
-    if (!b || Q.answered) return;
-    Q.answered = true;
-    var q = Q.list[Q.i], w = q.w;
-    var chosen = q.options[parseInt(b.getAttribute("data-i"), 10)];
-    var ok = chosen.id === w.id;
-    if (ok) Q.score++; else Q.wrong.push(w);
-    Array.prototype.forEach.call($("qOptions").children, function (btn, idx) {
-      btn.disabled = true;
-      if (q.options[idx].id === w.id) btn.classList.add("correct");
-      else if (btn === b) btn.classList.add("wrong");
-    });
-    var ex = $("qExplain");
-    ex.innerHTML = (ok ? "Chính xác. " : "Chưa đúng. ") + "<b>" + esc(w.j ? w.j + " · " + w.k : w.k) + "</b> nghĩa là " + esc(w.v) + ".";
-    ex.hidden = false;
-    $("qScore").textContent = "Đúng " + Q.score;
-    $("qNext").hidden = false;
-    $("qSpeak").hidden = false;
-    $("qNext").focus();
-  });
-  $("qNext").onclick = function () {
-    if (Q.i < Q.list.length - 1) { Q.i++; renderQ(); } else { finish(); }
-  };
-  function finish() {
-    $("quizPlay").hidden = true; $("quizDone").hidden = false;
-    var total = Q.list.length, pct = Math.round(Q.score / total * 100);
-    $("finalScore").textContent = Q.score + " / " + total;
-    $("finalNote").textContent = pct >= 90 ? "Rất tốt, bạn nhớ gần hết số từ này." : pct >= 60 ? "Khá ổn. Ôn lại các từ sai bên dưới rồi làm lại." : "Nên xem lại bằng flashcard trước khi làm lại bài.";
-    var list = $("wrongList");
-    list.innerHTML = Q.wrong.map(function (w) {
-      return '<li><span class="jp"><b>' + esc(w.j ? w.j + " · " + w.k : w.k) + "</b></span> " + esc(w.v) + "</li>";
-    }).join("");
-    $("wrongWrap").hidden = Q.wrong.length === 0;
-  }
-  $("startQuiz").onclick = startQuiz;
-  $("again").onclick = startQuiz;
-  $("backSetup").onclick = showSetup;
-
-  /* ---------- Phát âm ---------- */
-  function speak(w, noteEl) {
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      noteEl.textContent = "Trình duyệt này không hỗ trợ đọc thành tiếng.";
-      noteEl.hidden = false;
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(w.k);
-      u.lang = "ja-JP";
-      u.rate = 0.85;
-      var vs = window.speechSynthesis.getVoices();
-      var ja = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0];
-      if (ja) { u.voice = ja; noteEl.hidden = true; }
-      else if (vs.length) {
-        noteEl.textContent = "Thiết bị chưa có giọng đọc tiếng Nhật nên có thể nghe sai. Hãy thêm giọng Japanese trong cài đặt ngôn ngữ của hệ thống.";
-        noteEl.hidden = false;
-      }
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      noteEl.textContent = "Không phát được âm thanh trên thiết bị này.";
-      noteEl.hidden = false;
-    }
-  }
-  $("speak").onclick = function () { speak(state.deck[state.idx], $("speakNote")); };
-  $("qSpeak").onclick = function () { speak(Q.list[Q.i].w, $("qSpeakNote")); };
-
-  buildDeck(false);
-  refreshSetup();
-})();
-</script>
-
-</html>
+      "たべる|食べる|ăn","のむ|飲む|uống","みる|見る|xem, nhìn","きく|聞く|nghe, hỏ
