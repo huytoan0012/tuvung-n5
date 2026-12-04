@@ -274,13 +274,12 @@
     $("alphabetTitle").textContent = title;
     var grid = $("alphabetGrid");
     grid.innerHTML = list.map(function(k) {
-      return '<div class="kana-card" onclick="selectKana(\'' + k.char + '\', \'' + k.romaji + '\', \'' + k.hanviet + '\')"><div class="kana-char jp">' + k.char + '</div><div class="kana-romaji">' + k.romaji + '</div><div class="kana-hanviet">' + k.hanviet + '</div></div>';
+      return '<div class="kana-card" onclick="selectKana(\'' + k.char + '\', \'' + k.romaji + '\')"><div class="kana-char jp">' + k.char + '</div><div class="kana-romaji">' + k.romaji + '</div></div>';
     }).join("");
   }
-  window.selectKana = function(char, romaji, hanviet) {
+  window.selectKana = function(char, romaji) {
     $("drawChar").textContent = char;
     $("drawRomaji").textContent = romaji;
-    $("drawHanviet").textContent = "Âm Hán Việt: " + hanviet;
     window.playAudio(null, char, 0.5);
     clearCanvas();
   };
