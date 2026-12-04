@@ -4,6 +4,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[r]; a[r] = t; } return a; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
   function front(w) { return w.j || w.k; }
+  var selectedJapaneseVoice = null;
 
   // Romaji
   var kanaMap = {"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"wo","ん":"n","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","っ":"tsu","ア":"a","イ":"i","ウ":"u","エ":"e","オ":"o","カ":"ka","キ":"ki","ク":"ku","ケ":"ke","コ":"ko","サ":"sa","シ":"shi","ス":"su","セ":"se","ソ":"so","タ":"ta","チ":"chi","ツ":"tsu","テ":"te","ト":"to","ナ":"na","ニ":"ni","ヌ":"nu","ネ":"ne","ノ":"no","ハ":"ha","ヒ":"hi","フ":"fu","ヘ":"he","ホ":"ho","マ":"ma","ミ":"mi","ム":"mu","メ":"me","モ":"mo","ヤ":"ya","ユ":"yu","ヨ":"yo","ラ":"ra","リ":"ri","ル":"ru","レ":"re","ロ":"ro","ワ":"wa","ヲ":"wo","ン":"n","ガ":"ga","ギ":"gi","グ":"gu","ゲ":"ge","ゴ":"go","ザ":"za","ジ":"ji","ズ":"zu","ゼ":"ze","ゾ":"zo","ダ":"da","ヂ":"ji","ヅ":"zu","デ":"de","ド":"do","バ":"ba","ビ":"bi","ブ":"bu","ベ":"be","ボ":"bo","パ":"pa","ピ":"pi","プ":"pu","ペ":"pe","ポ":"po","ァ":"a","ィ":"i","ゥ":"u","ェ":"e","ォ":"o","ャ":"ya","ュ":"yu","ョ":"yo","ッ":"tsu","ー":"-"};
@@ -133,7 +134,7 @@
     var tbody = $("vocabTable").querySelector("tbody");
     var svgSpeaker = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
     tbody.innerHTML = pool.map(function(w) {
-      return '<tr><td class="td-jp">' + esc(w.k) + '<span class="td-romaji">' + esc(w.r) + '</span></td><td class="jp">' + (w.j ? esc(w.j) : '—') + '</td><td>' + esc(w.v) + '</td><td><button class="speaker-cell" onclick="window.playAudio(event, \'' + esc(w.k) + '\')">' + svgSpeaker + '</button></td></tr>';
+      return '<tr><td class="td-jp">' + esc(w.k) + '<span class="td-romaji">' + esc(w.r) + '</span></td><td class="jp">' + (w.j ? esc(w.j) : '—') + '</td><td>' + esc(w.v) + '</td><td><button class="speaker-cell" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + svgSpeaker + '</button></td></tr>';
     }).join("");
     $("studyCatBtn").onclick = function() { catSel.value = catId; state.cat = catId; save(); showPractice(); };
   }
@@ -180,7 +181,7 @@
     var known = !!state.known[w.id];
     var kanjiLine = w.j ? '<div class="hint jp">Chữ Hán: ' + esc(w.j) + "</div>" : '<div class="hint">Không có kanji</div>';
     var speakerSvg = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    card.innerHTML = '<span class="face front"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\')">' + speakerSvg + '</button><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="big">' + esc(front(w)) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span><span class="face back"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\')">' + speakerSvg + '</button><span class="tag">Đáp án</span>' + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="mid">' + esc(w.k) + '</span><span class="romaji-text">' + esc(w.r) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
+    card.innerHTML = '<span class="face front"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="big">' + esc(front(w)) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span><span class="face back"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">Đáp án</span>' + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="mid">' + esc(w.k) + '</span><span class="romaji-text">' + esc(w.r) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
     $("cardPos").textContent = "Thẻ " + (state.idx + 1) + " / " + state.deck.length;
     var n = state.deck.filter(function (x) { return state.known[x.id]; }).length;
     $("cardKnown").textContent = "Đã thuộc " + n + " / " + state.deck.length;
@@ -234,7 +235,7 @@
     var q = Q.list[Q.i], w = q.w; Q.answered = false;
     $("qPos").textContent = "Câu " + (Q.i + 1) + " / " + Q.list.length; $("qScore").textContent = "Đúng " + Q.score; $("qBar").style.width = (Q.i / Q.list.length * 100) + "%";
     if (state.mode === "quiz") { if (state.dir === "jv") { $("qPrompt").innerHTML = '<span class="hint">Từ này có nghĩa là gì?</span><span class="big">' + esc(front(w)) + "</span>"; } else { $("qPrompt").innerHTML = '<span class="hint">Chọn từ tiếng Nhật đúng</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; } }
-    else if (state.mode === "listen") { $("qPrompt").innerHTML = '<span class="hint">Nghe và chọn chữ đúng</span><button class="btn primary" id="qPlayAudio" style="margin-top:10px;">Nghe lại</button>'; setTimeout(function() { window.playAudio(null, w.k); }, 300); $("qPlayAudio").onclick = function() { window.playAudio(null, w.k); }; }
+    else if (state.mode === "listen") { $("qPrompt").innerHTML = '<span class="hint">Nghe và chọn chữ đúng</span><button class="btn primary" id="qPlayAudio" style="margin-top:10px;">Nghe lại</button>'; setTimeout(function() { window.playAudio(null, w.k, 0.5); }, 300); $("qPlayAudio").onclick = function() { window.playAudio(null, w.k, 0.5); }; }
     else { $("qPrompt").innerHTML = '<span class="hint">Nhìn nghĩa và gõ chữ Nhật</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; }
     var content = $("qContent"); content.innerHTML = "";
     if (state.mode === "quiz" || state.mode === "listen") {
@@ -263,47 +264,588 @@
   }
   $("startQuiz").onclick = startQuiz; $("again").onclick = startQuiz; $("backSetup").onclick = showSetup;
 
-  window.playAudio = function(event, text, rate) { if (event) event.stopPropagation(); if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = typeof rate === "number" ? rate : 0.7; var vs = window.speechSynthesis.getVoices(); var ja = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0]; if (ja) u.voice = ja; window.speechSynthesis.speak(u); };
-  $("qSpeak").onclick = function () { window.playAudio(null, Q.list[Q.i].w.k); };
+  window.playAudio = function(event, text, rate) { if (event) event.stopPropagation(); if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = typeof rate === "number" ? rate : 0.7; var voices = window.speechSynthesis.getVoices(); var ja = selectedJapaneseVoice || voices.filter(function (v) { return /^ja/i.test(v.lang); })[0]; if (ja) u.voice = ja; window.speechSynthesis.speak(u); };
+  $("qSpeak").onclick = function () { window.playAudio(null, Q.list[Q.i].w.k, 0.5); };
 
   // --- TÍNH NĂNG BẢNG CHỮ CÁI & VẼ ---
   var currentKanaType = "hiragana";
+  var currentKanaLesson = 0;
+  var alphabetQuizState = null;
+  var japaneseVoices = [];
+
+  function populateJapaneseVoices() {
+    var voiceSelect = $("kanaVoiceSelect");
+    if (!("speechSynthesis" in window)) {
+      voiceSelect.innerHTML = '<option value="">Không hỗ trợ giọng đọc</option>';
+      voiceSelect.disabled = true;
+      $("previewKanaVoice").disabled = true;
+      return;
+    }
+
+    var savedVoiceURI = localStorage.getItem("n5_japanese_voice_uri") || (selectedJapaneseVoice && selectedJapaneseVoice.voiceURI) || "";
+    japaneseVoices = window.speechSynthesis.getVoices().filter(function (voice) { return /^ja/i.test(voice.lang); });
+    if (!japaneseVoices.length) {
+      voiceSelect.innerHTML = '<option value="">Dùng giọng mặc định của thiết bị</option>';
+      selectedJapaneseVoice = null;
+      return;
+    }
+
+    voiceSelect.innerHTML = japaneseVoices.map(function (voice, index) {
+      return '<option value="' + index + '">' + esc(voice.name + " (" + voice.lang + ")" + (voice.default ? " · Mặc định" : "")) + "</option>";
+    }).join("");
+    var selectedIndex = japaneseVoices.findIndex(function (voice) { return voice.voiceURI === savedVoiceURI; });
+    if (selectedIndex < 0) selectedIndex = 0;
+    voiceSelect.value = String(selectedIndex);
+    selectedJapaneseVoice = japaneseVoices[selectedIndex];
+  }
+
+  $("kanaVoiceSelect").onchange = function () {
+    selectedJapaneseVoice = japaneseVoices[parseInt(this.value, 10)] || null;
+    if (selectedJapaneseVoice) localStorage.setItem("n5_japanese_voice_uri", selectedJapaneseVoice.voiceURI);
+  };
+  $("previewKanaVoice").onclick = function () { window.playAudio(null, "あいうえお", 0.35); };
+  populateJapaneseVoices();
+  if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", populateJapaneseVoices);
+
+  function getAlphabetLessons() {
+    var alphabet = currentKanaType === "hiragana" ? ALPHABET.hiragana : ALPHABET.katakana;
+    var basicLessons = ALPHABET_ROWS.map(function (row) {
+      return {
+        title: row.title,
+        note: "",
+        items: row.romaji.map(function (romaji) {
+          return alphabet.filter(function (kana) { return kana.romaji === romaji; })[0];
+        })
+      };
+    });
+    return basicLessons.concat(ALPHABET_EXTRA[currentKanaType]);
+  }
+
+  function resetAlphabetQuiz() {
+    alphabetQuizState = null;
+    $("alphabetQuiz").hidden = true;
+    $("alphabetQuizOptions").innerHTML = "";
+    $("alphabetQuizFeedback").textContent = "";
+    $("alphabetQuizNext").hidden = true;
+  }
+
   function renderAlphabet() {
-    var list = currentKanaType === "hiragana" ? ALPHABET.hiragana : ALPHABET.katakana;
     var title = currentKanaType === "hiragana" ? "Hiragana (Bảng chữ mềm)" : "Katakana (Bảng chữ cứng)";
     $("alphabetTitle").textContent = title;
-    var grid = $("alphabetGrid");
-    grid.innerHTML = list.map(function(k) {
-      return '<div class="kana-card" onclick="selectKana(\'' + k.char + '\', \'' + k.romaji + '\')"><div class="kana-char jp">' + k.char + '</div><div class="kana-romaji">' + k.romaji + '</div></div>';
+    var lessons = getAlphabetLessons();
+    var select = $("alphabetLessonSelect");
+    select.innerHTML = lessons.map(function (lesson, index) {
+      return '<option value="' + index + '">' + esc((index < ALPHABET_ROWS.length ? "Cơ bản · " : "Mở rộng · ") + lesson.title) + '</option>';
     }).join("");
+    select.value = String(currentKanaLesson);
+    renderAlphabetLesson();
   }
+
+  function renderAlphabetLesson() {
+    var lessons = getAlphabetLessons();
+    var lesson = lessons[currentKanaLesson];
+    var grid = $("alphabetGrid");
+    $("alphabetLessonNote").textContent = lesson.note;
+    grid.innerHTML = lesson.items.map(function (kana) {
+      return '<button type="button" class="kana-card" data-kana="' + esc(kana.char) + '" data-romaji="' + esc(kana.romaji) + '" aria-label="' + esc(kana.char + ", " + kana.romaji) + '"><span class="kana-char jp">' + esc(kana.char) + '</span><span class="kana-romaji">' + esc(kana.romaji) + '</span></button>';
+    }).join("");
+    resetAlphabetQuiz();
+  }
+
+  $("alphabetLessonSelect").onchange = function () {
+    currentKanaLesson = parseInt(this.value, 10);
+    renderAlphabetLesson();
+  };
+  $("alphabetGrid").addEventListener("click", function (event) {
+    var card = event.target.closest(".kana-card");
+    if (card) window.selectKana(card.getAttribute("data-kana"), card.getAttribute("data-romaji"));
+  });
+
+  function allAlphabetItems() {
+    var all = getAlphabetLessons().reduce(function (items, lesson) {
+      return items.concat(lesson.items);
+    }, []);
+    var unique = {};
+    return all.filter(function (kana) {
+      if (unique[kana.char]) return false;
+      unique[kana.char] = true;
+      return true;
+    });
+  }
+
+  function startAlphabetQuiz() {
+    var lesson = getAlphabetLessons()[currentKanaLesson];
+    alphabetQuizState = {
+      questions: shuffle(lesson.items).slice(0, 5).map(function (kana) {
+        return { kana: kana, direction: Math.random() < 0.5 ? "kana" : "romaji" };
+      }),
+      index: 0,
+      score: 0,
+      answered: false,
+      completed: false
+    };
+    $("alphabetQuiz").hidden = false;
+    renderAlphabetQuestion();
+  }
+
+  function renderAlphabetQuestion() {
+    var state = alphabetQuizState;
+    var question = state.questions[state.index];
+    state.answered = false;
+    state.completed = false;
+    $("alphabetQuizProgress").textContent = "Câu " + (state.index + 1) + "/" + state.questions.length + " · Đúng: " + state.score;
+    $("alphabetQuizInstruction").textContent = question.direction === "kana" ? "Chọn cách đọc romaji đúng." : "Chọn ký tự tương ứng với romaji.";
+    $("alphabetQuizPrompt").textContent = question.direction === "kana" ? question.kana.char : question.kana.romaji;
+    $("alphabetQuizPrompt").classList.toggle("jp", question.direction === "kana");
+    $("alphabetQuizOptions").innerHTML = "";
+    $("alphabetQuizFeedback").textContent = "";
+    $("alphabetQuizNext").hidden = true;
+
+    var candidates = allAlphabetItems().filter(function (kana) {
+      if (question.direction === "kana") return kana.romaji !== question.kana.romaji;
+      return kana.char !== question.kana.char;
+    });
+    var distractors = shuffle(candidates).slice(0, 3);
+    var choices = shuffle([question.kana].concat(distractors));
+    $("alphabetQuizOptions").innerHTML = choices.map(function (kana, index) {
+      var label = question.direction === "kana" ? kana.romaji : kana.char;
+      return '<button type="button" class="btn" data-choice="' + index + '">' + esc(label) + '</button>';
+    }).join("");
+    $("alphabetQuizOptions").onclick = function (event) {
+      var button = event.target.closest("[data-choice]");
+      if (!button || state.answered) return;
+      state.answered = true;
+      var chosen = choices[parseInt(button.getAttribute("data-choice"), 10)];
+      var correct = chosen.char === question.kana.char;
+      if (correct) state.score++;
+      Array.prototype.forEach.call($("alphabetQuizOptions").children, function (option, index) {
+        option.disabled = true;
+        if (choices[index].char === question.kana.char) option.classList.add("correct");
+        else if (option === button) option.classList.add("wrong");
+      });
+      $("alphabetQuizFeedback").textContent = correct
+        ? "Chính xác!"
+        : "Chưa đúng. " + question.kana.char + " đọc là " + question.kana.romaji + ".";
+      $("alphabetQuizNext").textContent = state.index === state.questions.length - 1 ? "Xem kết quả" : "Câu tiếp";
+      $("alphabetQuizNext").hidden = false;
+    };
+  }
+
+  $("startAlphabetQuiz").onclick = startAlphabetQuiz;
+  $("alphabetQuizNext").onclick = function () {
+    if (alphabetQuizState.completed) {
+      startAlphabetQuiz();
+      return;
+    }
+    if (alphabetQuizState.index < alphabetQuizState.questions.length - 1) {
+      alphabetQuizState.index++;
+      renderAlphabetQuestion();
+      return;
+    }
+    alphabetQuizState.completed = true;
+    $("alphabetQuizProgress").textContent = "Hoàn thành · Đúng " + alphabetQuizState.score + "/" + alphabetQuizState.questions.length;
+    $("alphabetQuizPrompt").textContent = "おつかれさま！";
+    $("alphabetQuizPrompt").classList.add("jp");
+    $("alphabetQuizInstruction").textContent = "";
+    $("alphabetQuizOptions").innerHTML = "";
+    $("alphabetQuizFeedback").textContent = "";
+    $("alphabetQuizNext").textContent = "Làm lại";
+  };
+
   window.selectKana = function(char, romaji) {
     $("drawChar").textContent = char;
     $("drawRomaji").textContent = romaji;
-    window.playAudio(null, char, 0.5);
+    currentStrokeGuides = getStrokeGuidePaths(char);
+    modelVisible = true;
+    updateModelToggle();
+    renderKanaTemplate();
+    if (char !== "っ" && char !== "ッ" && char !== "ー") window.playAudio(null, char, 0.35);
     clearCanvas();
   };
-  $("btnHiragana").onclick = function() { currentKanaType = "hiragana"; this.classList.add("active"); $("btnKatakana").classList.remove("active"); renderAlphabet(); };
-  $("btnKatakana").onclick = function() { currentKanaType = "katakana"; this.classList.add("active"); $("btnHiragana").classList.remove("active"); renderAlphabet(); };
+  $("btnHiragana").onclick = function() {
+    currentKanaType = "hiragana"; currentKanaLesson = 0;
+    this.classList.add("active"); this.setAttribute("aria-pressed", "true");
+    $("btnKatakana").classList.remove("active"); $("btnKatakana").setAttribute("aria-pressed", "false");
+    renderAlphabet();
+  };
+  $("btnKatakana").onclick = function() {
+    currentKanaType = "katakana"; currentKanaLesson = 0;
+    this.classList.add("active"); this.setAttribute("aria-pressed", "true");
+    $("btnHiragana").classList.remove("active"); $("btnHiragana").setAttribute("aria-pressed", "false");
+    renderAlphabet();
+  };
 
-  var canvas, ctx, drawing = false, lastX = 0, lastY = 0;
+  var canvas, ctx, inkCanvas, inkCtx, templateCanvas, templateCtx;
+  var drawing = false, writingAccepted = false, modelVisible = true, strokeHintsVisible = true;
+  var completedStrokeCount = 0, currentStrokeGuides = [], autoCheckTimer = null;
+  var successAudioContext = null;
+
+  function drawFittedKana(context, char, color) {
+    var width = context.canvas.width;
+    var height = context.canvas.height;
+    var fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--font-jp").trim() || "sans-serif";
+    var fontSize = 220;
+    context.font = "700 " + fontSize + "px " + fontFamily;
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    var metrics = context.measureText(char);
+    var glyphWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight || metrics.width;
+    var glyphHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent || fontSize;
+    fontSize *= Math.min(210 / glyphWidth, 210 / glyphHeight);
+    context.font = "700 " + fontSize + "px " + fontFamily;
+    metrics = context.measureText(char);
+    var left = metrics.actualBoundingBoxLeft || 0;
+    var right = metrics.actualBoundingBoxRight || metrics.width;
+    var ascent = metrics.actualBoundingBoxAscent || fontSize * 0.85;
+    var descent = metrics.actualBoundingBoxDescent || fontSize * 0.15;
+    var x = (width - (right - left)) / 2 + left;
+    var y = (height + ascent - descent) / 2;
+    context.fillStyle = color;
+    context.fillText(char, x, y);
+  }
+
+  function renderKanaTemplate() {
+    if (!templateCtx) return;
+    templateCtx.clearRect(0, 0, templateCanvas.width, templateCanvas.height);
+    var char = $("drawChar").textContent;
+    if (char !== "—") {
+      var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2b4a8c";
+      if (currentStrokeGuides.length && typeof Path2D === "function") {
+        templateCtx.save();
+        templateCtx.scale(templateCanvas.width / 109, templateCanvas.height / 109);
+        templateCtx.strokeStyle = accent;
+        templateCtx.lineCap = "round";
+        templateCtx.lineJoin = "round";
+        currentStrokeGuides.forEach(function (guide) {
+          var transform = guide.transform;
+          var scale = transform ? transform.scale : 1;
+          templateCtx.save();
+          if (transform) {
+            templateCtx.translate(transform.x, transform.y);
+            templateCtx.scale(scale, scale);
+          }
+          templateCtx.lineWidth = 4.4 / scale;
+          templateCtx.stroke(new Path2D(guide.path));
+          templateCtx.restore();
+        });
+        templateCtx.restore();
+      } else {
+        drawFittedKana(templateCtx, char, accent);
+      }
+    }
+  }
+
+  function getStrokeGuidePaths(char) {
+    var chars = Array.from(char);
+    var isYoon = chars.length === 2 && /[ゃゅょャュョ]/.test(chars[1]);
+    var guides = [];
+    chars.forEach(function (part, partIndex) {
+      var components = Array.from(part.normalize("NFD"));
+      var base = components.shift();
+      var smallKana = { "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ" };
+      base = smallKana[base] || base;
+      if (base === "っ") base = "つ";
+      if (base === "ッ") base = "ツ";
+      var transform = { x: 0, y: 0, scale: 1 };
+      if (isYoon) transform = partIndex === 0 ? { x: 0, y: 10, scale: 0.72 } : { x: 47, y: 27, scale: 0.5 };
+      var strokes = base === "ー" ? ["M25 54 L84 54"] : KANA_STROKES[base] || [];
+      strokes.forEach(function (path) { guides.push({ path: path, transform: transform }); });
+      components.forEach(function (mark) {
+        var markStrokes = mark === "\u3099"
+          ? ["M74 24 L82 16", "M83 31 L91 23"]
+          : mark === "\u309a"
+            ? ["M78 27 C78 22 86 22 86 27 C86 32 78 32 78 27"]
+            : [];
+        markStrokes.forEach(function (path) { guides.push({ path: path, transform: transform }); });
+      });
+    });
+    return guides;
+  }
+
+  function renderStrokeGuide() {
+    var svg = $("strokeGuideOverlay");
+    var label = $("strokeGuideStep");
+    if (!svg || !label) return;
+    Array.from(svg.querySelectorAll("[data-current-stroke]")).forEach(function (group) { group.remove(); });
+    if (!currentStrokeGuides.length) {
+      label.textContent = $("drawChar").textContent === "—" ? "Chọn chữ để xem thứ tự nét." : "Chưa có gợi ý nét cho chữ này.";
+      svg.setAttribute("hidden", "");
+      return;
+    }
+
+    var total = currentStrokeGuides.length;
+    var currentIndex = Math.min(completedStrokeCount, total - 1);
+    label.textContent = completedStrokeCount >= total
+      ? "Đã viết đủ " + total + " nét."
+      : "Nét " + (completedStrokeCount + 1) + " / " + total;
+    var hidden = !strokeHintsVisible || completedStrokeCount >= total;
+    if (hidden) svg.setAttribute("hidden", "");
+    else svg.removeAttribute("hidden");
+    if (hidden) return;
+
+    var guide = currentStrokeGuides[currentIndex];
+    var group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute("data-current-stroke", "");
+    if (guide.transform && guide.transform.scale !== 1) {
+      group.setAttribute("transform", "translate(" + guide.transform.x + " " + guide.transform.y + ") scale(" + guide.transform.scale + ")");
+    }
+
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", guide.path);
+    path.setAttribute("marker-end", "url(#strokeGuideArrow)");
+    group.appendChild(path);
+
+    var start = path.getPointAtLength(0);
+    var badge = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    badge.setAttribute("cx", String(start.x));
+    badge.setAttribute("cy", String(start.y));
+    badge.setAttribute("r", "4.5");
+    group.appendChild(badge);
+
+    var number = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    number.setAttribute("x", String(start.x));
+    number.setAttribute("y", String(start.y));
+    number.textContent = String(currentIndex + 1);
+    group.appendChild(number);
+    svg.appendChild(group);
+  }
+
+  function renderWritingCanvas() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line").trim() || "#d6dce8";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.strokeRect(36, 36, 228, 228);
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, 36);
+    ctx.lineTo(canvas.width / 2, 264);
+    ctx.moveTo(36, canvas.height / 2);
+    ctx.lineTo(264, canvas.height / 2);
+    ctx.stroke();
+    ctx.restore();
+    if (modelVisible && templateCanvas) {
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.drawImage(templateCanvas, 0, 0);
+      ctx.restore();
+    }
+    if (inkCanvas) ctx.drawImage(inkCanvas, 0, 0);
+  }
+
   function initCanvas() {
     canvas = $("drawCanvas"); ctx = canvas.getContext("2d");
     canvas.width = 300; canvas.height = 300;
-    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2b4a8c"; ctx.lineWidth = 8;
+    inkCanvas = document.createElement("canvas");
+    templateCanvas = document.createElement("canvas");
+    inkCanvas.width = templateCanvas.width = canvas.width;
+    inkCanvas.height = templateCanvas.height = canvas.height;
+    inkCtx = inkCanvas.getContext("2d", { willReadFrequently: true });
+    templateCtx = templateCanvas.getContext("2d", { willReadFrequently: true });
+    [ctx, inkCtx].forEach(function (context) {
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = 12;
+    });
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2b4a8c";
+    inkCtx.strokeStyle = "#000";
     canvas.addEventListener("mousedown", startDraw); canvas.addEventListener("mousemove", draw); canvas.addEventListener("mouseup", stopDraw); canvas.addEventListener("mouseout", stopDraw);
     canvas.addEventListener("touchstart", startDrawTouch, {passive: false}); canvas.addEventListener("touchmove", drawTouch, {passive: false}); canvas.addEventListener("touchend", stopDraw);
+    renderKanaTemplate();
+    renderWritingCanvas();
+    renderStrokeGuide();
   }
   function getMousePos(e) { var rect = canvas.getBoundingClientRect(); return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) }; }
-  function startDraw(e) { drawing = true; var pos = getMousePos(e); lastX = pos.x; lastY = pos.y; ctx.beginPath(); ctx.moveTo(lastX, lastY); }
-  function draw(e) { if (!drawing) return; var pos = getMousePos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
-  function stopDraw() { drawing = false; }
-  function getTouchPos(e) { var rect = canvas.getBoundingClientRect(); var touch = e.touches[0]; return { x: (touch.clientX - rect.left) * (canvas.width / rect.width), y: (touch.clientY - rect.top) * (canvas.height / rect.height) }; }
-  function startDrawTouch(e) { e.preventDefault(); drawing = true; var pos = getTouchPos(e); lastX = pos.x; lastY = pos.y; ctx.beginPath(); ctx.moveTo(lastX, lastY); }
-  function drawTouch(e) { e.preventDefault(); if (!drawing) return; var pos = getTouchPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); }
-  function clearCanvas() { if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  function startDraw(e) {
+    if (writingAccepted) return;
+    if (autoCheckTimer) {
+      window.clearTimeout(autoCheckTimer);
+      autoCheckTimer = null;
+    }
+    drawing = true;
+    var pos = getMousePos(e);
+    ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+    inkCtx.beginPath(); inkCtx.moveTo(pos.x, pos.y);
+  }
+  function draw(e) {
+    if (!drawing) return;
+    var pos = getMousePos(e);
+    ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+    inkCtx.lineTo(pos.x, pos.y); inkCtx.stroke(); inkCtx.beginPath(); inkCtx.moveTo(pos.x, pos.y);
+  }
+  function stopDraw() {
+    if (!drawing) return;
+    drawing = false;
+    completedStrokeCount++;
+    renderStrokeGuide();
+    if (completedStrokeCount >= currentStrokeGuides.length) {
+      if (autoCheckTimer) window.clearTimeout(autoCheckTimer);
+      autoCheckTimer = window.setTimeout(autoCheckWriting, 350);
+    }
+  }
+  function startDrawTouch(e) { e.preventDefault(); startDraw({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); }
+  function drawTouch(e) { e.preventDefault(); if (drawing) draw({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); }
+
+  function alphaMask(context) {
+    var pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    var mask = new Uint8Array(canvas.width * canvas.height);
+    for (var i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 32) mask[(i - 3) / 4] = 1;
+    }
+    return mask;
+  }
+
+  function dilateMask(mask, radius) {
+    var horizontal = new Uint8Array(mask.length);
+    var result = new Uint8Array(mask.length);
+    var prefix = new Int32Array(canvas.width + 1);
+    for (var y = 0; y < canvas.height; y++) {
+      var row = y * canvas.width;
+      prefix[0] = 0;
+      for (var x = 0; x < canvas.width; x++) prefix[x + 1] = prefix[x] + mask[row + x];
+      for (var x = 0; x < canvas.width; x++) {
+        var left = Math.max(0, x - radius);
+        var right = Math.min(canvas.width, x + radius + 1);
+        if (prefix[right] > prefix[left]) horizontal[row + x] = 1;
+      }
+    }
+    for (var x = 0; x < canvas.width; x++) {
+      prefix[0] = 0;
+      for (var y = 0; y < canvas.height; y++) prefix[y + 1] = prefix[y] + horizontal[y * canvas.width + x];
+      for (var y = 0; y < canvas.height; y++) {
+        var top = Math.max(0, y - radius);
+        var bottom = Math.min(canvas.height, y + radius + 1);
+        if (prefix[bottom] > prefix[top]) result[y * canvas.width + x] = 1;
+      }
+    }
+    return result;
+  }
+
+  function isWritingCloseToModel() {
+    var model = alphaMask(templateCtx);
+    var ink = alphaMask(inkCtx);
+    var modelCount = 0, inkCount = 0;
+    for (var i = 0; i < model.length; i++) {
+      modelCount += model[i];
+      inkCount += ink[i];
+    }
+    if (!modelCount || !inkCount) return false;
+    var nearInk = dilateMask(ink, 15);
+    var nearModel = dilateMask(model, 15);
+    var modelCovered = 0, inkOnModel = 0;
+    for (var i = 0; i < model.length; i++) {
+      if (model[i] && nearInk[i]) modelCovered++;
+      if (ink[i] && nearModel[i]) inkOnModel++;
+    }
+    var coverage = modelCovered / modelCount;
+    var precision = inkOnModel / inkCount;
+    return coverage >= 0.78 && precision >= 0.68 && (coverage + precision) / 2 >= 0.76;
+  }
+
+  function hasWriting() {
+    var pixels = inkCtx.getImageData(0, 0, inkCanvas.width, inkCanvas.height).data;
+    for (var i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 32) return true;
+    }
+    return false;
+  }
+
+  function playWritingSuccessSound() {
+    var AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextType) return;
+    if (!successAudioContext) successAudioContext = new AudioContextType();
+    var now = successAudioContext.currentTime;
+    var oscillator = successAudioContext.createOscillator();
+    var gain = successAudioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(820, now);
+    oscillator.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    oscillator.connect(gain); gain.connect(successAudioContext.destination);
+    oscillator.start(now); oscillator.stop(now + 0.35);
+  }
+
+  function showWritingSuccess() {
+    writingAccepted = true;
+    $("drawFeedback").textContent = "Ting! Viết giống chữ mẫu rồi!";
+    $("drawFeedback").classList.remove("try-again");
+    var board = canvas.closest(".draw-board");
+    board.classList.remove("write-error", "write-success");
+    void board.offsetWidth;
+    board.classList.add("write-success");
+    window.setTimeout(function () { board.classList.remove("write-success"); }, 800);
+    playWritingSuccessSound();
+  }
+
+  function showWritingError() {
+    $("drawFeedback").classList.add("try-again");
+    var board = canvas.closest(".draw-board");
+    board.classList.remove("write-success", "write-error");
+    void board.offsetWidth;
+    board.classList.add("write-error");
+    window.setTimeout(function () { board.classList.remove("write-error"); }, 600);
+  }
+
+  function autoCheckWriting() {
+    autoCheckTimer = null;
+    if (writingAccepted || completedStrokeCount < currentStrokeGuides.length || !hasWriting()) return;
+    if (isWritingCloseToModel()) {
+      showWritingSuccess();
+      return;
+    }
+    $("drawFeedback").textContent = "Chưa khớp mẫu, hãy đối chiếu gợi ý hoặc viết lại.";
+    showWritingError();
+  }
+
+  function clearCanvas() {
+    if (autoCheckTimer) {
+      window.clearTimeout(autoCheckTimer);
+      autoCheckTimer = null;
+    }
+    writingAccepted = false;
+    completedStrokeCount = 0;
+    $("drawFeedback").textContent = "";
+    $("drawFeedback").classList.remove("try-again");
+    var board = canvas.closest(".draw-board");
+    if (board) board.classList.remove("write-success", "write-error");
+    if (inkCtx) inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+    renderWritingCanvas();
+    renderStrokeGuide();
+  }
+
   $("clearCanvasBtn").onclick = clearCanvas;
-  $("showModelBtn").onclick = function() { var char = $("drawChar").textContent; if (char === "—") return; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.font = "bold 200px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "rgba(43, 74, 140, 0.3)"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(char, canvas.width / 2, canvas.height / 2); };
+  function updateModelToggle() {
+    var button = $("showModelBtn");
+    var label = modelVisible ? "Ẩn chữ mẫu" : "Hiện chữ mẫu";
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    button.setAttribute("aria-pressed", String(modelVisible));
+  }
+  $("showModelBtn").onclick = function() {
+    modelVisible = !modelVisible;
+    updateModelToggle();
+    renderWritingCanvas();
+  };
+  function updateStrokeHintToggle() {
+    var button = $("toggleStrokeHints");
+    var label = strokeHintsVisible ? "Tắt gợi ý nét" : "Bật gợi ý nét";
+    button.innerHTML = strokeHintsVisible
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14 14 0 0 1-3.1 3.9"></path><path d="M6.6 6.6A16 16 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>';
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+    button.setAttribute("aria-pressed", String(strokeHintsVisible));
+  }
+  $("toggleStrokeHints").onclick = function() {
+    strokeHintsVisible = !strokeHintsVisible;
+    updateStrokeHintToggle();
+    renderStrokeGuide();
+  };
+  updateModelToggle();
+  updateStrokeHintToggle();
   initCanvas();
 
   showPractice();

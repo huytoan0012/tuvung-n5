@@ -43,27 +43,93 @@ const GRAMMAR = [
 
 const ALPHABET = {
   hiragana: [
-    { romaji: "a", char: "あ", hanviet: "A" }, { romaji: "i", char: "い", hanviet: "Y" }, { romaji: "u", char: "う", hanviet: "Vũ" }, { romaji: "e", char: "え", hanviet: "Y" }, { romaji: "o", char: "お", hanviet: "Ố" },
-    { romaji: "ka", char: "か", hanviet: "Gia" }, { romaji: "ki", char: "き", hanviet: "Kỷ" }, { romaji: "ku", char: "く", hanviet: "Cửu" }, { romaji: "ke", char: "け", hanviet: "Kế" }, { romaji: "ko", char: "こ", hanviet: "Hô" },
-    { romaji: "sa", char: "さ", hanviet: "Tá" }, { romaji: "shi", char: "し", hanviet: "Tứ" }, { romaji: "su", char: "す", hanviet: "Tư" }, { romaji: "se", char: "せ", hanviet: "Thế" }, { romaji: "so", char: "そ", hanviet: "Tô" },
-    { romaji: "ta", char: "た", hanviet: "Đa" }, { romaji: "chi", char: "ち", hanviet: "Tri" }, { romaji: "tsu", char: "つ", hanviet: "Thứ" }, { romaji: "te", char: "て", hanviet: "Thủ" }, { romaji: "to", char: "と", hanviet: "Thổ" },
-    { romaji: "na", char: "な", hanviet: "Na" }, { romaji: "ni", char: "に", hanviet: "Nhị" }, { romaji: "nu", char: "ぬ", hanviet: "Nô" }, { romaji: "ne", char: "ね", hanviet: "Ninh" }, { romaji: "no", char: "の", hanviet: "Nãi" },
-    { romaji: "ha", char: "は", hanviet: "Bát" }, { romaji: "hi", char: "ひ", hanviet: "Phi" }, { romaji: "fu", char: "ふ", hanviet: "Phất" }, { romaji: "he", char: "へ", hanviet: "Bộ" }, { romaji: "ho", char: "ほ", hanviet: "Bảo" },
-    { romaji: "ma", char: "ま", hanviet: "Mạt" }, { romaji: "mi", char: "み", hanviet: "Mỹ" }, { romaji: "mu", char: "む", hanviet: "Vũ" }, { romaji: "me", char: "め", hanviet: "Nữ" }, { romaji: "mo", char: "も", hanviet: "Mao" },
-    { romaji: "ya", char: "や", hanviet: "Dã" }, { romaji: "yu", char: "ゆ", hanviet: "Do" }, { romaji: "yo", char: "よ", hanviet: "Dữ" },
-    { romaji: "ra", char: "ら", hanviet: "Lương" }, { romaji: "ri", char: "り", hanviet: "Lợi" }, { romaji: "ru", char: "る", hanviet: "Lưu" }, { romaji: "re", char: "れ", hanviet: "Lễ" }, { romaji: "ro", char: "ろ", hanviet: "Lỗ" },
-    { romaji: "wa", char: "わ", hanviet: "Hòa" }, { romaji: "wo", char: "を", hanviet: "Vi" }, { romaji: "n", char: "ん", hanviet: "Ân" }
+    { romaji: "a", char: "あ" }, { romaji: "i", char: "い" }, { romaji: "u", char: "う" }, { romaji: "e", char: "え" }, { romaji: "o", char: "お" },
+    { romaji: "ka", char: "か" }, { romaji: "ki", char: "き" }, { romaji: "ku", char: "く" }, { romaji: "ke", char: "け" }, { romaji: "ko", char: "こ" },
+    { romaji: "sa", char: "さ" }, { romaji: "shi", char: "し" }, { romaji: "su", char: "す" }, { romaji: "se", char: "せ" }, { romaji: "so", char: "そ" },
+    { romaji: "ta", char: "た" }, { romaji: "chi", char: "ち" }, { romaji: "tsu", char: "つ" }, { romaji: "te", char: "て" }, { romaji: "to", char: "と" },
+    { romaji: "na", char: "な" }, { romaji: "ni", char: "に" }, { romaji: "nu", char: "ぬ" }, { romaji: "ne", char: "ね" }, { romaji: "no", char: "の" },
+    { romaji: "ha", char: "は" }, { romaji: "hi", char: "ひ" }, { romaji: "fu", char: "ふ" }, { romaji: "he", char: "へ" }, { romaji: "ho", char: "ほ" },
+    { romaji: "ma", char: "ま" }, { romaji: "mi", char: "み" }, { romaji: "mu", char: "む" }, { romaji: "me", char: "め" }, { romaji: "mo", char: "も" },
+    { romaji: "ya", char: "や" }, { romaji: "yu", char: "ゆ" }, { romaji: "yo", char: "よ" },
+    { romaji: "ra", char: "ら" }, { romaji: "ri", char: "り" }, { romaji: "ru", char: "る" }, { romaji: "re", char: "れ" }, { romaji: "ro", char: "ろ" },
+    { romaji: "wa", char: "わ" }, { romaji: "wo", char: "を" }, { romaji: "n", char: "ん" }
   ],
   katakana: [
-    { romaji: "a", char: "ア", hanviet: "A" }, { romaji: "i", char: "イ", hanviet: "Y" }, { romaji: "u", char: "ウ", hanviet: "Vũ" }, { romaji: "e", char: "エ", hanviet: "Công" }, { romaji: "o", char: "オ", hanviet: "Ố" },
-    { romaji: "ka", char: "カ", hanviet: "Gia" }, { romaji: "ki", char: "キ", hanviet: "Kỷ" }, { romaji: "ku", char: "ク", hanviet: "Cửu" }, { romaji: "ke", char: "ケ", hanviet: "Kế" }, { romaji: "ko", char: "コ", hanviet: "Kỷ" },
-    { romaji: "sa", char: "サ", hanviet: "Tá" }, { romaji: "shi", char: "シ", hanviet: "Tứ" }, { romaji: "su", char: "ス", hanviet: "Tu" }, { romaji: "se", char: "セ", hanviet: "Thế" }, { romaji: "so", char: "ソ", hanviet: "Tông" },
-    { romaji: "ta", char: "タ", hanviet: "Đa" }, { romaji: "chi", char: "チ", hanviet: "Thiên" }, { romaji: "tsu", char: "ツ", hanviet: "Thông" }, { romaji: "te", char: "テ", hanviet: "Thiên" }, { romaji: "to", char: "ト", hanviet: "Bốc" },
-    { romaji: "na", char: "ナ", hanviet: "Na" }, { romaji: "ni", char: "ニ", hanviet: "Nhị" }, { romaji: "nu", char: "ヌ", hanviet: "Nỗ" }, { romaji: "ne", char: "ネ", hanviet: "Nại" }, { romaji: "no", char: "ノ", hanviet: "Nãi" },
-    { romaji: "ha", char: "ハ", hanviet: "Bát" }, { romaji: "hi", char: "ヒ", hanviet: "Phi" }, { romaji: "fu", char: "フ", hanviet: "Phất" }, { romaji: "he", char: "ヘ", hanviet: "Bộ" }, { romaji: "ho", char: "ホ", hanviet: "Bảo" },
-    { romaji: "ma", char: "マ", hanviet: "Mã" }, { romaji: "mi", char: "ミ", hanviet: "Tam" }, { romaji: "mu", char: "ム", hanviet: "Mẫu" }, { romaji: "me", char: "メ", hanviet: "Mục" }, { romaji: "mo", char: "モ", hanviet: "Mô" },
-    { romaji: "ya", char: "ヤ", hanviet: "Dã" }, { romaji: "yu", char: "ユ", hanviet: "Do" }, { romaji: "yo", char: "ヨ", hanviet: "Dư" },
-    { romaji: "ra", char: "ラ", hanviet: "Lương" }, { romaji: "ri", char: "リ", hanviet: "Lợi" }, { romaji: "ru", char: "ル", hanviet: "Lô" }, { romaji: "re", char: "レ", hanviet: "Lễ" }, { romaji: "ro", char: "ロ", hanviet: "Lã" },
-    { romaji: "wa", char: "ワ", hanviet: "Hòa" }, { romaji: "wo", char: "ヲ", hanviet: "Vi" }, { romaji: "n", char: "ン", hanviet: "Nhân" }
+    { romaji: "a", char: "ア" }, { romaji: "i", char: "イ" }, { romaji: "u", char: "ウ" }, { romaji: "e", char: "エ" }, { romaji: "o", char: "オ" },
+    { romaji: "ka", char: "カ" }, { romaji: "ki", char: "キ" }, { romaji: "ku", char: "ク" }, { romaji: "ke", char: "ケ" }, { romaji: "ko", char: "コ" },
+    { romaji: "sa", char: "サ" }, { romaji: "shi", char: "シ" }, { romaji: "su", char: "ス" }, { romaji: "se", char: "セ" }, { romaji: "so", char: "ソ" },
+    { romaji: "ta", char: "タ" }, { romaji: "chi", char: "チ" }, { romaji: "tsu", char: "ツ" }, { romaji: "te", char: "テ" }, { romaji: "to", char: "ト" },
+    { romaji: "na", char: "ナ" }, { romaji: "ni", char: "ニ" }, { romaji: "nu", char: "ヌ" }, { romaji: "ne", char: "ネ" }, { romaji: "no", char: "ノ" },
+    { romaji: "ha", char: "ハ" }, { romaji: "hi", char: "ヒ" }, { romaji: "fu", char: "フ" }, { romaji: "he", char: "ヘ" }, { romaji: "ho", char: "ホ" },
+    { romaji: "ma", char: "マ" }, { romaji: "mi", char: "ミ" }, { romaji: "mu", char: "ム" }, { romaji: "me", char: "メ" }, { romaji: "mo", char: "モ" },
+    { romaji: "ya", char: "ヤ" }, { romaji: "yu", char: "ユ" }, { romaji: "yo", char: "ヨ" },
+    { romaji: "ra", char: "ラ" }, { romaji: "ri", char: "リ" }, { romaji: "ru", char: "ル" }, { romaji: "re", char: "レ" }, { romaji: "ro", char: "ロ" },
+    { romaji: "wa", char: "ワ" }, { romaji: "wo", char: "ヲ" }, { romaji: "n", char: "ン" }
+  ]
+};
+
+const ALPHABET_ROWS = [
+  { title: "Nguyên âm", romaji: ["a", "i", "u", "e", "o"] },
+  { title: "Hàng K", romaji: ["ka", "ki", "ku", "ke", "ko"] },
+  { title: "Hàng S", romaji: ["sa", "shi", "su", "se", "so"] },
+  { title: "Hàng T", romaji: ["ta", "chi", "tsu", "te", "to"] },
+  { title: "Hàng N", romaji: ["na", "ni", "nu", "ne", "no"] },
+  { title: "Hàng H", romaji: ["ha", "hi", "fu", "he", "ho"] },
+  { title: "Hàng M", romaji: ["ma", "mi", "mu", "me", "mo"] },
+  { title: "Hàng Y", romaji: ["ya", "yu", "yo"] },
+  { title: "Hàng R", romaji: ["ra", "ri", "ru", "re", "ro"] },
+  { title: "Hàng W và N", romaji: ["wa", "wo", "n"] }
+];
+
+function makeKanaLesson(title, romaji, chars, note) {
+  var kanaChars = Array.isArray(chars) ? chars : Array.from(chars);
+  return {
+    title: title,
+    note: note || "",
+    items: kanaChars.map(function (char, index) {
+      return { romaji: romaji[index], char: char };
+    })
+  };
+}
+
+const ALPHABET_EXTRA = {
+  hiragana: [
+    makeKanaLesson("Âm đục: hàng G", ["ga", "gi", "gu", "ge", "go"], "がぎぐげご"),
+    makeKanaLesson("Âm đục: hàng Z", ["za", "ji", "zu", "ze", "zo"], "ざじずぜぞ"),
+    makeKanaLesson("Âm đục: hàng D", ["da", "ji", "zu", "de", "do"], "だぢづでど", "ぢ và づ ít gặp; thường đọc gần giống じ và ず."),
+    makeKanaLesson("Âm đục: hàng B", ["ba", "bi", "bu", "be", "bo"], "ばびぶべぼ"),
+    makeKanaLesson("Âm bán đục: hàng P", ["pa", "pi", "pu", "pe", "po"], "ぱぴぷぺぽ"),
+    makeKanaLesson("Âm ghép: K", ["kya", "kyu", "kyo"], ["きゃ", "きゅ", "きょ"]),
+    makeKanaLesson("Âm ghép: SH", ["sha", "shu", "sho"], ["しゃ", "しゅ", "しょ"]),
+    makeKanaLesson("Âm ghép: CH", ["cha", "chu", "cho"], ["ちゃ", "ちゅ", "ちょ"]),
+    makeKanaLesson("Âm ghép: N", ["nya", "nyu", "nyo"], ["にゃ", "にゅ", "にょ"]),
+    makeKanaLesson("Âm ghép: H", ["hya", "hyu", "hyo"], ["ひゃ", "ひゅ", "ひょ"]),
+    makeKanaLesson("Âm ghép: M", ["mya", "myu", "myo"], ["みゃ", "みゅ", "みょ"]),
+    makeKanaLesson("Âm ghép: R", ["rya", "ryu", "ryo"], ["りゃ", "りゅ", "りょ"]),
+    makeKanaLesson("Âm ghép: G", ["gya", "gyu", "gyo"], ["ぎゃ", "ぎゅ", "ぎょ"]),
+    makeKanaLesson("Âm ghép: J", ["ja", "ju", "jo"], ["じゃ", "じゅ", "じょ"]),
+    makeKanaLesson("Âm ghép: B", ["bya", "byu", "byo"], ["びゃ", "びゅ", "びょ"]),
+    makeKanaLesson("Âm ghép: P", ["pya", "pyu", "pyo"], ["ぴゃ", "ぴゅ", "ぴょ"]),
+    makeKanaLesson("Âm ngắt", ["ngắt phụ âm"], "っ", "Chữ nhỏ っ làm ngắt và nhân đôi phụ âm đầu của âm tiết tiếp theo.")
+  ],
+  katakana: [
+    makeKanaLesson("Âm đục: hàng G", ["ga", "gi", "gu", "ge", "go"], "ガギグゲゴ"),
+    makeKanaLesson("Âm đục: hàng Z", ["za", "ji", "zu", "ze", "zo"], "ザジズゼゾ"),
+    makeKanaLesson("Âm đục: hàng D", ["da", "ji", "zu", "de", "do"], "ダヂヅデド", "ヂ và ヅ ít gặp; thường đọc gần giống ジ và ズ."),
+    makeKanaLesson("Âm đục: hàng B", ["ba", "bi", "bu", "be", "bo"], "バビブベボ"),
+    makeKanaLesson("Âm bán đục: hàng P", ["pa", "pi", "pu", "pe", "po"], "パピプペポ"),
+    makeKanaLesson("Âm ghép: K", ["kya", "kyu", "kyo"], ["キャ", "キュ", "キョ"]),
+    makeKanaLesson("Âm ghép: SH", ["sha", "shu", "sho"], ["シャ", "シュ", "ショ"]),
+    makeKanaLesson("Âm ghép: CH", ["cha", "chu", "cho"], ["チャ", "チュ", "チョ"]),
+    makeKanaLesson("Âm ghép: N", ["nya", "nyu", "nyo"], ["ニャ", "ニュ", "ニョ"]),
+    makeKanaLesson("Âm ghép: H", ["hya", "hyu", "hyo"], ["ヒャ", "ヒュ", "ヒョ"]),
+    makeKanaLesson("Âm ghép: M", ["mya", "myu", "myo"], ["ミャ", "ミュ", "ミョ"]),
+    makeKanaLesson("Âm ghép: R", ["rya", "ryu", "ryo"], ["リャ", "リュ", "リョ"]),
+    makeKanaLesson("Âm ghép: G", ["gya", "gyu", "gyo"], ["ギャ", "ギュ", "ギョ"]),
+    makeKanaLesson("Âm ghép: J", ["ja", "ju", "jo"], ["ジャ", "ジュ", "ジョ"]),
+    makeKanaLesson("Âm ghép: B", ["bya", "byu", "byo"], ["ビャ", "ビュ", "ビョ"]),
+    makeKanaLesson("Âm ghép: P", ["pya", "pyu", "pyo"], ["ピャ", "ピュ", "ピョ"]),
+    makeKanaLesson("Âm ngắt", ["ngắt phụ âm"], "ッ", "Chữ nhỏ ッ làm ngắt và nhân đôi phụ âm đầu của âm tiết tiếp theo."),
+    makeKanaLesson("Trường âm", ["kéo dài âm"], "ー", "Dấu ー kéo dài nguyên âm đứng trước; thường gặp trong từ Katakana.")
   ]
 };
