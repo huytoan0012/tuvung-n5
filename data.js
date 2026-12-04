@@ -1,4 +1,5 @@
 // data.js - Chứa toàn bộ dữ liệu tĩnh
+
 const CATS = [
   ["num", "1. Số đếm & Lượng từ"],["time", "2. Thời gian & Ngày tháng"],
   ["people", "3. Con người & Cơ thể"],["things", "4. Đồ vật, Quần áo, Đồ ăn"],
@@ -17,197 +18,52 @@ const RAW = {
   misc: ["だれ|誰|ai","なに|何|cái gì","どう|—|thế nào","どこ|—|ở đâu","これ|—|cái này","それ|—|cái đó","あれ|—|cái kia","ここ|—|chỗ này","そこ|—|chỗ đó","あそこ|—|chỗ kia","とても|—|rất","ちょっと|—|hơi","すこし|少し|một chút","たくさん|沢山|nhiều","ぜんぜん|全然|hoàn toàn không","よく|—|thường","もう|—|đã","まだ|—|chưa","いちばん|一番|nhất","もっと|—|hơn nữa","いっしょに|一緒に|cùng nhau","みんな|皆|mọi người","ぜんぶ|全部|toàn bộ","すぐ|—|ngay","ゆっくり|—|chậm rãi","はじめて|初めて|lần đầu","たぶん|多分|có lẽ","そして|—|và","でも|—|nhưng","だから|—|vì vậy","しかし|—|tuy nhiên","おはよう|—|chào buổi sáng","こんにちは|今日は|xin chào","こんばんは|今晩は|chào buổi tối","おやすみなさい|お休みなさい|chúc ngủ ngon","さようなら|—|tạm biệt","ありがとう|有難う|cảm ơn","すみません|—|xin lỗi","ごめんなさい|—|xin lỗi","おねがいします|お願いします|xin nhờ","どうぞ|—|xin mời","はじめまして|初めまして|rất vui được gặp","いってきます|行ってきます|tôi đi đây","ただいま|—|tôi về rồi","いただきます|—|xin phép ăn","ごちそうさま|—|cảm ơn bữa ăn","はい|—|vâng","いいえ|—|không","そうです|—|đúng vậy"]
 };
 
-// Dữ liệu ngữ pháp N5 cơ bản
 const GRAMMAR = [
-  {
-    title: "1. A は B です",
-    formula: "A は B です",
-    meaning: "A là B",
-    usage: "Dùng để giới thiệu tên, nghề nghiệp, quốc tịch. Trợ từ は đọc là 'wa'.",
-    examples: [
-      { jp: "わたしは学生です。", r: "watashi wa gakusei desu.", vi: "Tôi là học sinh." },
-      { jp: "これは本です。", r: "kore wa hon desu.", vi: "Đây là sách." }
-    ]
-  },
-  {
-    title: "2. A は B じゃありません",
-    formula: "A は B じゃありません / ではありません",
-    meaning: "A không phải là B",
-    usage: "Phủ định của mẫu câu 1. じゃ là cách nói thân mật của では.",
-    examples: [
-      { jp: "わたしは先生じゃありません。", r: "watashi wa sensei ja arimasen.", vi: "Tôi không phải là giáo viên." }
-    ]
-  },
-  {
-    title: "3. A は B ですか",
-    formula: "A は B ですか",
-    meaning: "A có phải là B không?",
-    usage: "Mẫu câu hỏi Yes/No. Cuối câu thêm trợ từ nghi vấn か.",
-    examples: [
-      { jp: "あなたは学生ですか。", r: "anata wa gakusei desu ka.", vi: "Bạn có phải là học sinh không?" },
-      { jp: "はい、そうです。", r: "hai, sou desu.", vi: "Vâng, đúng vậy." },
-      { jp: "いいえ、ちがいます。", r: "iie, chigaimasu.", vi: "Không, không phải vậy." }
-    ]
-  },
-  {
-    title: "4. Trợ từ も (cũng)",
-    formula: "A も B です",
-    meaning: "A cũng là B",
-    usage: "Thay thế cho trợ từ は khi muốn nói 'cũng'. Dùng khi câu trước đã nhắc đến đối tượng tương tự.",
-    examples: [
-      { jp: "わたしは学生です。田中さんも学生です。", r: "watashi wa gakusei desu. tanaka san mo gakusei desu.", vi: "Tôi là học sinh. Anh Tanaka cũng là học sinh." }
-    ]
-  },
-  {
-    title: "5. Trợ từ の (sở hữu)",
-    formula: "A の B",
-    meaning: "B của A",
-    usage: "Dùng để chỉ sự sở hữu hoặc nguồn gốc.",
-    examples: [
-      { jp: "これはわたしの本です。", r: "kore wa watashi no hon desu.", vi: "Đây là sách của tôi." },
-      { jp: "ベトナムの料理です。", r: "betonamu no ryouri desu.", vi: "Là món ăn Việt Nam." }
-    ]
-  },
-  {
-    title: "6. Trợ từ を (tân ngữ)",
-    formula: "N を V",
-    meaning: "Làm gì đó với N",
-    usage: "Đi kèm với tha động từ (ngoại động từ), chỉ đối tượng chịu tác động của hành động.",
-    examples: [
-      { jp: "ごはんを食べます。", r: "gohan o tabemasu.", vi: "Tôi ăn cơm." },
-      { jp: "テレビを見ます。", r: "terebi o mimasu.", vi: "Tôi xem TV." }
-    ]
-  },
-  {
-    title: "7. Trợ từ で (địa điểm hành động)",
-    formula: "N で V",
-    meaning: "Làm gì đó ở N",
-    usage: "Chỉ địa điểm diễn ra hành động.",
-    examples: [
-      { jp: "図書館で勉強します。", r: "toshokan de benkyou shimasu.", vi: "Tôi học ở thư viện." }
-    ]
-  },
-  {
-    title: "8. Trợ từ へ / に (hướng di chuyển)",
-    formula: "N へ / に 行きます",
-    meaning: "Đi đến N",
-    usage: "Chỉ hướng hoặc đích đến của hành động di chuyển.",
-    examples: [
-      { jp: "日本へ行きます。", r: "nihon e ikimasu.", vi: "Tôi đi Nhật Bản." }
-    ]
-  },
-  {
-    title: "9. Động từ (thể ます)",
-    formula: "V ます / V ません / V ました / V ませんでした",
-    meaning: "Khẳng định / Phủ định / Quá khứ / Phủ định quá khứ",
-    usage: "Thể lịch sự của động từ. Dùng trong giao tiếp hàng ngày.",
-    examples: [
-      { jp: "行きます", r: "ikimasu", vi: "đi" },
-      { jp: "行きません", r: "ikimasen", vi: "không đi" },
-      { jp: "行きました", r: "ikimashita", vi: "đã đi" },
-      { jp: "行きませんでした", r: "ikimasen deshita", vi: "đã không đi" }
-    ]
-  },
-  {
-    title: "10. Tính từ đuôi い",
-    formula: "Aい です / Aくないです / Aかったです",
-    meaning: "Khẳng định / Phủ định / Quá khứ",
-    usage: "Tính từ đuôi い có cách chia đặc biệt: bỏ い thêm くない (phủ định), thêm かった (quá khứ).",
-    examples: [
-      { jp: "おいしいです。", r: "oishii desu.", vi: "Ngon." },
-      { jp: "おいしくないです。", r: "oishikunai desu.", vi: "Không ngon." },
-      { jp: "おいしかったです。", r: "oishikatta desu.", vi: "Đã ngon." }
-    ]
-  },
-  {
-    title: "11. Tính từ đuôi な",
-    formula: "Aな です / Aじゃありません / Aでした",
-    meaning: "Khẳng định / Phủ định / Quá khứ",
-    usage: "Tính từ đuôi な chỉ thêm な khi bổ nghĩa cho danh từ. Khi làm vị ngữ thì chia giống danh từ.",
-    examples: [
-      { jp: "きれいです。", r: "kirei desu.", vi: "Đẹp." },
-      { jp: "きれいじゃありません。", r: "kirei ja arimasen.", vi: "Không đẹp." }
-    ]
-  },
-  {
-    title: "12. が (nhưng)",
-    formula: "Mệnh đề 1 が Mệnh đề 2",
-    meaning: "Nhưng",
-    usage: "Dùng để nối hai câu mang ý nghĩa tương phản, trái ngược nhau.",
-    examples: [
-      { jp: "日本語は難しいですが、面白いです。", r: "nihongo wa muzukashii desu ga, omoshiroi desu.", vi: "Tiếng Nhật khó nhưng mà thú vị." }
-    ]
-  },
-  {
-    title: "13. から (vì)",
-    formula: "Mệnh đề 1 から Mệnh đề 2",
-    meaning: "Vì... nên...",
-    usage: "Mệnh đề đứng trước から là nguyên nhân, mệnh đề sau là kết quả.",
-    examples: [
-      { jp: "時間がありませんから、早く行きましょう。", r: "jikan ga arimasen kara, hayaku ikimashou.", vi: "Vì không có thời gian nên chúng ta đi nhanh thôi." }
-    ]
-  },
-  {
-    title: "14. ましょう (rủ rê)",
-    formula: "V ましょう",
-    meaning: "Chúng ta hãy cùng...",
-    usage: "Dùng để rủ rê, đề xuất cùng làm gì đó với người khác.",
-    examples: [
-      { jp: "一緒に昼ご飯を食べましょう。", r: "issho ni hirugohan o tabemashou.", vi: "Chúng ta cùng ăn trưa nhé." }
-    ]
-  },
-  {
-    title: "15. ませんか (mời mọc)",
-    formula: "V ませんか",
-    meaning: "Bạn có muốn... không?",
-    usage: "Lịch sự hơn ましょう, dùng để mời ai đó làm gì một cách nhã nhặn.",
-    examples: [
-      { jp: "コーヒーを飲みませんか。", r: "koohii o nomimasen ka.", vi: "Bạn có muốn uống cà phê không?" }
-    ]
-  },
-  {
-    title: "16. てください (yêu cầu)",
-    formula: "Vて ください",
-    meaning: "Hãy làm...",
-    usage: "Dùng để đưa ra yêu cầu, đề nghị ai đó làm gì.",
-    examples: [
-      { jp: "名前を書いてください。", r: "namae o kaite kudasai.", vi: "Hãy viết tên vào." }
-    ]
-  },
-  {
-    title: "17. ています (đang làm gì)",
-    formula: "Vて います",
-    meaning: "Đang làm gì đó",
-    usage: "Diễn tả hành động đang diễn ra ở hiện tại hoặc trạng thái tiếp diễn.",
-    examples: [
-      { jp: "今、本を読んでいます。", r: "ima, hon o yonde imasu.", vi: "Bây giờ tôi đang đọc sách." }
-    ]
-  },
-  {
-    title: "18. てもいいです (cho phép)",
-    formula: "Vて もいいです",
-    meaning: "Có thể làm... (xin phép)",
-    usage: "Dùng để xin phép hoặc cho phép ai đó làm gì.",
-    examples: [
-      { jp: "写真を撮ってもいいですか。", r: "shashin o totte mo ii desu ka.", vi: "Tôi có thể chụp ảnh được không?" }
-    ]
-  },
-  {
-    title: "19. てはいけません (cấm đoán)",
-    formula: "Vて はいけません",
-    meaning: "Không được làm...",
-    usage: "Dùng để cấm đoán, không cho phép ai đó làm gì.",
-    examples: [
-      { jp: "ここでタバコを吸ってはいけません。", r: "koko de tabako o sutte wa ikemasen.", vi: "Không được hút thuốc ở đây." }
-    ]
-  },
-  {
-    title: "20. が ほしいです (muốn)",
-    formula: "N が ほしいです",
-    meaning: "Tôi muốn có N",
-    usage: "Diễn tả mong muốn sở hữu một vật gì đó.",
-    examples: [
-      { jp: "新しい車がほしいです。", r: "atarashii kuruma ga hoshii desu.", vi: "Tôi muốn có một chiếc xe mới." }
-    ]
-  }
+  { title: "1. A は B です", formula: "A は B です", meaning: "A là B", usage: "Dùng để giới thiệu tên, nghề nghiệp, quốc tịch. Trợ từ は đọc là 'wa'.", examples: [{ jp: "わたしは学生です。", r: "watashi wa gakusei desu.", vi: "Tôi là học sinh." }, { jp: "これは本です。", r: "kore wa hon desu.", vi: "Đây là sách." }] },
+  { title: "2. A は B じゃありません", formula: "A は B じゃありません / ではありません", meaning: "A không phải là B", usage: "Phủ định của mẫu câu 1. じゃ là cách nói thân mật của では.", examples: [{ jp: "わたしは先生じゃありません。", r: "watashi wa sensei ja arimasen.", vi: "Tôi không phải là giáo viên." }] },
+  { title: "3. A は B ですか", formula: "A は B ですか", meaning: "A có phải là B không?", usage: "Mẫu câu hỏi Yes/No. Cuối câu thêm trợ từ nghi vấn か.", examples: [{ jp: "あなたは学生ですか。", r: "anata wa gakusei desu ka.", vi: "Bạn có phải là học sinh không?" }, { jp: "はい、そうです。", r: "hai, sou desu.", vi: "Vâng, đúng vậy." }, { jp: "いいえ、ちがいます。", r: "iie, chigaimasu.", vi: "Không, không phải vậy." }] },
+  { title: "4. Trợ từ も (cũng)", formula: "A も B です", meaning: "A cũng là B", usage: "Thay thế cho trợ từ は khi muốn nói 'cũng'. Dùng khi câu trước đã nhắc đến đối tượng tương tự.", examples: [{ jp: "わたしは学生です。田中さんも学生です。", r: "watashi wa gakusei desu. tanaka san mo gakusei desu.", vi: "Tôi là học sinh. Anh Tanaka cũng là học sinh." }] },
+  { title: "5. Trợ từ の (sở hữu)", formula: "A の B", meaning: "B của A", usage: "Dùng để chỉ sự sở hữu hoặc nguồn gốc.", examples: [{ jp: "これはわたしの本です。", r: "kore wa watashi no hon desu.", vi: "Đây là sách của tôi." }, { jp: "ベトナムの料理です。", r: "betonamu no ryouri desu.", vi: "Là món ăn Việt Nam." }] },
+  { title: "6. Trợ từ を (tân ngữ)", formula: "N を V", meaning: "Làm gì đó với N", usage: "Đi kèm với tha động từ (ngoại động từ), chỉ đối tượng chịu tác động của hành động.", examples: [{ jp: "ごはんを食べます。", r: "gohan o tabemasu.", vi: "Tôi ăn cơm." }, { jp: "テレビを見ます。", r: "terebi o mimasu.", vi: "Tôi xem TV." }] },
+  { title: "7. Trợ từ で (địa điểm hành động)", formula: "N で V", meaning: "Làm gì đó ở N", usage: "Chỉ địa điểm diễn ra hành động.", examples: [{ jp: "図書館で勉強します。", r: "toshokan de benkyou shimasu.", vi: "Tôi học ở thư viện." }] },
+  { title: "8. Trợ từ へ / に (hướng di chuyển)", formula: "N へ / に 行きます", meaning: "Đi đến N", usage: "Chỉ hướng hoặc đích đến của hành động di chuyển.", examples: [{ jp: "日本へ行きます。", r: "nihon e ikimasu.", vi: "Tôi đi Nhật Bản." }] },
+  { title: "9. Động từ (thể ます)", formula: "V ます / V ません / V ました / V ませんでした", meaning: "Khẳng định / Phủ định / Quá khứ / Phủ định quá khứ", usage: "Thể lịch sự của động từ. Dùng trong giao tiếp hàng ngày.", examples: [{ jp: "行きます", r: "ikimasu", vi: "đi" }, { jp: "行きません", r: "ikimasen", vi: "không đi" }, { jp: "行きました", r: "ikimashita", vi: "đã đi" }, { jp: "行きませんでした", r: "ikimasen deshita", vi: "đã không đi" }] },
+  { title: "10. Tính từ đuôi い", formula: "Aい です / Aくないです / Aかったです", meaning: "Khẳng định / Phủ định / Quá khứ", usage: "Tính từ đuôi い có cách chia đặc biệt: bỏ い thêm くない (phủ định), thêm かった (quá khứ).", examples: [{ jp: "おいしいです。", r: "oishii desu.", vi: "Ngon." }, { jp: "おいしくないです。", r: "oishikunai desu.", vi: "Không ngon." }, { jp: "おいしかったです。", r: "oishikatta desu.", vi: "Đã ngon." }] },
+  { title: "11. Tính từ đuôi な", formula: "Aな です / Aじゃありません / Aでした", meaning: "Khẳng định / Phủ định / Quá khứ", usage: "Tính từ đuôi な chỉ thêm な khi bổ nghĩa cho danh từ. Khi làm vị ngữ thì chia giống danh từ.", examples: [{ jp: "きれいです。", r: "kirei desu.", vi: "Đẹp." }, { jp: "きれいじゃありません。", r: "kirei ja arimasen.", vi: "Không đẹp." }] },
+  { title: "12. が (nhưng)", formula: "Mệnh đề 1 が Mệnh đề 2", meaning: "Nhưng", usage: "Dùng để nối hai câu mang ý nghĩa tương phản, trái ngược nhau.", examples: [{ jp: "日本語は難しいですが、面白いです。", r: "nihongo wa muzukashii desu ga, omoshiroi desu.", vi: "Tiếng Nhật khó nhưng mà thú vị." }] },
+  { title: "13. から (vì)", formula: "Mệnh đề 1 から Mệnh đề 2", meaning: "Vì... nên...", usage: "Mệnh đề đứng trước から là nguyên nhân, mệnh đề sau là kết quả.", examples: [{ jp: "時間がありませんから、早く行きましょう。", r: "jikan ga arimasen kara, hayaku ikimashou.", vi: "Vì không có thời gian nên chúng ta đi nhanh thôi." }] },
+  { title: "14. ましょう (rủ rê)", formula: "V ましょう", meaning: "Chúng ta hãy cùng...", usage: "Dùng để rủ rê, đề xuất cùng làm gì đó với người khác.", examples: [{ jp: "一緒に昼ご飯を食べましょう。", r: "issho ni hirugohan o tabemashou.", vi: "Chúng ta cùng ăn trưa nhé." }] },
+  { title: "15. ませんか (mời mọc)", formula: "V ませんか", meaning: "Bạn có muốn... không?", usage: "Lịch sự hơn ましょう, dùng để mời ai đó làm gì một cách nhã nhặn.", examples: [{ jp: "コーヒーを飲みませんか。", r: "koohii o nomimasen ka.", vi: "Bạn có muốn uống cà phê không?" }] },
+  { title: "16. てください (yêu cầu)", formula: "Vて ください", meaning: "Hãy làm...", usage: "Dùng để đưa ra yêu cầu, đề nghị ai đó làm gì.", examples: [{ jp: "名前を書いてください。", r: "namae o kaite kudasai.", vi: "Hãy viết tên vào." }] },
+  { title: "17. ています (đang làm gì)", formula: "Vて います", meaning: "Đang làm gì đó", usage: "Diễn tả hành động đang diễn ra ở hiện tại hoặc trạng thái tiếp diễn.", examples: [{ jp: "今、本を読んでいます。", r: "ima, hon o yonde imasu.", vi: "Bây giờ tôi đang đọc sách." }] },
+  { title: "18. てもいいです (cho phép)", formula: "Vて もいいです", meaning: "Có thể làm... (xin phép)", usage: "Dùng để xin phép hoặc cho phép ai đó làm gì.", examples: [{ jp: "写真を撮ってもいいですか。", r: "shashin o totte mo ii desu ka.", vi: "Tôi có thể chụp ảnh được không?" }] },
+  { title: "19. てはいけません (cấm đoán)", formula: "Vて はいけません", meaning: "Không được làm...", usage: "Dùng để cấm đoán, không cho phép ai đó làm gì.", examples: [{ jp: "ここでタバコを吸ってはいけません。", r: "koko de tabako o sutte wa ikemasen.", vi: "Không được hút thuốc ở đây." }] },
+  { title: "20. が ほしいです (muốn)", formula: "N が ほしいです", meaning: "Tôi muốn có N", usage: "Diễn tả mong muốn sở hữu một vật gì đó.", examples: [{ jp: "新しい車がほしいです。", r: "atarashii kuruma ga hoshii desu.", vi: "Tôi muốn có một chiếc xe mới." }] }
 ];
+
+const ALPHABET = {
+  hiragana: [
+    { romaji: "a", char: "あ", hanviet: "A" }, { romaji: "i", char: "い", hanviet: "Y" }, { romaji: "u", char: "う", hanviet: "Vũ" }, { romaji: "e", char: "え", hanviet: "Y" }, { romaji: "o", char: "お", hanviet: "Ố" },
+    { romaji: "ka", char: "か", hanviet: "Gia" }, { romaji: "ki", char: "き", hanviet: "Kỷ" }, { romaji: "ku", char: "く", hanviet: "Cửu" }, { romaji: "ke", char: "け", hanviet: "Kế" }, { romaji: "ko", char: "こ", hanviet: "Hô" },
+    { romaji: "sa", char: "さ", hanviet: "Tá" }, { romaji: "shi", char: "し", hanviet: "Tứ" }, { romaji: "su", char: "す", hanviet: "Tư" }, { romaji: "se", char: "せ", hanviet: "Thế" }, { romaji: "so", char: "そ", hanviet: "Tô" },
+    { romaji: "ta", char: "た", hanviet: "Đa" }, { romaji: "chi", char: "ち", hanviet: "Tri" }, { romaji: "tsu", char: "つ", hanviet: "Thứ" }, { romaji: "te", char: "て", hanviet: "Thủ" }, { romaji: "to", char: "と", hanviet: "Thổ" },
+    { romaji: "na", char: "な", hanviet: "Na" }, { romaji: "ni", char: "に", hanviet: "Nhị" }, { romaji: "nu", char: "ぬ", hanviet: "Nô" }, { romaji: "ne", char: "ね", hanviet: "Ninh" }, { romaji: "no", char: "の", hanviet: "Nãi" },
+    { romaji: "ha", char: "は", hanviet: "Bát" }, { romaji: "hi", char: "ひ", hanviet: "Phi" }, { romaji: "fu", char: "ふ", hanviet: "Phất" }, { romaji: "he", char: "へ", hanviet: "Bộ" }, { romaji: "ho", char: "ほ", hanviet: "Bảo" },
+    { romaji: "ma", char: "ま", hanviet: "Mạt" }, { romaji: "mi", char: "み", hanviet: "Mỹ" }, { romaji: "mu", char: "む", hanviet: "Vũ" }, { romaji: "me", char: "め", hanviet: "Nữ" }, { romaji: "mo", char: "も", hanviet: "Mao" },
+    { romaji: "ya", char: "や", hanviet: "Dã" }, { romaji: "yu", char: "ゆ", hanviet: "Do" }, { romaji: "yo", char: "よ", hanviet: "Dữ" },
+    { romaji: "ra", char: "ら", hanviet: "Lương" }, { romaji: "ri", char: "り", hanviet: "Lợi" }, { romaji: "ru", char: "る", hanviet: "Lưu" }, { romaji: "re", char: "れ", hanviet: "Lễ" }, { romaji: "ro", char: "ろ", hanviet: "Lỗ" },
+    { romaji: "wa", char: "わ", hanviet: "Hòa" }, { romaji: "wo", char: "を", hanviet: "Vi" }, { romaji: "n", char: "ん", hanviet: "Ân" }
+  ],
+  katakana: [
+    { romaji: "a", char: "ア", hanviet: "A" }, { romaji: "i", char: "イ", hanviet: "Y" }, { romaji: "u", char: "ウ", hanviet: "Vũ" }, { romaji: "e", char: "エ", hanviet: "Công" }, { romaji: "o", char: "オ", hanviet: "Ố" },
+    { romaji: "ka", char: "カ", hanviet: "Gia" }, { romaji: "ki", char: "キ", hanviet: "Kỷ" }, { romaji: "ku", char: "ク", hanviet: "Cửu" }, { romaji: "ke", char: "ケ", hanviet: "Kế" }, { romaji: "ko", char: "コ", hanviet: "Kỷ" },
+    { romaji: "sa", char: "サ", hanviet: "Tá" }, { romaji: "shi", char: "シ", hanviet: "Tứ" }, { romaji: "su", char: "ス", hanviet: "Tu" }, { romaji: "se", char: "セ", hanviet: "Thế" }, { romaji: "so", char: "ソ", hanviet: "Tông" },
+    { romaji: "ta", char: "タ", hanviet: "Đa" }, { romaji: "chi", char: "チ", hanviet: "Thiên" }, { romaji: "tsu", char: "ツ", hanviet: "Thông" }, { romaji: "te", char: "テ", hanviet: "Thiên" }, { romaji: "to", char: "ト", hanviet: "Bốc" },
+    { romaji: "na", char: "ナ", hanviet: "Na" }, { romaji: "ni", char: "ニ", hanviet: "Nhị" }, { romaji: "nu", char: "ヌ", hanviet: "Nỗ" }, { romaji: "ne", char: "ネ", hanviet: "Nại" }, { romaji: "no", char: "ノ", hanviet: "Nãi" },
+    { romaji: "ha", char: "ハ", hanviet: "Bát" }, { romaji: "hi", char: "ヒ", hanviet: "Phi" }, { romaji: "fu", char: "フ", hanviet: "Phất" }, { romaji: "he", char: "ヘ", hanviet: "Bộ" }, { romaji: "ho", char: "ホ", hanviet: "Bảo" },
+    { romaji: "ma", char: "マ", hanviet: "Mã" }, { romaji: "mi", char: "ミ", hanviet: "Tam" }, { romaji: "mu", char: "ム", hanviet: "Mẫu" }, { romaji: "me", char: "メ", hanviet: "Mục" }, { romaji: "mo", char: "モ", hanviet: "Mô" },
+    { romaji: "ya", char: "ヤ", hanviet: "Dã" }, { romaji: "yu", char: "ユ", hanviet: "Do" }, { romaji: "yo", char: "ヨ", hanviet: "Dư" },
+    { romaji: "ra", char: "ラ", hanviet: "Lương" }, { romaji: "ri", char: "リ", hanviet: "Lợi" }, { romaji: "ru", char: "ル", hanviet: "Lô" }, { romaji: "re", char: "レ", hanviet: "Lễ" }, { romaji: "ro", char: "ロ", hanviet: "Lã" },
+    { romaji: "wa", char: "ワ", hanviet: "Hòa" }, { romaji: "wo", char: "ヲ", hanviet: "Vi" }, { romaji: "n", char: "ン", hanviet: "Nhân" }
+  ]
+};
