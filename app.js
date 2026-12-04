@@ -263,7 +263,7 @@
   }
   $("startQuiz").onclick = startQuiz; $("again").onclick = startQuiz; $("backSetup").onclick = showSetup;
 
-  window.playAudio = function(event, text) { if (event) event.stopPropagation(); if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = 0.7; var vs = window.speechSynthesis.getVoices(); var ja = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0]; if (ja) u.voice = ja; window.speechSynthesis.speak(u); };
+  window.playAudio = function(event, text, rate) { if (event) event.stopPropagation(); if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = typeof rate === "number" ? rate : 0.7; var vs = window.speechSynthesis.getVoices(); var ja = vs.filter(function (v) { return /^ja/i.test(v.lang); })[0]; if (ja) u.voice = ja; window.speechSynthesis.speak(u); };
   $("qSpeak").onclick = function () { window.playAudio(null, Q.list[Q.i].w.k); };
 
   // --- TÍNH NĂNG BẢNG CHỮ CÁI & VẼ ---
@@ -281,7 +281,7 @@
     $("drawChar").textContent = char;
     $("drawRomaji").textContent = romaji;
     $("drawHanviet").textContent = "Âm Hán Việt: " + hanviet;
-    window.playAudio(null, char);
+    window.playAudio(null, char, 0.5);
     clearCanvas();
   };
   $("btnHiragana").onclick = function() { currentKanaType = "hiragana"; this.classList.add("active"); $("btnKatakana").classList.remove("active"); renderAlphabet(); };
