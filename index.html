@@ -131,6 +131,7 @@
   .alphabet-controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .alphabet-controls .field { flex: 1 1 220px; }
   .alphabet-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+  .weak-kana-note { color: var(--muted); font-size: 0.82rem; margin: -4px 0 12px; }
   #alphabetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; align-content: start; }
   .alphabet-quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0 0 20px; }
   .alphabet-quiz-prompt { font-size: 2.5rem; font-weight: 700; text-align: center; margin: 12px 0; }
@@ -315,7 +316,9 @@
           </div>
           <button type="button" class="btn" id="previewKanaVoice">Nghe thử</button>
           <button type="button" class="btn primary" id="startAlphabetQuiz">Ôn bài này</button>
+          <button type="button" class="btn" id="reviewWeakKana" title="Ôn các chữ trả lời sai; đúng 2 lần liên tiếp để gỡ khỏi danh sách." disabled>Ôn chữ hay nhầm (0)</button>
         </div>
+        <p id="weakKanaNote" class="weak-kana-note" hidden>Các chữ trả lời sai được lưu lại; trả lời đúng 2 lần liên tiếp sẽ gỡ khỏi danh sách ôn.</p>
         <p id="alphabetLessonNote" class="alphabet-note"></p>
 
         <div id="alphabetQuiz" class="alphabet-quiz" hidden aria-live="polite">

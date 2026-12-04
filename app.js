@@ -727,8 +727,21 @@
     });
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2b4a8c";
     inkCtx.strokeStyle = "#000";
-    canvas.addEventListener("mousedown", startDraw); canvas.addEventListener("mousemove", draw); canvas.addEventListener("mouseup", stopDraw); canvas.addEventListener("mouseout", stopDraw);
-    canvas.addEventListener("touchstart", startDrawTouch, {passive: false}); canvas.addEventListener("touchmove", drawTouch, {passive: false}); canvas.addEventListener("touchend", stopDraw);
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", startDraw);
+      canvas.addEventListener("pointermove", draw);
+      canvas.addEventListener("pointerup", stopDraw);
+      canvas.addEventListener("pointercancel", stopDraw);
+      canvas.addEventListener("lostpointercapture", stopDraw);
+    } else {
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", draw);
+      canvas.addEventListener("mouseup", stopDraw);
+      canvas.addEventListener("mouseout", stopDraw);
+      canvas.addEventListener("touchstart", startDrawTouch, {passive: false});
+      canvas.addEventListener("touchmove", drawTouch, {passive: false});
+      canvas.addEventListener("touchend", stopDraw);
+    }
     renderKanaTemplate();
     renderWritingCanvas();
     renderStrokeGuide();
@@ -736,6 +749,7 @@
   function getMousePos(e) { var rect = canvas.getBoundingClientRect(); return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) }; }
   function startDraw(e) {
     if (writingAccepted) return;
+    if (typeof e.pointerId === "number" && canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
     if (autoCheckTimer) {
       window.clearTimeout(autoCheckTimer);
       autoCheckTimer = null;
