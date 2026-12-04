@@ -116,9 +116,9 @@
   /* Alphabet */
   .alphabet-container { display: flex; flex-direction: column; gap: 20px; }
   @media (min-width: 768px) {
-    .alphabet-container { flex-direction: row; align-items: flex-start; }
-    .kana-grid { flex: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .draw-board { flex: 1; position: sticky; top: 20px; background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); }
+    .alphabet-container { flex-direction: column; align-items: stretch; }
+    .kana-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .draw-board { width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box; background: var(--surface); padding: 16px; border-radius: var(--radius); border: 1px solid var(--line); }
   }
   @media (max-width: 767px) {
     .kana-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -132,7 +132,7 @@
   .alphabet-controls .field { flex: 1 1 220px; }
   .alphabet-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
   .weak-kana-note { color: var(--muted); font-size: 0.82rem; margin: -4px 0 12px; }
-  #alphabetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; align-content: start; }
+  #alphabetGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-content: start; }
   .alphabet-quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0 0 20px; }
   .alphabet-quiz-prompt { font-size: 2.5rem; font-weight: 700; text-align: center; margin: 12px 0; }
   .alphabet-quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
