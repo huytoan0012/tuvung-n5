@@ -271,6 +271,14 @@
   var currentKanaType = "hiragana";
   var currentKanaLesson = 0;
   var alphabetQuizState = null;
+  var weakKanaStorageKey = "n5_weak_kana_v1";
+  var weakKana = {};
+  try {
+    var savedWeakKana = JSON.parse(localStorage.getItem(weakKanaStorageKey) || "{}");
+    if (savedWeakKana && typeof savedWeakKana === "object" && !Array.isArray(savedWeakKana)) weakKana = savedWeakKana;
+  } catch (error) {
+    console.error("Could not load kana review list.", error);
+  }
   var japaneseVoices = [];
 
   function populateJapaneseVoices() {
@@ -339,6 +347,7 @@
     }).join("");
     select.value = String(currentKanaLesson);
     renderAlphabetLesson();
+    updateWeakKanaButton();
   }
 
   function renderAlphabetLesson() {
@@ -373,12 +382,67 @@
     });
   }
 
-  function startAlphabetQuiz() {
+  function getWeakKanaItems() {
+    var available = allAlphabetItems();
+    return Object.keys(weakKana).map(function (char) {
+      var entry = weakKana[char];
+      if (!entry || entry.kanaType !== currentKanaType) return null;
+      var kana = available.filter(function (item) { return item.char === char; })[0];
+      return kana ? { kana: kana, mistakes: Number(entry.mistakes) || 0 } : null;
+    }).filter(Boolean).sort(function (a, b) {
+      return b.mistakes - a.mistakes;
+    }).map(function (entry) {
+      return entry.kana;
+    });
+  }
+
+  function updateWeakKanaButton() {
+    var count = getWeakKanaItems().length;
+    var button = $("reviewWeakKana");
+    button.textContent = "Ôn chữ hay nhầm (" + count + ")";
+    button.disabled = count === 0;
+    button.title = "Ôn các chữ trả lời sai; đúng 2 lần liên tiếp để gỡ khỏi danh sách.";
+    $("weakKanaNote").hidden = count === 0;
+  }
+
+  function recordKanaAnswer(kana, correct) {
+    var entry = weakKana[kana.char];
+    if (!correct) {
+      weakKana[kana.char] = {
+        kanaType: currentKanaType,
+        romaji: kana.romaji,
+        mistakes: entry && entry.kanaType === currentKanaType ? (Number(entry.mistakes) || 0) + 1 : 1,
+        correctStreak: 0
+      };
+    } else if (entry && entry.kanaType === currentKanaType) {
+      entry.correctStreak = (Number(entry.correctStreak) || 0) + 1;
+      if (entry.correctStreak >= 2) delete weakKana[kana.char];
+    }
+    localStorage.setItem(weakKanaStorageKey, JSON.stringify(weakKana));
+    updateWeakKanaButton();
+  }
+
+  function startAlphabetQuiz(reviewWeakKana) {
     var lesson = getAlphabetLessons()[currentKanaLesson];
+    var items = reviewWeakKana
+      ? shuffle(getWeakKanaItems().slice(0, 5))
+      : shuffle(lesson.items).slice(0, 5);
+    if (!items.length) {
+      $("alphabetQuiz").hidden = false;
+      $("alphabetQuizProgress").textContent = "Chưa có chữ nào cần ôn.";
+      $("alphabetQuizInstruction").textContent = "Trả lời sai trong bài quiz để thêm chữ vào danh sách.";
+      $("alphabetQuizPrompt").textContent = "";
+      $("alphabetQuizPrompt").classList.remove("jp");
+      $("alphabetQuizOptions").innerHTML = "";
+      $("alphabetQuizFeedback").textContent = "";
+      $("alphabetQuizNext").hidden = true;
+      return;
+    }
     alphabetQuizState = {
-      questions: shuffle(lesson.items).slice(0, 5).map(function (kana) {
+      questions: items.map(function (kana) {
         return { kana: kana, direction: Math.random() < 0.5 ? "kana" : "romaji" };
       }),
+      review: !!reviewWeakKana,
       index: 0,
       score: 0,
       answered: false,
@@ -393,7 +457,7 @@
     var question = state.questions[state.index];
     state.answered = false;
     state.completed = false;
-    $("alphabetQuizProgress").textContent = "Câu " + (state.index + 1) + "/" + state.questions.length + " · Đúng: " + state.score;
+    $("alphabetQuizProgress").textContent = (state.review ? "Ôn chữ hay nhầm · " : "") + "Câu " + (state.index + 1) + "/" + state.questions.length + " · Đúng: " + state.score;
     $("alphabetQuizInstruction").textContent = question.direction === "kana" ? "Chọn cách đọc romaji đúng." : "Chọn ký tự tương ứng với romaji.";
     $("alphabetQuizPrompt").textContent = question.direction === "kana" ? question.kana.char : question.kana.romaji;
     $("alphabetQuizPrompt").classList.toggle("jp", question.direction === "kana");
@@ -418,6 +482,7 @@
       var chosen = choices[parseInt(button.getAttribute("data-choice"), 10)];
       var correct = chosen.char === question.kana.char;
       if (correct) state.score++;
+      recordKanaAnswer(question.kana, correct);
       Array.prototype.forEach.call($("alphabetQuizOptions").children, function (option, index) {
         option.disabled = true;
         if (choices[index].char === question.kana.char) option.classList.add("correct");
@@ -425,16 +490,21 @@
       });
       $("alphabetQuizFeedback").textContent = correct
         ? "Chính xác!"
-        : "Chưa đúng. " + question.kana.char + " đọc là " + question.kana.romaji + ".";
+        : "Chưa đúng. " + question.kana.char + " đọc là " + question.kana.romaji + ". Đã lưu để ôn lại.";
       $("alphabetQuizNext").textContent = state.index === state.questions.length - 1 ? "Xem kết quả" : "Câu tiếp";
       $("alphabetQuizNext").hidden = false;
     };
   }
 
-  $("startAlphabetQuiz").onclick = startAlphabetQuiz;
+  $("startAlphabetQuiz").onclick = function () { startAlphabetQuiz(false); };
+  $("reviewWeakKana").onclick = function () { startAlphabetQuiz(true); };
   $("alphabetQuizNext").onclick = function () {
     if (alphabetQuizState.completed) {
-      startAlphabetQuiz();
+      if (alphabetQuizState.review && getWeakKanaItems().length === 0) {
+        resetAlphabetQuiz();
+        return;
+      }
+      startAlphabetQuiz(alphabetQuizState.review);
       return;
     }
     if (alphabetQuizState.index < alphabetQuizState.questions.length - 1) {
@@ -443,13 +513,20 @@
       return;
     }
     alphabetQuizState.completed = true;
-    $("alphabetQuizProgress").textContent = "Hoàn thành · Đúng " + alphabetQuizState.score + "/" + alphabetQuizState.questions.length;
+    var reviewRemaining = alphabetQuizState.review ? getWeakKanaItems().length : 0;
+    $("alphabetQuizProgress").textContent = alphabetQuizState.review
+      ? "Ôn chữ hay nhầm · Đúng " + alphabetQuizState.score + "/" + alphabetQuizState.questions.length + " · Còn " + reviewRemaining
+      : "Hoàn thành · Đúng " + alphabetQuizState.score + "/" + alphabetQuizState.questions.length;
     $("alphabetQuizPrompt").textContent = "おつかれさま！";
     $("alphabetQuizPrompt").classList.add("jp");
     $("alphabetQuizInstruction").textContent = "";
     $("alphabetQuizOptions").innerHTML = "";
-    $("alphabetQuizFeedback").textContent = "";
-    $("alphabetQuizNext").textContent = "Làm lại";
+    $("alphabetQuizFeedback").textContent = alphabetQuizState.review
+      ? reviewRemaining ? "Chữ sai được giữ đến khi trả lời đúng 2 lần liên tiếp." : "Bạn đã ôn hết các chữ đang lưu!"
+      : "";
+    $("alphabetQuizNext").textContent = alphabetQuizState.review
+      ? reviewRemaining ? "Ôn tiếp" : "Đóng"
+      : "Làm lại";
   };
 
   window.selectKana = function(char, romaji) {
