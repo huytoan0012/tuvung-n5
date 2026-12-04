@@ -351,6 +351,10 @@
   }
 
   function renderAlphabetLesson() {
+    if (autoAdvanceTimer) {
+      window.clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
     var lessons = getAlphabetLessons();
     var lesson = lessons[currentKanaLesson];
     var grid = $("alphabetGrid");
@@ -554,7 +558,7 @@
 
   var canvas, ctx, inkCanvas, inkCtx, templateCanvas, templateCtx;
   var drawing = false, writingAccepted = false, modelVisible = true, strokeHintsVisible = true;
-  var completedStrokeCount = 0, currentStrokeGuides = [], autoCheckTimer = null;
+  var completedStrokeCount = 0, currentStrokeGuides = [], autoCheckTimer = null, autoAdvanceTimer = null;
   var successAudioContext = null;
 
   function drawFittedKana(context, char, color) {
@@ -859,9 +863,22 @@
     oscillator.start(now); oscillator.stop(now + 0.35);
   }
 
+  function getNextKanaInCurrentLesson() {
+    var lesson = getAlphabetLessons()[currentKanaLesson];
+    if (!lesson) return null;
+    var currentChar = $("drawChar").textContent;
+    for (var i = 0; i < lesson.items.length - 1; i++) {
+      if (lesson.items[i].char === currentChar) return lesson.items[i + 1];
+    }
+    return null;
+  }
+
   function showWritingSuccess() {
     writingAccepted = true;
-    $("drawFeedback").textContent = "Ting! Viết giống chữ mẫu rồi!";
+    var nextKana = getNextKanaInCurrentLesson();
+    $("drawFeedback").textContent = nextKana
+      ? "Ting! Viết giống chữ mẫu rồi!"
+      : "Ting! Viết giống chữ mẫu rồi! Đã hoàn thành hàng này.";
     $("drawFeedback").classList.remove("try-again");
     var board = canvas.closest(".draw-board");
     board.classList.remove("write-error", "write-success");
@@ -869,6 +886,12 @@
     board.classList.add("write-success");
     window.setTimeout(function () { board.classList.remove("write-success"); }, 800);
     playWritingSuccessSound();
+    if (nextKana) {
+      autoAdvanceTimer = window.setTimeout(function () {
+        autoAdvanceTimer = null;
+        window.selectKana(nextKana.char, nextKana.romaji);
+      }, 900);
+    }
   }
 
   function showWritingError() {
@@ -895,6 +918,10 @@
     if (autoCheckTimer) {
       window.clearTimeout(autoCheckTimer);
       autoCheckTimer = null;
+    }
+    if (autoAdvanceTimer) {
+      window.clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
     }
     writingAccepted = false;
     completedStrokeCount = 0;
