@@ -335,6 +335,7 @@
   function setTab(which) { var card = which === "card"; $("tabCard").setAttribute("aria-selected", card); $("tabQuiz").setAttribute("aria-selected", !card); $("cardView").hidden = !card; $("quizView").hidden = card; if (!card) refreshSetup(); }
   $("tabCard").onclick = function () { setTab("card"); };
   $("tabQuiz").onclick = function () { setTab("quiz"); };
+  $("exitQuiz").onclick = showSetup;
   catSel.onchange = function () { state.cat = catSel.value; save(); buildDeck(false); if (!$("quizView").hidden) refreshSetup(); };
 
   function buildDeck(doShuffle) { var p = poolFor(state.cat); state.deck = doShuffle ? shuffle(p) : p.slice(); state.idx = 0; renderCard(); }

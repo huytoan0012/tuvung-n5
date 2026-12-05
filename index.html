@@ -125,6 +125,7 @@
   .vi { font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 600; text-wrap: balance; }
   .hint { color: var(--muted); font-size: 0.85rem; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .quiz-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
   .btn { border: 1px solid var(--line); background: var(--surface); padding: 11px 18px; border-radius: 12px; cursor: pointer; font-weight: 600; }
   .btn:hover { border-color: var(--accent); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -324,6 +325,7 @@
           </div>
         </div>
         <div id="quizView" hidden>
+          <div class="quiz-toolbar"><button class="btn" id="exitQuiz" type="button">← Chọn lại chế độ</button></div>
           <div id="quizSetup" class="panel">
             <h2>Thiết lập bài quiz</h2>
             <div class="field"><label>Chế độ chơi</label><div class="seg" id="modeSeg"><button type="button" data-mode="quiz" aria-pressed="true">Trắc nghiệm</button><button type="button" data-mode="type" aria-pressed="false">Đánh máy (Typing)</button><button type="button" data-mode="listen" aria-pressed="false">Nghe -> Chọn chữ</button></div></div>
