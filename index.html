@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <style>
+  [hidden] { display: none !important; }
   :root {
     color-scheme: light;
     --bg: #f7f2fa; --surface: #fffbfe; --fg: #352c3e; --muted: #716878;
@@ -42,6 +44,10 @@
   .nav-item.highlight { background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1rem; padding: 14px 12px; box-shadow: 0 4px 10px rgba(43, 74, 140, 0.25); margin-bottom: 12px; }
   .nav-item.highlight:hover { background: var(--accent); filter: brightness(1.1); }
   .nav-item.highlight.active { background: var(--accent); color: var(--accent-ink); outline: 3px solid var(--accent-soft); }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .theme-toggle { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+  .theme-toggle:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px); }
+  .theme-toggle svg { width: 20px; height: 20px; }
   .divider { height: 1px; background: var(--line); margin: 8px 0 12px 0; }
   .main-content { flex: 1; padding: 28px 24px 48px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   .app { display: flex; flex-direction: column; gap: 20px; width: 100%; }
@@ -68,6 +74,31 @@
   .progress { height: 6px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
   .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
   .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+  .dictionary-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .level-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-align: left; }
+  .level-card.available { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .level-card:disabled { opacity: 0.65; cursor: not-allowed; }
+  .level-mark { font-size: 1.15rem; font-weight: 700; }
+  .level-copy { display: flex; flex-direction: column; min-width: 0; }
+  .level-copy small { color: var(--muted); font-size: 0.76rem; }
+  .dictionary-note { margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--fg); }
+  .dictionary-note a { color: var(--accent); }
+  .dictionary-toolbar { margin-bottom: 18px; }
+  .dictionary-toolbar input { width: 100%; }
+  .dictionary-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .dictionary-pos-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .pos-filter-button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); cursor: pointer; }
+  .pos-filter-button:hover, .pos-filter-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .topic-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+  .topic-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .topic-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .topic-card svg { width: 20px; height: 20px; flex: 0 0 20px; }
+  .topic-copy { display: flex; flex-direction: column; min-width: 0; }
+  .topic-name { font-weight: 600; line-height: 1.35; }
+  .topic-count { margin-top: 3px; color: var(--muted); font-size: 0.78rem; }
+  .dictionary-pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; }
+  .dictionary-pagination[hidden] { display: none; }
+  .dictionary-page-info { min-width: 100px; color: var(--muted); text-align: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
   .vocab-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
   .vocab-table th, .vocab-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .vocab-table th { background: var(--accent-soft); font-weight: 600; color: var(--accent); font-size: 0.85rem; text-transform: uppercase; }
@@ -77,9 +108,9 @@
   .vocab-table .td-romaji { font-size: 0.85rem; color: var(--muted); font-weight: 500; display: block; margin-top: 2px; }
   .speaker-cell { cursor: pointer; color: var(--accent); background: transparent; border: 0; padding: 4px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
   .speaker-cell:hover { background: var(--accent-soft); }
-  .speaker-cell svg { width: 18px; height: 18px; fill: currentColor; }
+  .speaker-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
   .scene { perspective: 1200px; }
-  .card { position: relative; display: block; width: 100%; height: 300px; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.45s ease; text-align: center; }
+  .card { position: relative; display: block; width: 100%; height: 360px; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.45s ease; text-align: center; }
   .card.flipped { transform: rotateY(180deg); }
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; box-shadow: 0 1px 2px rgba(20, 30, 60, 0.06); }
   .face.back { transform: rotateY(180deg); }
@@ -103,9 +134,26 @@
   .controls .btn { flex: 1 1 auto; }
   .grammar-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(20, 30, 60, 0.06); }
   .grammar-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; color: var(--accent); font-family: var(--font-jp); }
+  .grammar-lesson { padding: 0; overflow: hidden; }
+  .grammar-lesson > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; list-style: none; font-weight: 600; }
+  .grammar-lesson > summary::-webkit-details-marker { display: none; }
+  .grammar-lesson > summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; }
+  .grammar-lesson[open] > summary { background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+  .grammar-lesson[open] > summary::after { content: "−"; }
+  .lesson-number { color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 5px 9px; font-size: 0.75rem; white-space: nowrap; }
+  .lesson-heading { min-width: 0; }
+  .grammar-body { padding: 18px 20px 20px; }
+  .grammar-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .grammar-intro h2 { margin: 0; font-size: 1.25rem; }
+  .grammar-count { color: var(--accent); background: var(--accent-soft); padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+  .grammar-source { margin: 0 0 18px; color: var(--muted); font-size: 0.82rem; }
+  .grammar-source a { color: var(--accent); }
   .grammar-card .formula { background: var(--accent-soft); padding: 8px 12px; border-radius: 8px; font-family: var(--font-jp); font-weight: 600; margin-bottom: 12px; display: inline-block; }
-  .grammar-card .meaning { font-weight: 600; margin-bottom: 12px; color: var(--good); }
-  .grammar-card .usage { margin-bottom: 16px; font-size: 0.95rem; }
+  .grammar-card .meaning { font-weight: 700; margin-bottom: 12px; color: var(--good); }
+  .grammar-card .usage { margin-bottom: 16px; padding: 11px 13px; border-left: 3px solid var(--good); border-radius: 8px; background: var(--bg); font-size: 0.95rem; }
+  .key-note-label { color: var(--good); font-weight: 700; }
+  .grammar-focus { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 3px; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .grammar-highlight-hint { margin: 0 0 16px; color: var(--muted); font-size: 0.85rem; }
   .grammar-card .examples { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
   .grammar-card .ex { display: flex; gap: 10px; align-items: flex-start; }
   .grammar-card .ex-audio { background: transparent; border: 0; cursor: pointer; color: var(--accent); padding: 4px; flex-shrink: 0; }
@@ -215,6 +263,12 @@
     .nav-item.highlight { margin-bottom: 0; border: 0; }
     .main-content { padding: 16px; }
     .dashboard { grid-template-columns: repeat(2, 1fr); }
+    .card { height: 320px; }
+    .dictionary-levels { gap: 6px; }
+    .level-card { padding: 10px; gap: 8px; }
+    .level-copy small { font-size: 0.68rem; }
+    .dictionary-topics { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .topic-card { padding: 11px; gap: 9px; }
   }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .progress > i, .chart-bar-fill { transition: none; } }
 </style>
@@ -223,12 +277,11 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
-    <button class="nav-item highlight active" id="navPractice">⚡ Luyện tập</button>
-    <button class="nav-item" id="navAlphabet">🔤 Bảng chữ cái</button>
-    <button class="nav-item" id="navGrammar">📖 Ngữ pháp</button>
-    <button class="nav-item" id="navLeaderboard">🏆 Bảng xếp hạng</button>
-    <div class="divider"></div>
-    <h2>Từ điển theo chủ đề</h2>
+    <button class="nav-item highlight active" id="navPractice"><i data-lucide="zap"></i><span>Luyện tập</span></button>
+    <button class="nav-item" id="navAlphabet"><i data-lucide="languages"></i><span>Bảng chữ cái</span></button>
+    <button class="nav-item" id="navGrammar"><i data-lucide="book-open"></i><span>Ngữ pháp</span></button>
+    <button class="nav-item" id="navDictionary"><i data-lucide="book-text"></i><span>Từ vựng</span></button>
+    <button class="nav-item" id="navLeaderboard"><i data-lucide="trophy"></i><span>Bảng xếp hạng</span></button>
   </aside>
 
   <main class="main-content">
@@ -236,8 +289,9 @@
       <header style="display:flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1 id="pageTitle">Luyện tập</h1>
-          <p class="sub" id="pageSub">Flashcard, Quiz và Đánh máy cho hơn 400 từ N5 thường gặp.</p>
+          <p class="sub" id="pageSub">Flashcard, Quiz và Đánh máy cho hơn 800 từ vựng N5.</p>
         </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển sang chế độ tối" title="Chuyển giao diện"></button>
         <div class="field" style="min-width: 200px;">
           <label for="userName">Tên của bạn (Để xếp hạng)</label>
           <input type="text" id="userName" placeholder="Nhập tên của bạn..." maxlength="15">
@@ -380,12 +434,61 @@
       </section>
 
       <section id="grammarSection" hidden>
+        <div class="grammar-intro">
+          <div>
+            <h2>Ngữ pháp N5 theo 25 bài</h2>
+            <p class="sub">Mở từng bài để xem công thức, cách dùng và ví dụ ngắn.</p>
+          </div>
+          <span class="grammar-count" id="grammarCount">25 bài</span>
+        </div>
+        <p class="grammar-source">Phần tóm tắt và ví dụ được biên soạn riêng; tham khảo lộ trình tại <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>.</p>
+        <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý.</p>
         <div id="grammarContent"></div>
       </section>
 
-      <section id="listSection" class="panel" hidden>
-        <div class="list-header"><h2 id="listTitle" class="jp">Danh sách từ vựng</h2><button class="btn primary" id="studyCatBtn" type="button">Luyện tập chủ đề này</button></div>
-        <div style="overflow-x: auto;"><table class="vocab-table" id="vocabTable"><thead><tr><th>Từ vựng (Romaji)</th><th>Kanji</th><th>Tiếng Việt</th><th></th></tr></thead><tbody></tbody></table></div>
+      <section id="dictionarySection" class="panel" hidden>
+        <div class="list-header">
+          <div>
+            <h2 style="margin:0;">Từ vựng tiếng Nhật N5</h2>
+            <p class="hint" id="dictionaryCount" style="margin:4px 0 0;"></p>
+          </div>
+        </div>
+        <div class="dictionary-levels" role="group" aria-label="Cấp độ JLPT">
+          <div class="level-card available" aria-current="true"><span class="level-mark">N5</span><span class="level-copy"><strong>Đang học</strong><small id="dictionaryLevelCount"></small></span></div>
+          <div class="level-card" aria-disabled="true"><span class="level-mark">N4</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></div>
+          <div class="level-card" aria-disabled="true"><span class="level-mark">N3</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></div>
+        </div>
+        <p class="dictionary-note">Bộ từ vựng tự tổng hợp để ôn N5; số lượng có thể khác tùy giáo trình. N4 và N3 sẽ được bổ sung sau. <a href="https://hanoilink.vn/tu-vung-tieng-nhat-n5/" target="_blank" rel="noopener noreferrer">Tham khảo bài của HanoiLink</a> · <a href="https://riki.edu.vn/goc-chia-se/tu-vung-n5/" target="_blank" rel="noopener noreferrer">Tham khảo cách phân nhóm từ loại tại Riki</a>.</p>
+        <div class="dictionary-toolbar">
+          <div class="field">
+            <label for="dictionarySearch">Tìm từ vựng</label>
+            <input type="text" id="dictionarySearch" placeholder="Tìm tiếng Nhật, romaji hoặc nghĩa tiếng Việt..." autocomplete="off">
+          </div>
+        </div>
+        <div class="list-header">
+          <h2 style="margin:0; font-size:1.05rem;">Lọc theo từ loại</h2>
+          <span class="hint">Tính từ được chia theo đuôi い và な</span>
+        </div>
+        <div class="dictionary-pos-filters" id="dictionaryPosFilters" aria-label="Lọc từ vựng theo từ loại"></div>
+        <div class="list-header">
+          <h2 style="margin:0; font-size:1.05rem;">Chọn chủ đề</h2>
+          <span class="hint">Có thể kết hợp với bộ lọc từ loại</span>
+        </div>
+        <div class="dictionary-topics" id="dictionaryTopics" aria-label="Lọc từ vựng theo chủ đề"></div>
+        <div class="list-header">
+          <h2 style="margin:0; font-size:1.05rem;" id="dictionaryResultsTitle">Tất cả từ vựng</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="vocab-table" id="dictionaryTable">
+            <thead><tr><th>Cách đọc (Romaji)</th><th>Kanji</th><th>Nghĩa tiếng Việt</th><th>Chủ đề</th><th>Từ loại</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <nav class="dictionary-pagination" id="dictionaryPagination" aria-label="Trang từ vựng" hidden>
+          <button type="button" class="btn" id="dictionaryPrev">← Trước</button>
+          <span class="dictionary-page-info" id="dictionaryPageInfo" aria-live="polite"></span>
+          <button type="button" class="btn" id="dictionaryNext">Sau →</button>
+        </nav>
       </section>
 
       <section id="leaderboardSection" class="leaderboard-panel" hidden>

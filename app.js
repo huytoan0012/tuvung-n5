@@ -1,6 +1,35 @@
 // app.js - Logic ứng dụng
 (function () {
   function $(id) { return document.getElementById(id); }
+  var themeToggle = $("themeToggle");
+  var savedTheme = localStorage.getItem("n5_theme");
+  var initialTheme = savedTheme === "light" || savedTheme === "dark"
+    ? savedTheme
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+  function renderTheme() {
+    var theme = document.documentElement.getAttribute("data-theme") || initialTheme;
+    if (themeToggle) {
+      themeToggle.innerHTML = '<i data-lucide="' + (theme === "dark" ? "sun" : "moon") + '"></i>';
+      themeToggle.setAttribute("aria-label", theme === "dark" ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối");
+      themeToggle.setAttribute("title", theme === "dark" ? "Chế độ sáng" : "Chế độ tối");
+    }
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  document.documentElement.setAttribute("data-theme", initialTheme);
+  renderTheme();
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nextTheme);
+      localStorage.setItem("n5_theme", nextTheme);
+      renderTheme();
+    });
+  }
+
+  if (window.lucide) window.lucide.createIcons();
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[r]; a[r] = t; } return a; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
   function front(w) { return w.j || w.k; }
@@ -23,8 +52,27 @@
   }
 
   // Khởi tạo dữ liệu
+  var POS_CATS = [
+    ["noun", "Danh từ"], ["verb", "Động từ"], ["adj_i", "Tính từ い"], ["adj_na", "Tính từ な"],
+    ["adverb", "Phó từ"], ["conjunction", "Liên từ"], ["question", "Từ chỉ định & nghi vấn"],
+    ["other", "Từ khác & giao tiếp"]
+  ];
+  var NA_ADJECTIVES = ["しずか","にぎやか","げんき","ゆうめい","べんり","ふべん","すき","きらい","じょうず","へた","しんせつ","きれい","ひま","たいへん","へん","ていねい","りっぱ","あんぜん","たいせつ","じょうぶ","いや","いろいろ","すてき","けっこう","だいじょうぶ","だいすき","まっすぐ"];
+  var ADVERBS = ["とても","ちょっと","すこし","たくさん","ぜんぜん","よく","もう","まだ","いちばん","もっと","すぐ","ゆっくり","はじめて","たぶん","いつも","ときどき","あまり","かなり","だんだん","もちろん","まず","つぎに","さいごに","あとで","もうすぐ","ちょうど","いっしょうけんめい","だいたい","いっしょに"];
+  var CONJUNCTIONS = ["そして","でも","だから","しかし","それから","それに","それでは","では"];
+  var QUESTION_WORDS = ["これ","それ","あれ","ここ","そこ","あそこ","だれ","なに","どう","どこ","どれ","どちら","どの","どんな","どうして","なぜ","いつ","いくつ","いくら","だれか","なにか","どこか","いつか","どこでも","だれでも","なにも","だれも","どれも"];
+  function getPartOfSpeech(category, reading) {
+    if (NA_ADJECTIVES.indexOf(reading) !== -1) return "adj_na";
+    if (ADVERBS.indexOf(reading) !== -1) return "adverb";
+    if (CONJUNCTIONS.indexOf(reading) !== -1) return "conjunction";
+    if (QUESTION_WORDS.indexOf(reading) !== -1) return "question";
+    if (category === "verbs") return "verb";
+    if (category === "adj") return "adj_i";
+    if (["num","time","people","things","places"].indexOf(category) !== -1) return "noun";
+    return "other";
+  }
   var WORDS = [];
-  CATS.forEach(function (c) { RAW[c[0]].forEach(function (line) { var p = line.split("|"); WORDS.push({ k: p[0], j: p[1] === "—" ? "" : p[1], v: p[2], c: c[0], id: p[0] + "|" + p[1], r: toRomaji(p[0]) }); }); });
+  CATS.forEach(function (c) { RAW[c[0]].forEach(function (line) { var p = line.split("|"); WORDS.push({ k: p[0], j: p[1] === "—" ? "" : p[1], v: p[2], c: c[0], pos: getPartOfSpeech(c[0], p[0]), id: p[0] + "|" + p[1], r: toRomaji(p[0]) }); }); });
   var SHUFFLED_WORDS = shuffle(WORDS.slice());
 
   // Trạng thái
@@ -72,89 +120,208 @@
   var navGrammar = $("navGrammar");
   var navLeaderboard = $("navLeaderboard");
   var navAlphabet = $("navAlphabet");
+  var navDictionary = $("navDictionary");
   
-  CATS.forEach(function (c) {
-    var btn = document.createElement("button");
-    btn.className = "nav-item";
-    btn.textContent = c[1];
-    btn.onclick = function () {
-      document.querySelectorAll(".nav-item").forEach(function(el) { el.classList.remove("active"); });
-      btn.classList.add("active");
-      showList(c[0]);
-    };
-    sidebar.appendChild(btn);
-  });
-
   var catSel = $("cat");
   catSel.innerHTML = '<option value="all">Tất cả (' + WORDS.length + ' từ)</option>' + CATS.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + " (" + poolFor(c[0]).length + ")</option>"; }).join("");
   catSel.value = state.cat;
 
   function poolFor(cat) { return cat === "all" ? WORDS : WORDS.filter(function (w) { return w.c === cat; }); }
+  function setActiveNav(activeItem) {
+    document.querySelectorAll(".sidebar .nav-item").forEach(function (item) { item.classList.remove("active"); });
+    activeItem.classList.add("active");
+  }
 
   // View Switchers
   function showPractice() {
-    $("practiceSection").hidden = false; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("listSection").hidden = true; $("leaderboardSection").hidden = true;
-    $("pageTitle").textContent = "Luyện tập"; $("pageSub").textContent = "Flashcard, Quiz và Đánh máy cho hơn 400 từ N5.";
-    navPractice.classList.add("active"); navGrammar.classList.remove("active"); navLeaderboard.classList.remove("active"); navAlphabet.classList.remove("active");
-    document.querySelectorAll(".sidebar .nav-item:not(.highlight)").forEach(function(el) { el.classList.remove("active"); });
+    $("practiceSection").hidden = false; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
+    $("pageTitle").textContent = "Luyện tập"; $("pageSub").textContent = "Flashcard, Quiz và Đánh máy cho hơn 800 từ vựng N5.";
+    setActiveNav(navPractice);
     buildDeck(false);
   }
 
   function showGrammar() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = false; $("alphabetSection").hidden = true; $("listSection").hidden = true; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = false; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
     $("pageTitle").textContent = "Ngữ pháp N5"; $("pageSub").textContent = "Các mẫu câu cơ bản và ví dụ minh họa.";
-    navGrammar.classList.add("active"); navPractice.classList.remove("active"); navLeaderboard.classList.remove("active"); navAlphabet.classList.remove("active");
-    document.querySelectorAll(".sidebar .nav-item:not(.highlight)").forEach(function(el) { el.classList.remove("active"); });
+    setActiveNav(navGrammar);
     renderGrammar();
   }
 
   function showAlphabet() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = false; $("listSection").hidden = true; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = false; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
     $("pageTitle").textContent = "Bảng chữ cái"; $("pageSub").textContent = "Học Hiragana & Katakana, kết hợp tập viết tay.";
-    navAlphabet.classList.add("active"); navPractice.classList.remove("active"); navGrammar.classList.remove("active"); navLeaderboard.classList.remove("active");
-    document.querySelectorAll(".sidebar .nav-item:not(.highlight)").forEach(function(el) { el.classList.remove("active"); });
+    setActiveNav(navAlphabet);
     renderAlphabet();
   }
 
   function showLeaderboard() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("listSection").hidden = true; $("leaderboardSection").hidden = false;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = false;
     $("pageTitle").textContent = "Bảng xếp hạng"; $("pageSub").textContent = "Xem tiến độ của bạn bè.";
-    navLeaderboard.classList.add("active"); navPractice.classList.remove("active"); navGrammar.classList.remove("active"); navAlphabet.classList.remove("active");
-    document.querySelectorAll(".sidebar .nav-item:not(.highlight)").forEach(function(el) { el.classList.remove("active"); });
+    setActiveNav(navLeaderboard);
     if (window.loadLeaderboard) window.loadLeaderboard();
   }
 
-  function showList(catId) {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("listSection").hidden = false; $("leaderboardSection").hidden = true;
-    navPractice.classList.remove("active"); navGrammar.classList.remove("active"); navLeaderboard.classList.remove("active"); navAlphabet.classList.remove("active");
-    var catName = CATS.find(function(x) { return x[0] === catId; })[1];
-    $("pageTitle").textContent = "Từ điển: " + catName; $("pageSub").textContent = "Danh sách từ vựng của chủ đề này.";
-    $("listTitle").textContent = "Danh sách: " + catName;
-    var pool = poolFor(catId);
-    var tbody = $("vocabTable").querySelector("tbody");
-    var svgSpeaker = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    tbody.innerHTML = pool.map(function(w) {
-      return '<tr><td class="td-jp">' + esc(w.k) + '<span class="td-romaji">' + esc(w.r) + '</span></td><td class="jp">' + (w.j ? esc(w.j) : '—') + '</td><td>' + esc(w.v) + '</td><td><button class="speaker-cell" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + svgSpeaker + '</button></td></tr>';
+  var dictionarySearch = $("dictionarySearch");
+  var dictionaryBody = $("dictionaryTable").querySelector("tbody");
+  var dictionaryTopics = $("dictionaryTopics");
+  var dictionaryPosFilters = $("dictionaryPosFilters");
+  var dictionaryCategory = "all";
+  var dictionaryPos = "all";
+  var dictionaryPage = 0;
+  var dictionaryPageSize = 50;
+  var topicIcons = {
+    num: "hash", time: "calendar", people: "users", things: "shopping-bag",
+    places: "map-pin", verbs: "move-right", adj: "sparkles", misc: "message-circle"
+  };
+
+  function renderDictionaryTopics() {
+    var topics = [{ id: "all", name: "Tất cả chủ đề", icon: "layout-grid", count: WORDS.length }];
+    CATS.forEach(function (category) {
+      topics.push({
+        id: category[0],
+        name: category[1].replace(/^\d+\.\s*/, ""),
+        icon: topicIcons[category[0]],
+        count: poolFor(category[0]).length
+      });
+    });
+    dictionaryTopics.innerHTML = topics.map(function (topic) {
+      return '<button type="button" class="topic-card" data-category="' + esc(topic.id) + '" aria-pressed="' + (dictionaryCategory === topic.id) + '">' +
+        '<i data-lucide="' + esc(topic.icon) + '" aria-hidden="true"></i>' +
+        '<span class="topic-copy"><span class="topic-name">' + esc(topic.name) + '</span><span class="topic-count">' + topic.count + ' từ</span></span></button>';
     }).join("");
-    $("studyCatBtn").onclick = function() { catSel.value = catId; state.cat = catId; save(); showPractice(); };
+    if (window.lucide) window.lucide.createIcons();
   }
+  function renderDictionaryPosFilters() {
+    var filters = [{ id: "all", name: "Tất cả từ loại", count: WORDS.length }];
+    POS_CATS.forEach(function (part) {
+      filters.push({
+        id: part[0],
+        name: part[1],
+        count: WORDS.filter(function (word) { return word.pos === part[0]; }).length
+      });
+    });
+    dictionaryPosFilters.innerHTML = filters.map(function (filter) {
+      return '<button type="button" class="pos-filter-button" data-pos="' + esc(filter.id) + '" aria-pressed="' + (dictionaryPos === filter.id) + '">' +
+        esc(filter.name) + ' <span class="topic-count">(' + filter.count + ')</span></button>';
+    }).join("");
+  }
+  $("dictionaryLevelCount").textContent = WORDS.length + " từ vựng";
+  renderDictionaryTopics();
+  renderDictionaryPosFilters();
+
+  function normalizeSearch(value) {
+    return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  }
+
+  function renderDictionary() {
+    var query = normalizeSearch(dictionarySearch.value.trim());
+    var category = dictionaryCategory;
+    var baseWords = WORDS.filter(function (word) {
+      return (category === "all" || word.c === category) && (dictionaryPos === "all" || word.pos === dictionaryPos);
+    });
+    var matches = baseWords.filter(function (word) {
+      var categoryName = CATS.find(function (item) { return item[0] === word.c; })[1];
+      var partName = POS_CATS.find(function (item) { return item[0] === word.pos; })[1];
+      var searchable = normalizeSearch([word.k, word.j, word.v, word.r, categoryName, partName].join(" "));
+      return !query || searchable.indexOf(query) !== -1;
+    });
+    var selectedCount = baseWords.length;
+    var pageCount = Math.max(1, Math.ceil(matches.length / dictionaryPageSize));
+    if (dictionaryPage >= pageCount) dictionaryPage = 0;
+    $("dictionaryCount").textContent = query ? "Tìm thấy " + matches.length + " / " + selectedCount + " từ" : selectedCount + " từ vựng N5";
+    var selectedCategory = CATS.find(function (item) { return item[0] === category; });
+    var selectedPos = POS_CATS.find(function (item) { return item[0] === dictionaryPos; });
+    var activeFilters = [];
+    if (selectedCategory) activeFilters.push(selectedCategory[1].replace(/^\d+\.\s*/, ""));
+    if (selectedPos) activeFilters.push(selectedPos[1]);
+    $("dictionaryResultsTitle").textContent = activeFilters.length ? activeFilters.join(" · ") : "Tất cả từ vựng";
+    $("dictionaryPagination").hidden = matches.length <= dictionaryPageSize;
+    $("dictionaryPageInfo").textContent = "Trang " + (dictionaryPage + 1) + " / " + pageCount;
+    $("dictionaryPrev").disabled = dictionaryPage === 0;
+    $("dictionaryNext").disabled = dictionaryPage >= pageCount - 1;
+    if (!matches.length) {
+      dictionaryBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Không tìm thấy từ phù hợp.</td></tr>';
+      return;
+    }
+    var pageWords = matches.slice(dictionaryPage * dictionaryPageSize, (dictionaryPage + 1) * dictionaryPageSize);
+    dictionaryBody.innerHTML = pageWords.map(function (word) {
+      var categoryName = CATS.find(function (item) { return item[0] === word.c; })[1];
+      var partName = POS_CATS.find(function (item) { return item[0] === word.pos; })[1];
+      return '<tr><td class="td-jp">' + esc(word.k) + '<span class="td-romaji">' + esc(word.r) + '</span></td><td class="jp">' + (word.j ? esc(word.j) : "—") + '</td><td>' + esc(word.v) + '</td><td>' + esc(categoryName) + '</td><td>' + esc(partName) + '</td><td><button class="speaker-cell" type="button" data-word="' + esc(word.k) + '" aria-label="Nghe ' + esc(word.k) + '"><i data-lucide="volume-2"></i></button></td></tr>';
+    }).join("");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  dictionaryTopics.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-category]");
+    if (!button) return;
+    dictionaryCategory = button.getAttribute("data-category");
+    dictionaryPage = 0;
+    renderDictionaryTopics();
+    renderDictionary();
+  });
+  dictionaryPosFilters.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-pos]");
+    if (!button) return;
+    dictionaryPos = button.getAttribute("data-pos");
+    dictionaryPage = 0;
+    renderDictionaryPosFilters();
+    renderDictionary();
+  });
+
+  function showDictionary() {
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = false; $("leaderboardSection").hidden = true;
+    $("pageTitle").textContent = "Từ vựng N5"; $("pageSub").textContent = "Tra cứu, nghe phát âm và ôn tập từ vựng theo từng chủ đề.";
+    setActiveNav(navDictionary);
+    renderDictionary();
+  }
+
+  dictionarySearch.addEventListener("input", function () {
+    dictionaryPage = 0;
+    renderDictionary();
+  });
+  $("dictionaryPrev").addEventListener("click", function () {
+    if (dictionaryPage > 0) {
+      dictionaryPage--;
+      renderDictionary();
+    }
+  });
+  $("dictionaryNext").addEventListener("click", function () {
+    if (!$("dictionaryNext").disabled) {
+      dictionaryPage++;
+      renderDictionary();
+    }
+  });
+  dictionaryBody.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-word]");
+    if (button && window.playAudio) window.playAudio(event, button.getAttribute("data-word"), 0.5);
+  });
 
   function renderGrammar() {
     var container = $("grammarContent");
     var svgSpeaker = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    var html = GRAMMAR.map(function(g) {
+    function highlightFocus(sentence, focus) {
+      if (!focus) return esc(sentence);
+      var index = sentence.indexOf(focus);
+      if (index < 0) return esc(sentence);
+      return esc(sentence.slice(0, index)) + '<mark class="grammar-focus">' + esc(focus) + '</mark>' + esc(sentence.slice(index + focus.length));
+    }
+    var html = GRAMMAR.map(function(g, index) {
       var exHtml = g.examples.map(function(ex) {
-        return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + esc(ex.jp) + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span><span class="ex-vi">' + esc(ex.vi) + '</span></div></div>';
+        return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + highlightFocus(ex.jp, ex.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span><span class="ex-vi">' + esc(ex.vi) + '</span></div></div>';
       }).join("");
-      return '<div class="grammar-card"><h3>' + esc(g.title) + '</h3><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><div class="usage">' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div></div>';
+      var lessonNumber = ("0" + (index + 1)).slice(-2);
+      return '<details class="grammar-card grammar-lesson"' + (index === 0 ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div></div></details>';
     }).join("");
     container.innerHTML = html;
+    $("grammarCount").textContent = GRAMMAR.length + " bài";
   }
 
   navPractice.onclick = showPractice;
   navGrammar.onclick = showGrammar;
   navLeaderboard.onclick = showLeaderboard;
   navAlphabet.onclick = showAlphabet;
+  navDictionary.onclick = showDictionary;
 
   function updateDashboard() {
     $("statTotal").textContent = Object.keys(state.known).length;
