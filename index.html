@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Luyện tiếng Nhật N5 - Từ vựng & Ngữ pháp</title>
+<title>Luyện tiếng Nhật N5–N4 - Từ vựng & Ngữ pháp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
@@ -80,7 +80,8 @@
   .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
   .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
   .dictionary-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-  .level-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-align: left; }
+  .level-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-align: left; font: inherit; cursor: pointer; }
+  .level-card:hover:not(:disabled) { border-color: var(--accent); }
   .level-card.available { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .level-card:disabled { opacity: 0.65; cursor: not-allowed; }
   .level-mark { font-size: 1.15rem; font-weight: 700; }
@@ -532,7 +533,7 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><span class="brand-mark">N5</span><span>Tiếng Nhật</span></div>
+    <div class="brand"><span class="brand-mark">N5/N4</span><span>Tiếng Nhật</span></div>
     <button class="nav-item active" id="navPractice"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span>Luyện tập</span></button>
     <button class="nav-item" id="navAlphabet"><b class="nav-kana" aria-hidden="true">あ</b><span>Chữ cái</span></button>
     <button class="nav-item" id="navGrammar"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Ngữ pháp</span></button>
@@ -546,7 +547,7 @@
       <header style="display:flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
           <h1 id="pageTitle">Luyện tập</h1>
-          <p class="sub" id="pageSub">Flashcard, Quiz và Đánh máy cho hơn 800 từ vựng N5.</p>
+          <p class="sub" id="pageSub">Flashcard, quiz và đánh máy với từ vựng N5–N4.</p>
         </div>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển sang chế độ tối" title="Chuyển giao diện"></button>
         <input type="text" id="userName" maxlength="15" hidden>
@@ -565,6 +566,7 @@
             <button class="tab" role="tab" id="tabCard" aria-selected="true">Flashcard</button>
             <button class="tab" role="tab" id="tabQuiz" aria-selected="false">Quiz</button>
           </div>
+          <div class="field"><label for="practiceLevel">Cấp độ</label><select id="practiceLevel"><option value="N5">N5 · Cơ bản</option><option value="N4">N4 · Sơ trung cấp</option></select></div>
           <div class="field"><label for="cat">Chủ đề</label><select id="cat"></select></div>
         </div>
         <div id="cardView">
@@ -700,7 +702,7 @@
             <div class="grammar-tree-root"><span class="grammar-tree-root-mark" aria-hidden="true">木</span><span>Tiếng Nhật</span></div>
             <div class="grammar-tree-branches" id="grammarTree" role="group" aria-label="Chọn cấp độ">
               <button type="button" class="grammar-tree-leaf" data-grammar-level="N5" aria-pressed="true"><span class="grammar-tree-level">N5</span><span class="grammar-tree-status">25 bài · Đang học</span></button>
-              <button type="button" class="grammar-tree-leaf" data-grammar-level="N4" disabled aria-disabled="true"><span class="grammar-tree-level">N4</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N4" aria-pressed="false"><span class="grammar-tree-level">N4</span><span class="grammar-tree-status">25 bài · Đang học</span></button>
               <button type="button" class="grammar-tree-leaf" data-grammar-level="N3" disabled aria-disabled="true"><span class="grammar-tree-level">N3</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
               <button type="button" class="grammar-tree-leaf" data-grammar-level="N2" disabled aria-disabled="true"><span class="grammar-tree-level">N2</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
               <button type="button" class="grammar-tree-leaf" data-grammar-level="N1" disabled aria-disabled="true"><span class="grammar-tree-level">N1</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
@@ -708,7 +710,7 @@
           </div>
         </div>
         <div class="grammar-topic-heading-row">
-          <h3 class="grammar-topic-heading">Nhánh chủ đề N5</h3>
+          <h3 class="grammar-topic-heading" id="grammarTopicHeading">Nhánh chủ đề N5</h3>
           <button type="button" class="grammar-show-all" id="grammarShowAll" aria-pressed="true">Tất cả bài</button>
         </div>
         <div class="grammar-group-grid" id="grammarGroups" role="group" aria-label="Nhóm bài ngữ pháp"></div>
@@ -719,10 +721,10 @@
           </div>
           <span class="grammar-progress" id="grammarProgress" role="status" aria-live="polite"></span>
         </div>
-        <p class="grammar-source">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
+        <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
         <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
         <div id="grammarContent"></div>
-        <section class="grammar-checklist" aria-labelledby="grammarChecklistHeading">
+        <section class="grammar-checklist" id="grammarChecklist" aria-labelledby="grammarChecklistHeading">
           <div class="grammar-topic-heading-row">
             <h3 class="grammar-topic-heading" id="grammarChecklistHeading">Checklist mẫu nên rà soát thêm</h3>
             <span class="grammar-checklist-progress" id="grammarChecklistProgress" role="status" aria-live="polite"></span>
@@ -735,17 +737,17 @@
       <section id="dictionarySection" class="panel" hidden>
         <div class="list-header">
           <div>
-            <h2 style="margin:0;">Từ vựng tiếng Nhật N5</h2>
+            <h2 style="margin:0;" id="dictionaryLevelHeading">Từ vựng tiếng Nhật N5</h2>
             <p class="hint" id="dictionaryCount" style="margin:4px 0 0;"></p>
           </div>
         </div>
         <p class="dictionary-interaction-note">Nhấn vào từ hoặc kanji để xem nghĩa, từ loại, cách đọc và lưu bằng dấu sao.</p>
-        <div class="dictionary-levels" role="group" aria-label="Cấp độ JLPT">
-          <div class="level-card available" aria-current="true"><span class="level-mark">N5</span><span class="level-copy"><strong>Đang học</strong><small id="dictionaryLevelCount"></small></span></div>
-          <div class="level-card" aria-disabled="true"><span class="level-mark">N4</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></div>
-          <div class="level-card" aria-disabled="true"><span class="level-mark">N3</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></div>
+        <div class="dictionary-levels" id="dictionaryLevels" role="group" aria-label="Cấp độ JLPT">
+          <button type="button" class="level-card available" data-dictionary-level="N5" aria-pressed="true"><span class="level-mark">N5</span><span class="level-copy"><strong>Đang học</strong><small id="dictionaryLevelCount"></small></span></button>
+          <button type="button" class="level-card" data-dictionary-level="N4" aria-pressed="false"><span class="level-mark">N4</span><span class="level-copy"><strong>Đang học</strong><small id="dictionaryN4Count"></small></span></button>
+          <button type="button" class="level-card" data-dictionary-level="N3" disabled aria-disabled="true"><span class="level-mark">N3</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></button>
         </div>
-        <p class="dictionary-note">Bộ từ vựng tự tổng hợp để ôn N5; số lượng có thể khác tùy giáo trình. N4 và N3 sẽ được bổ sung sau. <a href="https://hanoilink.vn/tu-vung-tieng-nhat-n5/" target="_blank" rel="noopener noreferrer">Tham khảo bài của HanoiLink</a> · <a href="https://riki.edu.vn/goc-chia-se/tu-vung-n5/" target="_blank" rel="noopener noreferrer">Tham khảo cách phân nhóm từ loại tại Riki</a>.</p>
+        <p class="dictionary-note" id="dictionaryNote">Bộ từ vựng tự tổng hợp để ôn N5; số lượng có thể khác tùy giáo trình. <a href="https://hanoilink.vn/tu-vung-tieng-nhat-n5/" target="_blank" rel="noopener noreferrer">Tham khảo bài của HanoiLink</a> · <a href="https://riki.edu.vn/goc-chia-se/tu-vung-n5/" target="_blank" rel="noopener noreferrer">Tham khảo cách phân nhóm từ loại tại Riki</a>.</p>
         <div class="dictionary-toolbar">
           <div class="field">
             <label for="dictionarySearch">Tìm từ vựng</label>
@@ -959,6 +961,7 @@
 
 <!-- Nạp dữ liệu và logic -->
 <script src="data.js"></script>
+<script src="n4-data.js"></script>
 <script src="kana-strokes.js"></script>
 <script src="app.js"></script>
 
