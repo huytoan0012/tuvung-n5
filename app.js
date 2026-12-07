@@ -574,7 +574,8 @@
 
   // --- TÍNH NĂNG BẢNG CHỮ CÁI & VẼ ---
   var currentKanaType = "hiragana";
-  var currentKanaLesson = 0;
+  var selectedRows = [0];   // chỉ số các hàng đang chọn để ôn
+  var extraOpen = false;
   var alphabetQuizState = null;
   var weakKanaStorageKey = "n5_weak_kana_v1";
   var weakKana = {};
@@ -617,17 +618,45 @@
     $("alphabetQuizNext").hidden = true;
   }
 
+  function rowCaption(title) {
+    var m = title.match(/^Âm (.+?): (?:hàng )?(.+)$/);
+    if (m) return m[1] + " " + m[2];
+    return title.replace(/^Hàng /, "").replace(" và ", " · ");
+  }
+  function lessonOfChar(char) {
+    var lessons = getAlphabetLessons();
+    for (var i = 0; i < lessons.length; i++) {
+      for (var k = 0; k < lessons[i].items.length; k++) if (lessons[i].items[k].char === char) return lessons[i];
+    }
+    return null;
+  }
+  function selectedItems() {
+    var lessons = getAlphabetLessons(), seen = {}, out = [];
+    selectedRows.slice().sort(function (x, y) { return x - y; }).forEach(function (idx) {
+      (lessons[idx] ? lessons[idx].items : []).forEach(function (k) { if (!seen[k.char]) { seen[k.char] = true; out.push(k); } });
+    });
+    return out;
+  }
+
   function renderAlphabet() {
     var title = currentKanaType === "hiragana" ? "Hiragana (Bảng chữ mềm)" : "Katakana (Bảng chữ cứng)";
     $("alphabetTitle").textContent = title;
-    var lessons = getAlphabetLessons();
-    var select = $("alphabetLessonSelect");
-    select.innerHTML = lessons.map(function (lesson, index) {
-      return '<option value="' + index + '">' + esc((index < ALPHABET_ROWS.length ? "Cơ bản · " : "Mở rộng · ") + lesson.title) + '</option>';
-    }).join("");
-    select.value = String(currentKanaLesson);
     renderAlphabetLesson();
     updateWeakKanaButton();
+  }
+
+  function rowHtml(lesson, idx) {
+    var sel = selectedRows.indexOf(idx) >= 0;
+    var cur = $("drawChar").textContent;
+    var cols = lesson.items.length <= 3 ? [0, 2, 4].slice(0, lesson.items.length) : [0, 1, 2, 3, 4];
+    var cells = "";
+    for (var c = 0; c < 5; c++) {
+      var pos = cols.indexOf(c);
+      if (pos < 0) { cells += '<span class="kchart-gap"></span>'; continue; }
+      var kana = lesson.items[pos];
+      cells += '<button type="button" class="kana-card' + (kana.char === cur ? " cur" : "") + '" data-kana="' + esc(kana.char) + '" data-romaji="' + esc(kana.romaji) + '" aria-label="' + esc(kana.char + ", " + kana.romaji) + '"><span class="kana-char jp">' + esc(kana.char) + '</span><span class="kana-romaji">' + esc(kana.romaji) + '</span></button>';
+    }
+    return '<div class="kchart-row' + (sel ? " sel" : "") + '"><button type="button" class="krow-head" data-row="' + idx + '" aria-pressed="' + sel + '" aria-label="Chọn ' + esc(lesson.title) + '"><span class="jp">' + esc(lesson.items[0].char) + '</span><small>' + esc(rowCaption(lesson.title)) + '</small></button>' + cells + '</div>';
   }
 
   function renderAlphabetLesson() {
@@ -635,24 +664,40 @@
       window.clearTimeout(autoAdvanceTimer);
       autoAdvanceTimer = null;
     }
-    var lessons = getAlphabetLessons();
-    var lesson = lessons[currentKanaLesson];
-    var grid = $("alphabetGrid");
-    $("alphabetLessonNote").textContent = lesson.note;
-    grid.innerHTML = lesson.items.map(function (kana) {
-      return '<button type="button" class="kana-card" data-kana="' + esc(kana.char) + '" data-romaji="' + esc(kana.romaji) + '" aria-label="' + esc(kana.char + ", " + kana.romaji) + '"><span class="kana-char jp">' + esc(kana.char) + '</span><span class="kana-romaji">' + esc(kana.romaji) + '</span></button>';
-    }).join("");
+    var lessons = getAlphabetLessons(), basicCount = ALPHABET_ROWS.length;
+    var basic = "", extra = "";
+    lessons.forEach(function (lesson, idx) { if (idx < basicCount) basic += rowHtml(lesson, idx); else extra += rowHtml(lesson, idx); });
+    $("alphabetGrid").innerHTML = basic +
+      '<details class="kchart-extra"' + (extraOpen ? " open" : "") + '><summary>Âm đục, bán đục &amp; âm ghép (' + (lessons.length - basicCount) + ' hàng)</summary><div class="kchart-rows">' + extra + '</div></details>';
+    var notes = selectedRows.map(function (i) { return lessons[i] && lessons[i].note; }).filter(Boolean);
+    $("alphabetLessonNote").textContent = notes.join(" ");
+    var n = selectedItems().length;
+    var b = $("startAlphabetQuiz");
+    b.textContent = n ? "Ôn " + n + " chữ đã chọn" : "Chọn hàng để ôn";
+    b.disabled = n === 0;
     resetAlphabetQuiz();
   }
 
-  $("alphabetLessonSelect").onchange = function () {
-    currentKanaLesson = parseInt(this.value, 10);
-    renderAlphabetLesson();
-  };
+  $("alphabetGrid").addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("kchart-extra")) extraOpen = e.target.open; }, true);
   $("alphabetGrid").addEventListener("click", function (event) {
+    var head = event.target.closest(".krow-head");
+    if (head) {
+      var idx = parseInt(head.getAttribute("data-row"), 10), at = selectedRows.indexOf(idx);
+      if (at >= 0) selectedRows.splice(at, 1); else selectedRows.push(idx);
+      renderAlphabetLesson();
+      return;
+    }
     var card = event.target.closest(".kana-card");
-    if (card) window.selectKana(card.getAttribute("data-kana"), card.getAttribute("data-romaji"));
+    if (card) {
+      window.selectKana(card.getAttribute("data-kana"), card.getAttribute("data-romaji"));
+      if (window.matchMedia && window.matchMedia("(max-width: 1099px)").matches) {
+        var board = document.querySelector(".draw-board"); if (board) board.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   });
+  $("kanaSelectAll").onclick = function () { selectedRows = ALPHABET_ROWS.map(function (r, i) { return i; }); renderAlphabetLesson(); };
+  $("kanaClear").onclick = function () { selectedRows = []; renderAlphabetLesson(); };
+  $("backToChart").onclick = function () { $("alphabetGrid").scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   function allAlphabetItems() {
     var all = getAlphabetLessons().reduce(function (items, lesson) {
@@ -707,10 +752,10 @@
   }
 
   function startAlphabetQuiz(reviewWeakKana) {
-    var lesson = getAlphabetLessons()[currentKanaLesson];
+    var pool = selectedItems();
     var items = reviewWeakKana
       ? shuffle(getWeakKanaItems().slice(0, 5))
-      : shuffle(lesson.items).slice(0, 5);
+      : shuffle(pool).slice(0, pool.length <= 5 ? pool.length : 10);
     if (!items.length) {
       $("alphabetQuiz").hidden = false;
       $("alphabetQuizProgress").textContent = "Chưa có chữ nào cần ôn.";
@@ -816,6 +861,7 @@
   window.selectKana = function(char, romaji) {
     $("drawChar").textContent = char;
     $("drawRomaji").textContent = romaji;
+    document.querySelectorAll("#alphabetGrid .kana-card").forEach(function (el) { el.classList.toggle("cur", el.getAttribute("data-kana") === char); });
     currentStrokeGuides = getStrokeGuidePaths(char);
     modelVisible = true;
     updateModelToggle();
@@ -824,13 +870,13 @@
     clearCanvas();
   };
   $("btnHiragana").onclick = function() {
-    currentKanaType = "hiragana"; currentKanaLesson = 0;
+    currentKanaType = "hiragana"; selectedRows = [0];
     this.classList.add("active"); this.setAttribute("aria-pressed", "true");
     $("btnKatakana").classList.remove("active"); $("btnKatakana").setAttribute("aria-pressed", "false");
     renderAlphabet();
   };
   $("btnKatakana").onclick = function() {
-    currentKanaType = "katakana"; currentKanaLesson = 0;
+    currentKanaType = "katakana"; selectedRows = [0];
     this.classList.add("active"); this.setAttribute("aria-pressed", "true");
     $("btnHiragana").classList.remove("active"); $("btnHiragana").setAttribute("aria-pressed", "false");
     renderAlphabet();
@@ -1144,9 +1190,9 @@
   }
 
   function getNextKanaInCurrentLesson() {
-    var lesson = getAlphabetLessons()[currentKanaLesson];
-    if (!lesson) return null;
     var currentChar = $("drawChar").textContent;
+    var lesson = lessonOfChar(currentChar);
+    if (!lesson) return null;
     for (var i = 0; i < lesson.items.length - 1; i++) {
       if (lesson.items[i].char === currentChar) return lesson.items[i + 1];
     }

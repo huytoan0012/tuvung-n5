@@ -186,7 +186,6 @@
   .alphabet-controls .field { flex: 1 1 220px; }
   .alphabet-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
   .weak-kana-note { color: var(--muted); font-size: 0.82rem; margin: -4px 0 12px; }
-  #alphabetGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-content: start; }
   .alphabet-quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0 0 20px; }
   .alphabet-quiz-prompt { font-size: 2.5rem; font-weight: 700; text-align: center; margin: 12px 0; }
   .alphabet-quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
@@ -411,6 +410,46 @@
     .stat-value.stat-small { font-size: .8rem; line-height: 1.6; }
   }
 
+
+  /* ===== Bảng chữ cái tương tác ===== */
+  .alpha-toolbar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .alpha-pick, .alpha-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn.small { min-height: 38px; padding: 6px 12px; font-size: .88rem; }
+  .alpha-help { margin: 8px 0 14px; }
+  .alphabet-controls { display: none; }
+  .kana-chart { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .kchart-row { display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+  .krow-head { border: 1.5px solid var(--line); background: var(--accent-soft); color: var(--fg); border-radius: 12px; cursor: pointer; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 56px; }
+  .krow-head .jp { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+  .krow-head small { font-size: .6rem; color: var(--muted); line-height: 1.1; text-align: center; }
+  .krow-head:hover { border-color: var(--navy); }
+  .krow-head[aria-pressed="true"] { background: var(--lime); border-color: var(--navy); color: var(--navy); }
+  .krow-head[aria-pressed="true"] small { color: var(--navy); }
+  .kchart-row .kana-card { padding: 6px 2px; min-height: 56px; border-radius: 12px; }
+  .kchart-row .kana-char { font-size: 1.55rem; }
+  .kchart-row .kana-romaji { font-size: .7rem; }
+  .kchart-row.sel .kana-card { border-color: var(--navy); }
+  .kana-card.cur { background: var(--accent); border-color: var(--accent); }
+  .kana-card.cur .kana-char { color: var(--accent-ink); }
+  .kana-card.cur .kana-romaji { color: var(--accent-ink); }
+  .kchart-gap { visibility: hidden; }
+  .kchart-extra { margin-top: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; background: var(--surface); }
+  .kchart-extra summary { cursor: pointer; font-weight: 700; padding: 8px 2px; list-style-position: inside; }
+  .kchart-extra .kchart-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .back-chart { display: none; margin-bottom: 8px; }
+  @media (min-width: 1100px) {
+    .alphabet-container { flex-direction: row !important; align-items: flex-start; gap: 20px; }
+    .kana-chart { flex: 1 1 0; }
+    .draw-board { flex: 0 0 380px; width: 380px !important; position: sticky; top: 16px; margin: 0 !important; }
+  }
+  @media (max-width: 1099px) { .back-chart { display: inline-flex; align-items: center; } }
+  @media (max-width: 768px) {
+    .alpha-toolbar { flex-direction: column; align-items: stretch; }
+    .alpha-actions .btn { flex: 1 1 100%; }
+    .alpha-pick .btn { flex: 1 1 0; }
+    .kchart-row { grid-template-columns: 52px repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .kchart-row .kana-char { font-size: 1.35rem; }
+  }
   :root[data-theme="dark"] .btn.primary { border-color: var(--lime); }
   :root[data-theme="dark"] .btn:hover, :root[data-theme="dark"] .opt:hover:not(:disabled) { border-color: var(--lime); }
   :root[data-theme="dark"] .theme-toggle:hover { border-color: var(--lime); }
@@ -504,14 +543,17 @@
           <h2 id="alphabetTitle" style="margin:0; font-size: 1.1rem;">Hiragana (Bảng chữ mềm)</h2>
         </div>
 
-        <div class="alphabet-controls">
-          <div class="field">
-            <label for="alphabetLessonSelect">Chọn bài học</label>
-            <select id="alphabetLessonSelect"></select>
+        <div class="alpha-toolbar">
+          <div class="alpha-pick">
+            <button type="button" class="btn small" id="kanaSelectAll">Chọn cả bảng cơ bản</button>
+            <button type="button" class="btn small" id="kanaClear">Bỏ chọn</button>
           </div>
-          <button type="button" class="btn primary" id="startAlphabetQuiz">Ôn bài này</button>
-          <button type="button" class="btn" id="reviewWeakKana" title="Ôn các chữ trả lời sai; đúng 2 lần liên tiếp để gỡ khỏi danh sách." disabled>Ôn chữ hay nhầm (0)</button>
+          <div class="alpha-actions">
+            <button type="button" class="btn primary" id="startAlphabetQuiz">Ôn các hàng đã chọn</button>
+            <button type="button" class="btn" id="reviewWeakKana" title="Ôn các chữ trả lời sai; đúng 2 lần liên tiếp để gỡ khỏi danh sách." disabled>Ôn chữ hay nhầm (0)</button>
+          </div>
         </div>
+        <p class="hint alpha-help">Bấm <b>chữ đầu hàng</b> (cột trái) để chọn hàng cần ôn, có thể chọn nhiều hàng. Bấm <b>từng chữ</b> để nghe và tập viết.</p>
         <p id="weakKanaNote" class="weak-kana-note" hidden>Các chữ trả lời sai được lưu lại; trả lời đúng 2 lần liên tiếp sẽ gỡ khỏi danh sách ôn.</p>
         <p id="alphabetLessonNote" class="alphabet-note"></p>
 
@@ -525,9 +567,10 @@
         </div>
 
         <div class="alphabet-container">
-          <div class="kana-grid" id="alphabetGrid"></div>
+          <div class="kana-chart" id="alphabetGrid"></div>
 
           <div class="draw-board">
+            <button type="button" class="btn small back-chart" id="backToChart">↑ Về bảng chữ</button>
             <h3 style="margin-top:0; text-align:center; color:var(--accent);">Tập viết</h3>
             <p class="hint" style="text-align:center;">Viết theo thứ tự gợi ý; chữ sẽ được tự động kiểm tra.</p>
             <div style="text-align:center; margin-bottom:10px;">
