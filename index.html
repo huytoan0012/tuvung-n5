@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Luyện tiếng Nhật N5–N4 - Từ vựng & Ngữ pháp</title>
+<title>ごろく · Goroku</title>
+<meta name="description" content="ごろく (Goroku) - Học từ vựng, chữ cái Kana, ngữ pháp N5–N4.">
+<meta property="og:title" content="ごろく · Goroku">
+<meta property="og:description" content="ごろく (Goroku) - Học từ vựng, chữ cái Kana, ngữ pháp N5–N4.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
@@ -551,62 +554,129 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .home-panel-title-wrap {
+    min-width: 0;
   }
   .home-panel-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin: 0;
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 800;
   }
+  .home-panel-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .home-plan-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .home-plan-presets {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    gap: 2px;
+  }
+  .home-plan-presets button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .home-plan-presets button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
   .home-ring {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid var(--good);
+    min-width: 52px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--good);
     background: var(--good-soft);
     color: var(--good);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
+  }
+  .home-plan-track {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .home-plan-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--lime);
+    border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  :root[data-theme="light"] .home-plan-fill {
+    background: var(--good);
   }
   .home-tasks {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
-  .home-task-row {
-    width: 100%;
+  .home-task-card {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
+    gap: 8px;
+    padding: 6px 8px 6px 6px;
     border-radius: 16px;
     border: 1px solid var(--line);
     background: var(--surface-2);
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .home-task-card:hover {
+    border-color: var(--accent);
+  }
+  .home-task-card.is-done {
+    border-color: color-mix(in srgb, var(--good) 40%, transparent);
+    background: color-mix(in srgb, var(--good-soft) 55%, var(--surface-2));
+  }
+  .home-task-row {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-  }
-  .home-task-row:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
   }
   .home-task-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     min-width: 0;
+    width: 100%;
   }
   .home-task-ico {
     width: 36px;
@@ -619,31 +689,67 @@
     color: var(--accent);
     flex-shrink: 0;
   }
+  .home-task-card.is-done .home-task-ico {
+    color: var(--good);
+    border-color: color-mix(in srgb, var(--good) 40%, transparent);
+  }
   .home-task-ico svg { width: 17px; height: 17px; }
-  .home-task-copy { min-width: 0; }
+  .home-task-copy { min-width: 0; flex: 1; }
+  .home-task-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+  }
+  .home-task-time {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
   .home-task-cat {
-    display: block;
     font-size: 0.72rem;
+    font-weight: 600;
     color: var(--muted);
   }
   .home-task-title {
     display: block;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: var(--fg);
+    line-height: 1.3;
   }
-  .home-task-status {
-    font-size: 0.75rem;
+  .home-task-hint {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .home-task-check {
+    flex-shrink: 0;
+    font-size: 0.74rem;
     font-weight: 700;
     white-space: nowrap;
-    padding: 5px 10px;
-    border-radius: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
-  .home-task-status.done {
-    border-color: color-mix(in srgb, var(--good) 40%, transparent);
+  .home-task-check:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+  .home-task-check[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--good) 45%, transparent);
     background: var(--good-soft);
     color: var(--good);
   }
@@ -652,35 +758,64 @@
     border: 0;
     background: transparent;
     color: var(--accent);
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
     padding: 4px 6px;
     border-radius: 8px;
+    white-space: nowrap;
   }
   .home-roadmap-link:hover { background: var(--accent-soft); }
-  .home-roadmap-hero {
+  .home-road-levels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .home-road-level-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 13px;
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-2);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+  }
+  .home-road-level-card:hover {
+    border-color: var(--accent);
+  }
+  .home-road-level-card[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .home-road-level-top {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    margin-bottom: 10px;
+    justify-content: space-between;
+    gap: 6px;
   }
-  .home-roadmap-pct {
-    font-size: 2rem;
+  .home-road-badge {
+    font-size: 0.78rem;
     font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+    color: var(--fg);
   }
-  .home-roadmap-sub {
-    font-size: 0.85rem;
-    color: var(--muted);
+  .home-road-level-card[aria-pressed="true"] .home-road-badge {
+    color: var(--accent);
+  }
+  .home-road-pct {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
   }
   .home-roadmap-track {
-    height: 8px;
+    height: 6px;
     border-radius: 99px;
-    background: var(--surface-2);
+    background: var(--surface);
     overflow: hidden;
-    margin-bottom: 14px;
   }
   .home-roadmap-fill {
     height: 100%;
@@ -693,28 +828,23 @@
   :root[data-theme="light"] .chart-bar-fill {
     background: var(--good);
   }
-  .home-roadmap-metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .home-metric-box {
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 11px 12px;
-  }
-  .home-metric-box span {
-    display: block;
+  .home-road-meta {
     font-size: 0.72rem;
     color: var(--muted);
-    margin-bottom: 3px;
-  }
-  .home-metric-box b {
-    font-size: 1.05rem;
-    font-weight: 800;
     font-variant-numeric: tabular-nums;
+  }
+  .home-road-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .home-road-detail-head b {
+    color: var(--fg);
   }
   .home-chapters {
     display: flex;
@@ -727,7 +857,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 11px 13px;
+    padding: 10px 13px;
     border-radius: 14px;
     border: 1px solid var(--line);
     background: var(--surface-2);
@@ -738,18 +868,18 @@
   .home-chapter:hover { border-color: var(--accent); }
   .home-chapter-tag {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: var(--accent);
   }
   .home-chapter-name {
     display: block;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: var(--fg);
   }
   .home-chapter-count {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
@@ -969,8 +1099,101 @@
   .grammar-card .ex-text { display: flex; flex-direction: column; }
   .grammar-card .ex-jp { font-family: var(--font-jp); font-size: 1.05rem; }
   .grammar-card .ex-vi { color: var(--muted); font-size: 0.9rem; font-style: italic; }
-  .grammar-learned-button { margin-top: 16px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--muted); cursor: pointer; font-weight: 600; }
+  .grammar-learned-button { margin-top: 0; padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--muted); cursor: pointer; font-weight: 600; min-height: 40px; }
   .grammar-learned-button:hover, .grammar-learned-button[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .grammar-card-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .grammar-practice-button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 9px 15px; border: 1px solid var(--navy); border-radius: 12px; background: var(--lime); color: var(--navy); cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: filter 0.15s, transform 0.1s; }
+  :root[data-theme="dark"] .grammar-practice-button { border-color: var(--lime); }
+  .grammar-practice-button:hover { filter: brightness(0.95); }
+  .grammar-practice-button:active { transform: translateY(1px); }
+  .lesson-practiced-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px; background: var(--good-soft); color: var(--good); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+  .grammar-lesson > summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+
+  /* Grammar Practice Runner */
+  .gp-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .gp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .gp-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+  .gp-title { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--fg); }
+  .gp-romaji-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .gp-romaji-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .gp-step-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .gp-progress { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 14px; }
+  .gp-progress > i { display: block; height: 100%; background: var(--good); transition: width 0.25s ease; }
+
+  .gp-hints { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); overflow: hidden; }
+  .gp-hints > summary { padding: 9px 13px; cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--accent); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gp-hints > summary::-webkit-details-marker { display: none; }
+  .gp-hints > summary::after { content: "▾"; font-size: 0.9rem; }
+  .gp-hints[open] > summary::after { content: "▴"; }
+  .gp-hints-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 13px 12px; }
+  .gp-hint-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; transition: border-color 0.15s; }
+  .gp-hint-chip:hover { border-color: var(--accent); }
+  .gp-hint-jp { font-family: var(--font-jp); font-size: 0.9rem; font-weight: 700; line-height: 1.25; }
+  .gp-hint-r { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+  .gp-hint-vi { font-size: 0.76rem; color: var(--muted); }
+
+  .gp-card-stage { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .gp-q-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .gp-q-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+  .gp-q-vi { font-size: 1rem; font-weight: 700; color: var(--fg); margin: 0; }
+  .gp-audio-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); cursor: pointer; font-size: 0.82rem; font-weight: 700; }
+  .gp-audio-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .gp-cloze-sentence { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .gp-cloze-jp { font-family: var(--font-jp); font-size: clamp(1.12rem, 4vw, 1.38rem); font-weight: 600; line-height: 1.55; }
+  .gp-cloze-r { font-size: 0.88rem; color: var(--accent); font-weight: 600; margin-top: 4px; }
+  .gp-blank { display: inline-block; min-width: 68px; padding: 1px 10px; margin: 0 4px; border-bottom: 2px dashed var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--accent); text-align: center; font-weight: 700; }
+  .gp-blank.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .gp-blank.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+  .gp-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; transition: border-color 0.15s, background 0.15s, transform 0.1s; }
+  .gp-opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .gp-opt:disabled { cursor: default; }
+  .gp-opt-jp { font-family: var(--font-jp); font-size: 1rem; font-weight: 700; }
+  .gp-opt-r { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .gp-opt.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .gp-opt.is-right .gp-opt-r { color: var(--good); }
+  .gp-opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .gp-opt.is-wrong .gp-opt-r { color: var(--bad); }
+
+  .gp-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-match-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .gp-match-col-head { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+  .gp-match-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 54px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; transition: border-color 0.15s, background 0.15s; }
+  .gp-match-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .gp-match-btn.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .gp-match-btn.is-matched { border-color: var(--good); background: var(--good-soft); color: var(--good); opacity: 0.75; cursor: default; }
+  .gp-match-btn.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .gp-match-jp { font-family: var(--font-jp); font-size: 0.94rem; font-weight: 700; line-height: 1.3; }
+  .gp-match-r { font-size: 0.74rem; color: var(--accent); font-weight: 600; }
+  .gp-match-vi { font-size: 0.86rem; font-weight: 600; line-height: 1.35; }
+
+  .gp-order-tray { min-height: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: var(--surface); margin-bottom: 12px; }
+  .gp-order-tray.is-right { border-style: solid; border-color: var(--good); background: var(--good-soft); }
+  .gp-order-tray.is-wrong { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+  .gp-order-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .gp-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; transition: border-color 0.15s, transform 0.1s; }
+  .gp-chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .gp-chip:disabled { opacity: 0.35; cursor: default; }
+  .gp-chip-jp { font-family: var(--font-jp); font-size: 0.96rem; font-weight: 700; }
+  .gp-chip-r { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+
+  .gp-feedback { margin-top: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 0.88rem; line-height: 1.5; }
+  .gp-feedback.is-right { border-color: var(--good); background: var(--good-soft); }
+  .gp-feedback.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .gp-actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .gp-done { text-align: center; padding: 12px 6px; }
+  .gp-done-score { font-size: 2rem; font-weight: 800; color: var(--good); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+  .gp-done-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+  @media (max-width: 640px) {
+    .gp-box { padding: 14px; }
+    .gp-card-stage { padding: 14px; }
+    .gp-options { grid-template-columns: 1fr; }
+    .gp-match-grid { gap: 8px; }
+    .gp-match-btn { padding: 8px 10px; min-height: 48px; }
+  }
   .grammar-checklist { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
   .grammar-checklist-progress { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
   .grammar-checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
@@ -1138,6 +1361,57 @@
   .seg button { border: 0; background: transparent; padding: 8px 14px; min-height: 38px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 
+  /* Guided Daily Plan Session Banner */
+  .plan-session-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    box-shadow: var(--shadow);
+  }
+  .plan-session-banner.is-done {
+    border-color: var(--good);
+    background: var(--good-soft);
+  }
+  .plan-session-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+  .plan-session-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .plan-session-banner.is-done .plan-session-tag {
+    color: var(--good);
+  }
+  .plan-session-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .plan-session-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .plan-session-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   @media (max-width: 1120px) {
     .home-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .home-split { grid-template-columns: 1fr; }
@@ -1179,14 +1453,37 @@
       border-radius: 12px;
     }
     .nav-item span { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .main-content { padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px)); }
+    .main-content { padding: 14px 14px calc(88px + env(safe-area-inset-bottom, 0px)); }
+    .app { gap: 14px; }
     .page-header { align-items: center; flex-wrap: nowrap; }
     .page-header .sub { display: none; }
-    .home-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .home-module { min-height: 175px; padding: 14px; border-radius: 18px; }
-    .home-module-art svg { width: 58px; height: 58px; }
-    .home-streak-card { padding: 12px 14px; }
+    .home-view { gap: 16px; }
+    .home-section-head { margin-bottom: 10px; gap: 2px 10px; }
+    .home-section-head h2 { font-size: 1.02rem; }
+    .home-section-head span { font-size: 0.78rem; }
+    .home-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .home-module { min-height: 0; padding: 11px 12px 10px; border-radius: 16px; gap: 6px; justify-content: space-between; }
+    .home-module-kicker { font-size: 0.63rem; margin-bottom: 3px; letter-spacing: 0.03em; }
+    .home-module-title { font-size: 0.96rem; margin: 0 0 2px; }
+    .home-module-desc { font-size: 0.72rem; line-height: 1.32; }
+    .home-module-art { margin-top: 2px; }
+    .home-module-art svg { width: 32px; height: 32px; }
+    .home-module:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 11px 14px; }
+    .home-module:last-child .home-module-art { margin-top: 0; flex-shrink: 0; }
+    .home-module:last-child .home-module-art svg { width: 38px; height: 38px; }
+    .home-panel { padding: 14px; border-radius: 18px; }
+    .home-panel-head { flex-wrap: wrap; gap: 8px; }
+    .home-task-ico { width: 32px; height: 32px; border-radius: 9px; }
+    .home-task-title { font-size: 0.84rem; }
+    .home-task-hint { display: none; }
+    .home-task-check { padding: 5px 8px; font-size: 0.7rem; }
+    .home-road-levels { gap: 8px; }
+    .home-road-level-card { padding: 10px; border-radius: 14px; }
+    .home-streak-card { padding: 12px; gap: 10px; border-radius: 16px; }
+    .home-streak-left { gap: 10px; width: 100%; }
     .home-streak-stat { border-right: 0; padding-right: 0; }
+    .home-week-days { width: 100%; gap: 4px; justify-content: space-between; }
+    .home-day-chip { flex: 1; min-width: 0; padding: 5px 2px; border-radius: 10px; }
     .home-streak-right { margin-left: 0; width: 100%; justify-content: space-between; }
     .home-week-summary { text-align: left; }
     .dashboard { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; }
@@ -1214,7 +1511,6 @@
   }
   @media (max-width: 420px) {
     .grammar-group-grid { grid-template-columns: 1fr; }
-    .home-modules { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .card, .progress > i, .chart-bar-fill, .home-module, .home-task-row, .draw-board.write-success, .draw-board.write-error { transition: none; animation: none; }
@@ -1225,7 +1521,7 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><span class="brand-mark">N5–N4</span><span>Tiếng Nhật</span></div>
+    <div class="brand"><span class="brand-mark jp">ごろく</span><span>Goroku</span></div>
     <button class="nav-item active" id="navHome"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Trang chủ</span></button>
     <button class="nav-item" id="navPractice"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span>Luyện tập</span></button>
     <button class="nav-item" id="navAlphabet"><b class="nav-kana" aria-hidden="true">あ</b><span>Chữ cái</span></button>
@@ -1267,6 +1563,8 @@
         <div class="stat-item"><span class="stat-value" id="statStreak">0</span><span class="stat-label">Chuỗi ngày</span><div class="chart-bar-container"><div class="chart-bar-fill" id="statChart" style="width: 0%;"></div></div></div>
         <div class="stat-item"><span class="stat-value stat-small" id="statShared">—</span><span class="stat-label">Đồng bộ</span></div>
       </div>
+
+      <div class="plan-session-banner" id="planSessionBanner" hidden></div>
 
       <section id="homeSection" class="home-view">
         <div class="home-streak-card">
@@ -1382,31 +1680,52 @@
         <div class="home-split">
           <div class="home-panel">
             <div class="home-panel-head">
-              <h2 class="home-panel-title">📋 Gợi ý hôm nay</h2>
-              <div class="home-ring" id="homeTasksRing" aria-label="Tiến độ gợi ý hôm nay">0/5</div>
+              <div class="home-panel-title-wrap">
+                <h2 class="home-panel-title">📋 Gợi ý học hôm nay</h2>
+                <p class="home-panel-sub" id="homePlanSub">Chia nhỏ ~45 phút theo từng chặng dễ tập trung</p>
+              </div>
+              <div class="home-plan-head-right">
+                <div class="home-plan-presets" id="homePlanPresets" role="group" aria-label="Thời lượng học hôm nay">
+                  <button type="button" data-plan-min="30" aria-pressed="false">30p</button>
+                  <button type="button" data-plan-min="45" aria-pressed="true">45p</button>
+                  <button type="button" data-plan-min="60" aria-pressed="false">60p</button>
+                </div>
+                <div class="home-ring" id="homeTasksRing" aria-label="Thời gian đã hoàn thành">0/45p</div>
+              </div>
             </div>
+            <div class="home-plan-track" aria-hidden="true"><div class="home-plan-fill" id="homePlanBar"></div></div>
             <div class="home-tasks" id="homeTasksList"></div>
           </div>
 
           <div class="home-panel">
             <div class="home-panel-head">
-              <h2 class="home-panel-title">🗺️ Lộ trình N5–N4</h2>
-              <button type="button" class="home-roadmap-link" id="homeOpenRoadmap">Mở →</button>
-            </div>
-            <div class="home-roadmap-hero">
-              <span class="home-roadmap-pct" id="homeRoadmapPct">0%</span>
-              <span class="home-roadmap-sub">chặng đường N5–N4</span>
-            </div>
-            <div class="home-roadmap-track" aria-hidden="true"><div class="home-roadmap-fill" id="homeRoadmapBar"></div></div>
-            <div class="home-roadmap-metrics">
-              <div class="home-metric-box">
-                <span>Bài ngữ pháp đã học</span>
-                <b id="homeRoadmapLessons">0/50</b>
+              <div class="home-panel-title-wrap">
+                <h2 class="home-panel-title">🗺️ Lộ trình N5 &amp; N4</h2>
+                <p class="home-panel-sub">Tách riêng từng cấp độ để dễ theo dõi</p>
               </div>
-              <div class="home-metric-box">
-                <span>Từ vựng đã thuộc</span>
-                <b id="homeRoadmapWords">0/0</b>
-              </div>
+              <button type="button" class="home-roadmap-link" id="homeOpenRoadmap">Mở ngữ pháp →</button>
+            </div>
+            <div class="home-road-levels" role="tablist" aria-label="Chọn lộ trình cấp độ">
+              <button type="button" class="home-road-level-card" data-roadmap-level="N5" aria-pressed="true">
+                <div class="home-road-level-top">
+                  <span class="home-road-badge">N5 · Cơ bản</span>
+                  <span class="home-road-pct" id="homeRoadN5Pct">0%</span>
+                </div>
+                <div class="home-roadmap-track" aria-hidden="true"><div class="home-roadmap-fill" id="homeRoadN5Bar"></div></div>
+                <span class="home-road-meta" id="homeRoadN5Meta">0/25 bài · 0/0 từ</span>
+              </button>
+              <button type="button" class="home-road-level-card" data-roadmap-level="N4" aria-pressed="false">
+                <div class="home-road-level-top">
+                  <span class="home-road-badge">N4 · Sơ trung cấp</span>
+                  <span class="home-road-pct" id="homeRoadN4Pct">0%</span>
+                </div>
+                <div class="home-roadmap-track" aria-hidden="true"><div class="home-roadmap-fill" id="homeRoadN4Bar"></div></div>
+                <span class="home-road-meta" id="homeRoadN4Meta">0/25 bài · 0/0 từ</span>
+              </button>
+            </div>
+            <div class="home-road-detail-head" id="homeRoadDetailHead">
+              <span><b>Chặng N5</b> · 25 bài ngữ pháp &amp; từ vựng nền tảng</span>
+              <span id="homeRoadDetailCount">0/25 bài</span>
             </div>
             <div class="home-chapters" id="homeRoadmapList"></div>
           </div>
@@ -1577,6 +1896,7 @@
         <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
         <p class="grammar-notation">Ký hiệu: N = danh từ · V = động từ · A = tính từ · Vる = dạng từ điển · Vた = dạng quá khứ · Vない = dạng phủ định · Vます-stem = bỏ ます · 普通形 = thể thông thường (dạng ngắn).</p>
         <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
+        <div id="grammarPracticeBox" class="gp-box" hidden aria-live="polite"></div>
         <div id="grammarContent"></div>
         <section class="grammar-checklist" id="grammarChecklist" aria-labelledby="grammarChecklistHeading">
           <div class="grammar-topic-heading-row">
@@ -1817,6 +2137,7 @@
 <script src="data.js"></script>
 <script src="n4-data.js"></script>
 <script src="grammar-help.js"></script>
+<script src="grammar-practice.js"></script>
 <script src="kana-strokes.js"></script>
 <script src="app.js"></script>
 

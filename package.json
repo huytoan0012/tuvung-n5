@@ -8,7 +8,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site ready')\"",
-    "lint": "node --check server.js && node --check app.js && node --check data.js && node --check n4-data.js && node --check kana-strokes.js && node --check grammar-help.js"
+    "lint": "node --check server.js && node --check app.js && node --check data.js && node --check n4-data.js && node --check kana-strokes.js && node --check grammar-help.js && node --check grammar-practice.js"
   },
   "dependencies": {
     "express": "^5.3.0"
