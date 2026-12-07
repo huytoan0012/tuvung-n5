@@ -12,25 +12,30 @@
   [hidden] { display: none !important; }
   :root {
     color-scheme: light;
-    --bg: #eeebf1; --surface: #f5f1f7; --fg: #342d39; --muted: #6c6471;
-    --accent: #75568f; --accent-ink: #ffffff; --accent-soft: #e7deed; --line: #d8cedf;
-    --good: #276a51; --good-soft: #ddf1e8; --bad: #a44750; --bad-soft: #f8e3e5;
+    --navy: #0B2642; --lime: #D3F402;
+    --bg: #FDFAFF; --surface: #ffffff; --fg: #0B2642; --muted: #566a82;
+    --accent: #0B2642; --accent-ink: #D3F402; --accent-soft: #EEF1F8; --line: #DCE2EE;
+    --good: #1b7a4b; --good-soft: #E1F5EA; --bad: #c0392b; --bad-soft: #FCE8E5;
+    --side-bg: #0B2642; --side-fg: #FDFAFF; --btn-edge: #0B2642;
+    --shadow: 0 6px 20px rgba(11,38,66,.07);
     --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-    --radius: 14px;
+    --radius: 18px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0e1320; --surface: #171e2e; --fg: #e8ecf5; --muted: #9ba5bb;
-      --accent: #8fabf0; --accent-ink: #0e1320; --accent-soft: #232d48; --line: #2a3350;
-      --good: #62d09a; --good-soft: #17352a; --bad: #f28d85; --bad-soft: #3d1f1e;
+      --bg: #071a2d; --surface: #0B2642; --fg: #FDFAFF; --muted: #9fb2c8;
+      --accent: #D3F402; --accent-ink: #0B2642; --accent-soft: #123659; --line: #1f466f;
+      --good: #6fe3a3; --good-soft: #0f3a2a; --bad: #ff9d94; --bad-soft: #4a2024;
+      --side-bg: #051423; --btn-edge: transparent; --shadow: 0 6px 20px rgba(0,0,0,.25);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0e1320; --surface: #171e2e; --fg: #e8ecf5; --muted: #9ba5bb;
-    --accent: #8fabf0; --accent-ink: #0e1320; --accent-soft: #232d48; --line: #2a3350;
-    --good: #62d09a; --good-soft: #17352a; --bad: #f28d85; --bad-soft: #3d1f1e;
+    --bg: #071a2d; --surface: #0B2642; --fg: #FDFAFF; --muted: #9fb2c8;
+    --accent: #D3F402; --accent-ink: #0B2642; --accent-soft: #123659; --line: #1f466f;
+    --good: #6fe3a3; --good-soft: #0f3a2a; --bad: #ff9d94; --bad-soft: #4a2024;
+    --side-bg: #051423; --btn-edge: transparent; --shadow: 0 6px 20px rgba(0,0,0,.25);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -223,6 +228,53 @@
   }
   /* Leaderboard */
   .leaderboard-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .stat-value.stat-small { font-size: 1rem; line-height: 1.9; }
+  .pf { display: grid; gap: 14px; }
+  .pf[hidden] { display: none; }
+  .pf-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .pf-card h3 { margin: 0 0 10px; font-size: 1rem; }
+  .pf-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .pf-avatar { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent-soft); font-size: 2rem; cursor: pointer; line-height: 1; }
+  .pf-id { flex: 1 1 140px; min-width: 0; }
+  .pf-name { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+  .pf-sub { color: var(--muted); font-size: 0.85rem; }
+  .pf-namefield { flex: 1 1 180px; }
+  .pf-avatars { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .pf-avatars[hidden] { display: none; }
+  .pf-avatars button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 1.4rem; cursor: pointer; }
+  .pf-avatars button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); outline: 2px solid var(--accent); }
+  .pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .pf-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .pf-tile b { display: block; font-size: 1.5rem; color: var(--accent); }
+  .pf-tile span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pf-row h3 { margin: 0; }
+  .pf-goal { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pf-goal button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 10px; padding: 6px 12px; cursor: pointer; font-weight: 600; min-height: 36px; }
+  .pf-goal button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .pf-bar { height: 10px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+  .pf-bar-fill { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s; }
+  .pf-heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 14px; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+  .pf-heat i, .pf-legend i { width: 14px; height: 14px; border-radius: 3px; display: block; background: var(--accent-soft); }
+  .pf-heat i.l1, .pf-legend i.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--accent-soft)); }
+  .pf-heat i.l2, .pf-legend i.l2 { background: color-mix(in srgb, var(--accent) 55%, var(--accent-soft)); }
+  .pf-heat i.l3, .pf-legend i.l3 { background: color-mix(in srgb, var(--accent) 80%, var(--accent-soft)); }
+  .pf-heat i.l4, .pf-legend i.l4 { background: var(--accent); }
+  .pf-heat i.today { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .pf-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.75rem; color: var(--muted); }
+  .pf-cat { display: grid; grid-template-columns: minmax(90px, 1.2fr) 3fr auto; gap: 10px; align-items: center; margin: 8px 0; font-size: 0.9rem; }
+  .pf-cat .pf-bar { height: 8px; }
+  .pf-cat em { font-style: normal; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+  .pf-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .pf-badge { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: var(--bg); opacity: .5; }
+  .pf-badge.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+  .pf-badge b { display: block; font-size: 1.6rem; line-height: 1.3; }
+  .pf-badge span { font-size: 0.8rem; }
+  .pf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pf-hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  .lb-av { margin-right: 8px; }
+  .lb-row.me { background: var(--accent-soft); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+
   .lb-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 500; align-items: center; }
   .lb-row:last-child { border-bottom: 0; }
   .lb-rank { font-weight: 700; color: var(--accent); width: 40px; font-size: 1.1rem; }
@@ -272,17 +324,111 @@
     .topic-card { padding: 11px; gap: 9px; }
   }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .progress > i, .chart-bar-fill { transition: none; } }
+
+  /* ===== Giao diện mới: Navy #0B2642 · Lime #D3F402 · Kem #FDFAFF ===== */
+  .layout { max-width: 1180px; }
+  .sidebar { background: var(--side-bg); border-right: 0; padding: 18px 12px; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; color: var(--side-fg); font-weight: 700; letter-spacing: .01em; }
+  .brand-mark { background: var(--lime); color: var(--navy); border-radius: 10px; padding: 4px 9px; font-weight: 800; }
+  .nav-item { color: var(--side-fg); opacity: .82; padding: 12px 14px; border-radius: 12px; font-size: .95rem; font-weight: 600; border: 0; }
+  .nav-item:hover { background: rgba(253,250,255,.09); opacity: 1; }
+  .nav-item.active { background: var(--lime); color: var(--navy); opacity: 1; font-weight: 700; }
+  .nav-ico { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-kana { width: 20px; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 20px; font-family: var(--font-jp); flex-shrink: 0; }
+
+  header .sub { max-width: 52ch; }
+  .theme-toggle { font-size: 1.2rem; line-height: 1; border-radius: 50%; width: 42px; height: 42px; }
+  .theme-toggle:hover { border-color: var(--navy); }
+
+  .dashboard, .panel, .pf-card, .pf-tile, .grammar-card { box-shadow: var(--shadow); border-radius: 18px; }
+  .dashboard { grid-template-columns: repeat(4, 1fr); padding: 12px 8px; gap: 4px; }
+  .stat-item + .stat-item { border-left: 1px solid var(--line); }
+  .stat-value { font-size: 1.45rem; }
+  .stat-label { font-size: .68rem; }
+  #statShared { cursor: pointer; }
+  #dashboard .stat-item:last-child { cursor: pointer; }
+
+  .btn { border-radius: 14px; min-height: 46px; padding: 10px 18px; transition: transform .08s ease, background .15s; }
+  .btn:active { transform: translateY(1px); }
+  .btn:hover { border-color: var(--navy); }
+  .btn.primary { background: var(--lime); color: var(--navy); border-color: var(--navy); font-weight: 700; box-shadow: 0 3px 0 var(--btn-edge); }
+  .btn.primary:hover { filter: brightness(.97); border-color: var(--navy); }
+  .btn.primary:active { box-shadow: 0 1px 0 var(--btn-edge); transform: translateY(2px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .controls { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; }
+  .controls .btn { min-height: 54px; font-size: 1rem; }
+  #known { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+  .row { gap: 10px; }
+
+  .tabs { border-radius: 16px; }
+  .tab { border-radius: 12px; padding: 10px 20px; }
+  .seg { border-radius: 14px; }
+  .seg button { min-height: 40px; }
+  .progress { height: 8px; }
+  .progress > i, .chart-bar-fill, .pf-bar-fill { background: var(--accent); }
+  .chart-bar-fill { background: var(--lime); box-shadow: inset 0 0 0 1px var(--navy); }
+
+  .opt { min-height: 56px; border-radius: 14px; background: var(--surface); }
+  .opt:hover:not(:disabled) { border-color: var(--navy); background: var(--accent-soft); }
+  .typing-input { border-radius: 14px; background: var(--surface); }
+  select, .typing-input, #userName, .pf input[type="text"] { background: var(--surface); border-radius: 12px; }
+
+  .pf-badge.on { background: var(--lime); border-color: var(--navy); color: var(--navy); }
+  .lb-row.me { background: var(--lime); color: var(--navy); }
+  .lb-row.me .lb-rank, .lb-row.me .lb-score { color: var(--navy); }
+  .pf-goal button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  .alphabet-controls { display: grid; grid-template-columns: minmax(180px, 1.4fr) 1fr 1fr; gap: 10px; align-items: end; }
+  .alphabet-controls .field { grid-column: 1; }
+  .alphabet-controls .btn { width: 100%; }
+
+  @media (max-width: 768px) {
+    body { display: block; }
+    .layout { display: block; }
+    .brand { display: none; }
+    .sidebar { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: auto; flex-direction: row; justify-content: space-around; align-items: stretch; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; z-index: 50; overflow: visible; box-shadow: 0 -8px 24px rgba(11,38,66,.2); }
+    .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px; font-size: .68rem; text-align: center; white-space: nowrap; border: 0; border-radius: 14px; width: auto; }
+    .nav-item span { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .main-content { padding: 14px 14px calc(100px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
+    .app { gap: 14px; }
+    h1 { font-size: 1.35rem; }
+    header .sub { display: none; }
+    header { align-items: center !important; flex-wrap: nowrap !important; }
+    .dashboard { grid-template-columns: repeat(4, 1fr); padding: 10px 4px; }
+    .stat-value { font-size: 1.2rem; }
+    .stat-label { font-size: .6rem; letter-spacing: .02em; }
+    .controls { grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
+    .controls .btn { padding: 8px 6px; font-size: .92rem; }
+    .alphabet-controls { grid-template-columns: 1fr 1fr; }
+    .alphabet-controls .field { grid-column: 1 / -1; }
+    #cardHint { display: none; }
+    .bar { gap: 10px; flex-wrap: nowrap !important; align-items: flex-end; }
+    .bar .field { flex: 1 1 0; min-width: 0; }
+    .bar .field label { display: none; }
+    .tab { padding: 10px 14px; }
+    .card { height: 260px !important; }
+    .stat-value.stat-small { font-size: .8rem; line-height: 1.6; }
+  }
+
+  :root[data-theme="dark"] .btn.primary { border-color: var(--lime); }
+  :root[data-theme="dark"] .btn:hover, :root[data-theme="dark"] .opt:hover:not(:disabled) { border-color: var(--lime); }
+  :root[data-theme="dark"] .theme-toggle:hover { border-color: var(--lime); }
+  :root[data-theme="dark"] .chart-bar-fill { box-shadow: none; }
+  :root[data-theme="dark"] .pf-badge.on, :root[data-theme="dark"] .lb-row.me { border-color: var(--lime); }
 </style>
 </head>
 <body>
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
-    <button class="nav-item highlight active" id="navPractice"><i data-lucide="zap"></i><span>Luyện tập</span></button>
-    <button class="nav-item" id="navAlphabet"><i data-lucide="languages"></i><span>Bảng chữ cái</span></button>
-    <button class="nav-item" id="navGrammar"><i data-lucide="book-open"></i><span>Ngữ pháp</span></button>
-    <button class="nav-item" id="navDictionary"><i data-lucide="book-text"></i><span>Từ vựng</span></button>
-    <button class="nav-item" id="navLeaderboard"><i data-lucide="trophy"></i><span>Bảng xếp hạng</span></button>
+    <div class="brand"><span class="brand-mark">N5</span><span>Tiếng Nhật</span></div>
+    <button class="nav-item active" id="navPractice"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span>Luyện tập</span></button>
+    <button class="nav-item" id="navAlphabet"><b class="nav-kana" aria-hidden="true">あ</b><span>Chữ cái</span></button>
+    <button class="nav-item" id="navGrammar"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Ngữ pháp</span></button>
+    <button class="nav-item" id="navDictionary"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 11h8"/><path d="M8 7h6"/></svg><span>Từ vựng</span></button>
+    <button class="nav-item" id="navProfile"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>Hồ sơ</span></button>
+    <button class="nav-item" id="navLeaderboard"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>Xếp hạng</span></button>
   </aside>
 
   <main class="main-content">
@@ -293,17 +439,14 @@
           <p class="sub" id="pageSub">Flashcard, Quiz và Đánh máy cho hơn 800 từ vựng N5.</p>
         </div>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển sang chế độ tối" title="Chuyển giao diện"></button>
-        <div class="field" style="min-width: 200px;">
-          <label for="userName">Tên của bạn (Để xếp hạng)</label>
-          <input type="text" id="userName" placeholder="Nhập tên của bạn..." maxlength="15">
-        </div>
+        <input type="text" id="userName" maxlength="15" hidden>
       </header>
 
       <div class="dashboard" id="dashboard">
-        <div class="stat-item"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Từ đã thuộc</span></div>
+        <div class="stat-item"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Đã thuộc</span></div>
         <div class="stat-item"><span class="stat-value" id="statAccuracy">0%</span><span class="stat-label">Tỉ lệ đúng</span></div>
         <div class="stat-item"><span class="stat-value" id="statStreak">0</span><span class="stat-label">Chuỗi ngày</span><div class="chart-bar-container"><div class="chart-bar-fill" id="statChart" style="width: 0%;"></div></div></div>
-        <div class="stat-item"><span class="stat-value" id="statShared">0</span><span class="stat-label">Trạng thái</span></div>
+        <div class="stat-item"><span class="stat-value stat-small" id="statShared">—</span><span class="stat-label">Đồng bộ</span></div>
       </div>
 
       <section id="practiceSection">
@@ -319,7 +462,7 @@
             <div class="meta"><span id="cardPos">Thẻ 1 / 1</span><span id="cardKnown">Đã thuộc 0</span></div>
             <div class="progress" aria-hidden="true"><i id="cardBar"></i></div>
             <div class="scene" id="cardScene"><button class="card" id="card" type="button" aria-label="Lật thẻ"></button></div>
-            <p class="hint" style="margin:0; text-align:center;">Chạm/vuốt thẻ để lật hoặc chuyển. Nhấn phím ← → để chuyển thẻ. Nhấn Space để lật.</p>
+            <p class="hint" id="cardHint" style="margin:0; text-align:center;">Chạm thẻ để lật · vuốt trái/phải để chuyển · phím ← → và Space</p>
             <div class="controls"><button class="btn" id="prev" type="button">← Trước</button><button class="btn" id="known" type="button">Đã thuộc</button><button class="btn primary" id="next" type="button">Sau →</button></div>
             <div class="row"><button class="btn" id="shuffle" type="button">Xáo trộn thẻ</button><button class="btn" id="resetKnown" type="button">Xóa đánh dấu đã thuộc</button></div>
           </div>
@@ -366,11 +509,6 @@
             <label for="alphabetLessonSelect">Chọn bài học</label>
             <select id="alphabetLessonSelect"></select>
           </div>
-          <div class="field">
-            <label for="kanaVoiceSelect">Giọng đọc</label>
-            <select id="kanaVoiceSelect"></select>
-          </div>
-          <button type="button" class="btn" id="previewKanaVoice">Nghe thử</button>
           <button type="button" class="btn primary" id="startAlphabetQuiz">Ôn bài này</button>
           <button type="button" class="btn" id="reviewWeakKana" title="Ôn các chữ trả lời sai; đúng 2 lần liên tiếp để gỡ khỏi danh sách." disabled>Ôn chữ hay nhầm (0)</button>
         </div>
@@ -493,9 +631,68 @@
         </nav>
       </section>
 
+      <section id="profileSection" class="pf" hidden>
+        <div class="pf-card pf-head">
+          <button type="button" class="pf-avatar" id="pfAvatarBtn" aria-label="Đổi avatar" title="Đổi avatar"></button>
+          <div class="pf-id">
+            <div class="pf-name" id="pfNameShow">Chưa đặt tên</div>
+            <div class="pf-sub" id="pfSince"></div>
+          </div>
+          <div class="field pf-namefield">
+            <label for="pfName">Tên hiển thị</label>
+            <input type="text" id="pfName" maxlength="15" placeholder="Nhập tên của bạn...">
+          </div>
+        </div>
+        <div class="pf-avatars" id="pfAvatars" hidden></div>
+
+        <div class="pf-grid" id="pfTiles"></div>
+
+        <div class="pf-card">
+          <div class="pf-row">
+            <h3>Mục tiêu hôm nay</h3>
+            <div class="pf-goal" id="pfGoalBtns" role="group" aria-label="Chọn mục tiêu mỗi ngày"></div>
+          </div>
+          <div class="pf-bar"><div class="pf-bar-fill" id="pfGoalFill"></div></div>
+          <p class="hint" id="pfGoalText"></p>
+        </div>
+
+        <div class="pf-card">
+          <h3>Hoạt động 12 tuần gần nhất</h3>
+          <div class="pf-heat" id="pfHeat" role="img" aria-label="Lịch hoạt động học"></div>
+          <div class="pf-legend"><span>Ít</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>Nhiều</span></div>
+        </div>
+
+        <div class="pf-card">
+          <h3>Tiến độ theo chủ đề</h3>
+          <div id="pfCats"></div>
+        </div>
+
+        <div class="pf-card">
+          <h3>Huy hiệu</h3>
+          <div class="pf-badges" id="pfBadges"></div>
+        </div>
+
+        <div class="pf-card">
+          <h3>Sao lưu &amp; đám mây</h3>
+          <p class="hint">Tiến độ lưu trong trình duyệt này. Hãy xuất file sao lưu trước khi xoá dữ liệu trình duyệt hoặc đổi máy.</p>
+          <div class="pf-actions">
+            <button type="button" class="btn primary" id="pfExport">Xuất sao lưu (.json)</button>
+            <label class="btn" for="pfImport" style="cursor:pointer;">Nhập sao lưu</label>
+            <input type="file" id="pfImport" accept="application/json,.json" hidden>
+          </div>
+          <p class="hint" id="pfMsg" role="status" style="margin-top:10px;"></p>
+          <hr class="pf-hr">
+          <p class="hint">Bảng xếp hạng chỉ lưu: tên, avatar, số từ đã thuộc, tỉ lệ đúng, chuỗi ngày. Không lưu email hay thông tin cá nhân. ID ẩn danh gắn với trình duyệt này.</p>
+          <p class="hint">Trạng thái đồng bộ: <b id="pfCloudStatus">—</b></p>
+          <div class="pf-actions">
+            <button type="button" class="btn" id="pfDeleteCloud">Xoá dữ liệu của tôi trên bảng xếp hạng</button>
+          </div>
+        </div>
+      </section>
+
       <section id="leaderboardSection" class="leaderboard-panel" hidden>
         <h2>🏆 Bảng xếp hạng (Real-time)</h2>
-        <p class="hint" style="margin-bottom: 15px;">Dữ liệu được cập nhật tự động. Hãy nhập tên của bạn ở góc trên để tham gia.</p>
+        <p class="hint" style="margin-bottom: 15px;">Cập nhật tự động. Đặt tên trong mục Hồ sơ để tham gia xếp hạng.</p>
         <div id="lbContent"><p class="hint">Đang tải dữ liệu...</p></div>
       </section>
     </div>
@@ -514,34 +711,76 @@
     measurementId: "G-MV4H7NSQBD"
   };
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, doc, setDoc, onSnapshot, collection, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
   const db = getFirestore(app);
+  const AVATARS = ["🐱","🐶","🦊","🐼","🐸","🐧","🦉","🐰","🐯","🐨","🦄","🐙"];
+  const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  const status = (t) => { if (window.setSyncStatus) window.setSyncStatus(t); };
 
-  window.syncToCloud = async function(data) {
-    const userName = localStorage.getItem('n5_username');
-    if (!userName) { document.getElementById('statShared').textContent = "Chưa có tên"; return; }
+  // Đăng nhập ẩn danh: mỗi trình duyệt có 1 uid riêng, không cần mật khẩu
+  let currentUser = null, authError = null;
+  const authReady = new Promise((resolve) => {
+    onAuthStateChanged(auth, (u) => { if (u) { currentUser = u; window.cloudUid = u.uid; resolve(u); } });
+    signInAnonymously(auth).catch((e) => { console.error(e); authError = e; resolve(null); });
+  });
+
+  let timer = null, lastData = null;
+  async function doSync() {
+    const name = String(localStorage.getItem('n5_username') || "").trim().slice(0, 15);
+    if (!name) { status("Chưa có tên"); return; }
+    const user = await authReady;
+    if (!user) { status(authError && authError.code === "auth/operation-not-allowed" ? "Chưa bật Anonymous" : "Lỗi ☁️"); return; }
+    const d = lastData; if (!d) return;
+    const total = num(d.stats.totalQuiz, 1e7);
+    let avatar = parseInt(localStorage.getItem('n5_avatar'), 10); if (!(avatar >= 0 && avatar < AVATARS.length)) avatar = 0;
     try {
-      const docRef = doc(db, "users", userName);
-      await setDoc(docRef, { name: userName, known: Object.keys(data.known).length, totalQuiz: data.stats.totalQuiz, correctQuiz: data.stats.correctQuiz, streak: data.stats.streak, lastUpdate: new Date().toISOString() }, { merge: true });
-      document.getElementById('statShared').textContent = "Đã lưu ☁️";
-    } catch (e) { console.error(e); document.getElementById('statShared').textContent = "Lỗi ☁️"; }
+      status("Đang lưu…");
+      await setDoc(doc(db, "users", user.uid), {
+        name, avatar,
+        known: num(Object.keys(d.known).length, 3000),
+        totalQuiz: total,
+        correctQuiz: Math.min(num(d.stats.correctQuiz, 1e7), total),
+        streak: num(d.stats.streak, 3650),
+        bestStreak: num(d.stats.bestStreak, 3650),
+        lastUpdate: new Date().toISOString()
+      });
+      status("Đã lưu ☁️");
+    } catch (e) { console.error(e); status(e && e.code === "permission-denied" ? "Bị chặn (rules)" : "Lỗi ☁️"); }
+  }
+  // Gộp nhiều lần lưu liên tiếp thành 1 lần ghi (tiết kiệm quota)
+  window.syncToCloud = function (data, now) {
+    lastData = data; clearTimeout(timer);
+    if (now) doSync(); else timer = setTimeout(doSync, 2500);
+  };
+  window.deleteCloud = async function () {
+    const user = await authReady; if (!user) throw new Error("no-auth");
+    await deleteDoc(doc(db, "users", user.uid));
   };
 
-  window.loadLeaderboard = function() {
+  let unsubLb = null;
+  window.loadLeaderboard = function () {
     const lbContent = document.getElementById('lbContent');
     lbContent.innerHTML = '<p class="hint">Đang tải dữ liệu...</p>';
+    if (unsubLb) unsubLb();
     const q = query(collection(db, "users"), orderBy("known", "desc"), limit(10));
-    onSnapshot(q, (snapshot) => {
+    unsubLb = onSnapshot(q, (snapshot) => {
       if (snapshot.empty) { lbContent.innerHTML = '<p class="hint">Chưa có ai trên bảng xếp hạng. Hãy là người đầu tiên!</p>'; return; }
       let html = '', rank = 1;
-      snapshot.forEach((doc) => {
-        const data = doc.data(); let acc = data.totalQuiz ? Math.round((data.correctQuiz / data.totalQuiz) * 100) : 0;
-        html += `<div class="lb-row"><span class="lb-rank">#${rank}</span><span class="lb-name">${data.name}</span><span class="lb-score">${data.known} từ (${acc}%)</span></div>`; rank++;
+      snapshot.forEach((d) => {
+        const data = d.data();
+        const acc = data.totalQuiz ? Math.round((Number(data.correctQuiz) / Number(data.totalQuiz)) * 100) : 0;
+        const av = AVATARS[parseInt(data.avatar, 10)] || "🙂";
+        const me = currentUser && d.id === currentUser.uid ? " me" : "";
+        html += `<div class="lb-row${me}"><span class="lb-rank">#${rank}</span><span class="lb-av">${av}</span><span class="lb-name">${escHtml(data.name)}</span><span class="lb-score">${Number(data.known) || 0} từ (${Number(acc) || 0}%)</span></div>`; rank++;
       });
       lbContent.innerHTML = html;
-    }, (error) => { lbContent.innerHTML = '<p class="hint" style="color: red;">Không thể tải bảng xếp hạng.</p>'; });
+    }, () => { lbContent.innerHTML = '<p class="hint" style="color: var(--muted);">Không thể tải bảng xếp hạng (kiểm tra mạng hoặc rules).</p>'; });
   };
+  window.dispatchEvent(new Event("cloud-ready"));
 </script>
 
 <!-- Nạp dữ liệu và logic -->

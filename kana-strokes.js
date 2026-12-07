@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Kana stroke paths adapted from KanjiVG by Ulrich Apel.
  * https://kanjivg.tagaini.net/
  * Licensed under CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/

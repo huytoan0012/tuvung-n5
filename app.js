@@ -10,7 +10,7 @@
   function renderTheme() {
     var theme = document.documentElement.getAttribute("data-theme") || initialTheme;
     if (themeToggle) {
-      themeToggle.innerHTML = '<i data-lucide="' + (theme === "dark" ? "sun" : "moon") + '"></i>';
+      themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
       themeToggle.setAttribute("aria-label", theme === "dark" ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối");
       themeToggle.setAttribute("title", theme === "dark" ? "Chế độ sáng" : "Chế độ tối");
     }
@@ -89,7 +89,12 @@
   }
   
   var saved = load();
-  var today = new Date().toISOString().split('T')[0];
+  // Ngày theo GIỜ MÁY (không dùng toISOString vì nó trả về giờ UTC)
+  function localDay(back) {
+    var d = new Date(); d.setDate(d.getDate() - (back || 0));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var today = localDay(0);
   var state = {
     cat: saved.cat || "all", deck: [], idx: 0,
     known: (saved.known && typeof saved.known === "object") ? saved.known : {},
@@ -99,20 +104,41 @@
     stats: saved.stats || { totalQuiz: 0, correctQuiz: 0, lastDate: "", streak: 0 }
   };
   
+  state.stats.bestStreak = Math.max(Number(state.stats.bestStreak) || 0, Number(state.stats.streak) || 0);
   if (state.stats.lastDate !== today) {
-    var yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    var yesterday = localDay(1);
     if (state.stats.lastDate === yesterday) state.stats.streak++;
-    else if (state.stats.lastDate !== today) state.stats.streak = 1;
+    else state.stats.streak = 1;
     state.stats.lastDate = today;
-    save();
   }
+  if (!state.stats.days || typeof state.stats.days !== "object") state.stats.days = {};
+  state.stats.bestStreak = Math.max(Number(state.stats.bestStreak) || 0, Number(state.stats.streak) || 0);
+  (function pruneDays() {
+    var keep = {}; for (var i = 0; i < 130; i++) { var k = localDay(i); if (state.stats.days[k]) keep[k] = state.stats.days[k]; }
+    state.stats.days = keep;
+  })();
+  function logActivity(n) {
+    var t = localDay(0); state.stats.days[t] = (state.stats.days[t] || 0) + (n || 1);
+    state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak || 0);
+  }
+  save();
 
-  $("userName").addEventListener("change", function() {
-    var name = this.value.trim();
+  function setSyncStatus(text) { var el = $("statShared"); if (el) el.textContent = text; var p = $("pfCloudStatus"); if (p) p.textContent = text; }
+  window.setSyncStatus = setSyncStatus;
+  function cleanName(v) { return String(v || "").replace(/[\u0000-\u001f<>&"'`\\\/]/g, "").replace(/\s+/g, " ").trim().slice(0, 15); }
+  function applyName(raw) {
+    var name = cleanName(raw);
+    $("userName").value = name; if ($("pfName")) $("pfName").value = name;
     localStorage.setItem('n5_username', name);
-    if (name && window.syncToCloud) window.syncToCloud(state);
-    else document.getElementById('statShared').textContent = "Chưa có tên";
-  });
+    if (!name) setSyncStatus("Chưa có tên");
+    else if (window.syncToCloud) window.syncToCloud(state, true);
+    else setSyncStatus(navigator.onLine ? "Đang kết nối…" : "Offline");
+    if ($("pfNameShow")) $("pfNameShow").textContent = name || "Chưa đặt tên";
+  }
+  $("userName").addEventListener("change", function() { applyName(this.value); });
+  window.addEventListener("cloud-ready", function() { if (cleanName(localStorage.getItem('n5_username'))) window.syncToCloud(state, true); else setSyncStatus("Chưa có tên"); });
+  window.addEventListener("online", function() { if (window.syncToCloud && cleanName(localStorage.getItem('n5_username'))) window.syncToCloud(state, true); });
+  window.addEventListener("offline", function() { setSyncStatus("Offline"); });
 
   // Sidebar
   var sidebar = $("sidebar");
@@ -130,32 +156,35 @@
   function setActiveNav(activeItem) {
     document.querySelectorAll(".sidebar .nav-item").forEach(function (item) { item.classList.remove("active"); });
     activeItem.classList.add("active");
+    var hideDash = [navGrammar, navDictionary, navLeaderboard, $("navProfile")].indexOf(activeItem) >= 0;
+    $("dashboard").hidden = hideDash;
+    window.scrollTo(0, 0);
   }
 
   // View Switchers
   function showPractice() {
-    $("practiceSection").hidden = false; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = false; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true; $("profileSection").hidden = true;
     $("pageTitle").textContent = "Luyện tập"; $("pageSub").textContent = "Flashcard, Quiz và Đánh máy cho hơn 800 từ vựng N5.";
     setActiveNav(navPractice);
     buildDeck(false);
   }
 
   function showGrammar() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = false; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = false; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true; $("profileSection").hidden = true;
     $("pageTitle").textContent = "Ngữ pháp N5"; $("pageSub").textContent = "Các mẫu câu cơ bản và ví dụ minh họa.";
     setActiveNav(navGrammar);
     renderGrammar();
   }
 
   function showAlphabet() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = false; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = false; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = true; $("profileSection").hidden = true;
     $("pageTitle").textContent = "Bảng chữ cái"; $("pageSub").textContent = "Học Hiragana & Katakana, kết hợp tập viết tay.";
     setActiveNav(navAlphabet);
     renderAlphabet();
   }
 
   function showLeaderboard() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = false;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = true; $("leaderboardSection").hidden = false; $("profileSection").hidden = true;
     $("pageTitle").textContent = "Bảng xếp hạng"; $("pageSub").textContent = "Xem tiến độ của bạn bè.";
     setActiveNav(navLeaderboard);
     if (window.loadLeaderboard) window.loadLeaderboard();
@@ -270,7 +299,7 @@
   });
 
   function showDictionary() {
-    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = false; $("leaderboardSection").hidden = true;
+    $("practiceSection").hidden = true; $("grammarSection").hidden = true; $("alphabetSection").hidden = true; $("dictionarySection").hidden = false; $("leaderboardSection").hidden = true; $("profileSection").hidden = true;
     $("pageTitle").textContent = "Từ vựng N5"; $("pageSub").textContent = "Tra cứu, nghe phát âm và ôn tập từ vựng theo từng chủ đề.";
     setActiveNav(navDictionary);
     renderDictionary();
@@ -322,6 +351,113 @@
   navLeaderboard.onclick = showLeaderboard;
   navAlphabet.onclick = showAlphabet;
   navDictionary.onclick = showDictionary;
+  $("navProfile").onclick = showProfile;
+  $("statShared").parentNode.onclick = showProfile;
+
+  // ===== Hồ sơ người dùng =====
+  var AVATARS = ["🐱","🐶","🦊","🐼","🐸","🐧","🦉","🐰","🐯","🐨","🦄","🐙"];
+  var GOALS = [10, 20, 30, 50];
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (!lsGet("n5_since")) lsSet("n5_since", localDay(0));
+  function getAvatar() { var i = parseInt(lsGet("n5_avatar"), 10); return i >= 0 && i < AVATARS.length ? i : 0; }
+  function getGoal() { var g = parseInt(lsGet("n5_goal"), 10); return GOALS.indexOf(g) >= 0 ? g : 20; }
+  function fmtDate(s) { var p = String(s || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+
+  function showProfile() {
+    ["practiceSection", "grammarSection", "alphabetSection", "dictionarySection", "leaderboardSection"].forEach(function (id) { $(id).hidden = true; });
+    $("profileSection").hidden = false;
+    $("pageTitle").textContent = "Hồ sơ"; $("pageSub").textContent = "Thống kê, mục tiêu và sao lưu tiến độ học của bạn.";
+    setActiveNav($("navProfile"));
+    renderProfile();
+  }
+
+  function renderProfile() {
+    var st = state.stats, known = Object.keys(state.known).length;
+    var acc = st.totalQuiz ? Math.round(st.correctQuiz / st.totalQuiz * 100) : 0;
+    var name = cleanName(lsGet("n5_username"));
+    $("pfAvatarBtn").textContent = AVATARS[getAvatar()];
+    $("pfNameShow").textContent = name || "Chưa đặt tên";
+    if (document.activeElement !== $("pfName")) $("pfName").value = name;
+    $("pfSince").textContent = "Bắt đầu học: " + fmtDate(lsGet("n5_since"));
+
+    $("pfTiles").innerHTML = [
+      [known, "Từ đã thuộc"], [acc + "%", "Tỉ lệ đúng"], [st.streak, "Chuỗi hiện tại"],
+      [st.bestStreak || 0, "Chuỗi dài nhất"], [st.totalQuiz, "Câu đã làm"]
+    ].map(function (t) { return '<div class="pf-tile"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join("");
+
+    var goal = getGoal(), doneToday = st.days[localDay(0)] || 0;
+    $("pfGoalBtns").innerHTML = GOALS.map(function (g) { return '<button type="button" data-goal="' + g + '" aria-pressed="' + (g === goal) + '">' + g + '</button>'; }).join("");
+    $("pfGoalFill").style.width = Math.min(100, doneToday / goal * 100) + "%";
+    $("pfGoalText").textContent = doneToday >= goal ? "Hoàn thành mục tiêu hôm nay! (" + doneToday + "/" + goal + " lượt)" : "Hôm nay: " + doneToday + "/" + goal + " lượt (trả lời quiz hoặc đánh dấu từ đã thuộc).";
+
+    var heat = ""; for (var i = 83; i >= 0; i--) {
+      var key = localDay(i), n = st.days[key] || 0, lv = n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4;
+      heat += '<i class="l' + lv + (i === 0 ? " today" : "") + '" title="' + fmtDate(key) + ": " + n + ' lượt"></i>';
+    }
+    $("pfHeat").innerHTML = heat;
+
+    $("pfCats").innerHTML = CATS.map(function (c) {
+      var pool = poolFor(c[0]), k = pool.filter(function (w) { return state.known[w.id]; }).length, pct = pool.length ? Math.round(k / pool.length * 100) : 0;
+      return '<div class="pf-cat"><span>' + esc(c[1].replace(/^\d+\.\s*/, "")) + '</span><div class="pf-bar"><div class="pf-bar-fill" style="width:' + pct + '%"></div></div><em>' + k + "/" + pool.length + "</em></div>";
+    }).join("");
+
+    var best = Math.max(st.bestStreak || 0, st.streak || 0);
+    var badges = [
+      ["🔥", "3 ngày liên tiếp", best >= 3], ["🔥", "7 ngày liên tiếp", best >= 7], ["🏅", "30 ngày liên tiếp", best >= 30],
+      ["🌱", "50 từ đã thuộc", known >= 50], ["📘", "100 từ đã thuộc", known >= 100], ["🎓", "300 từ đã thuộc", known >= 300],
+      ["🏆", "Thuộc toàn bộ", known >= WORDS.length], ["✍️", "100 câu đã làm", st.totalQuiz >= 100], ["🎯", "Đúng ≥ 80% (50+ câu)", st.totalQuiz >= 50 && acc >= 80]
+    ];
+    $("pfBadges").innerHTML = badges.map(function (b) { return '<div class="pf-badge' + (b[2] ? " on" : "") + '"><b>' + b[0] + '</b><span>' + esc(b[1]) + "</span></div>"; }).join("");
+
+    var av = ""; AVATARS.forEach(function (e, idx) { av += '<button type="button" data-av="' + idx + '" aria-pressed="' + (idx === getAvatar()) + '" aria-label="Avatar ' + (idx + 1) + '">' + e + "</button>"; });
+    $("pfAvatars").innerHTML = av;
+  }
+
+  $("pfAvatarBtn").onclick = function () { $("pfAvatars").hidden = !$("pfAvatars").hidden; };
+  $("pfAvatars").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-av]"); if (!b) return;
+    lsSet("n5_avatar", b.getAttribute("data-av")); $("pfAvatars").hidden = true; renderProfile();
+    if (window.syncToCloud) window.syncToCloud(state, true);
+  });
+  $("pfGoalBtns").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-goal]"); if (!b) return; lsSet("n5_goal", b.getAttribute("data-goal")); renderProfile();
+  });
+  $("pfName").addEventListener("change", function () { applyName(this.value); renderProfile(); });
+
+  var BACKUP_KEYS = [STORE, "n5_username", "n5_avatar", "n5_goal", "n5_since", "n5_weak_kana_v1", "n5_theme"];
+  function pfMsg(t) { $("pfMsg").textContent = t; }
+  $("pfExport").onclick = function () {
+    var data = {}; BACKUP_KEYS.forEach(function (k) { var v = lsGet(k); if (v !== null) data[k] = v; });
+    var blob = new Blob([JSON.stringify({ app: "n5-study", version: 1, exportedAt: new Date().toISOString(), data: data }, null, 1)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "n5-backup-" + localDay(0) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    pfMsg("Đã xuất file sao lưu. Hãy giữ file này ở nơi an toàn.");
+  };
+  $("pfImport").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    if (f.size > 2000000) { pfMsg("File quá lớn, không phải bản sao lưu hợp lệ."); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var obj = JSON.parse(r.result);
+        if (!obj || obj.app !== "n5-study" || !obj.data || typeof obj.data !== "object") throw new Error("format");
+        var prog = JSON.parse(obj.data[STORE] || "{}");
+        if (typeof prog !== "object" || prog === null || (prog.known && typeof prog.known !== "object")) throw new Error("progress");
+        if (!confirm("Nhập sao lưu sẽ GHI ĐÈ tiến độ hiện tại trên trình duyệt này. Tiếp tục?")) return;
+        BACKUP_KEYS.forEach(function (k) { if (typeof obj.data[k] === "string") lsSet(k, obj.data[k]); });
+        pfMsg("Đã nhập xong, đang tải lại…"); setTimeout(function () { location.reload(); }, 600);
+      } catch (e) { pfMsg("File không đúng định dạng sao lưu của trang này."); }
+    };
+    r.onerror = function () { pfMsg("Không đọc được file."); };
+    r.readAsText(f);
+  });
+  $("pfDeleteCloud").onclick = function () {
+    if (!window.deleteCloud) { pfMsg("Chưa kết nối được đám mây."); return; }
+    if (!confirm("Xoá tên và điểm của bạn khỏi bảng xếp hạng? Tiến độ trong máy vẫn giữ nguyên.")) return;
+    window.deleteCloud().then(function () { setSyncStatus("Đã xoá ☁️"); pfMsg("Đã xoá dữ liệu của bạn trên bảng xếp hạng. Lần học tiếp theo sẽ tự đăng lại nếu bạn vẫn còn tên."); })
+      .catch(function () { pfMsg("Không xoá được (kiểm tra mạng)."); });
+  };
 
   function updateDashboard() {
     $("statTotal").textContent = Object.keys(state.known).length;
@@ -329,6 +465,7 @@
     $("statAccuracy").textContent = acc + "%";
     $("statStreak").textContent = state.stats.streak;
     $("statChart").style.width = Math.min(state.stats.streak / 7 * 100, 100) + "%";
+    if (!$("profileSection").hidden) renderProfile();
   }
   updateDashboard();
 
@@ -360,7 +497,7 @@
   $("card").onclick = function (e) { if (e.target.closest('.speaker-btn')) return; $("card").classList.toggle("flipped"); };
   $("prev").onclick = function () { if (state.idx > 0) { state.idx--; renderCard(); } };
   $("next").onclick = function () { if (state.idx < state.deck.length - 1) { state.idx++; renderCard(); } };
-  $("known").onclick = function () { var w = state.deck[state.idx]; if (state.known[w.id]) delete state.known[w.id]; else state.known[w.id] = true; save(); updateDashboard(); var flipped = $("card").classList.contains("flipped"); renderCard(); if (flipped) $("card").classList.add("flipped"); };
+  $("known").onclick = function () { var w = state.deck[state.idx]; if (state.known[w.id]) delete state.known[w.id]; else { state.known[w.id] = true; logActivity(1); } save(); updateDashboard(); var flipped = $("card").classList.contains("flipped"); renderCard(); if (flipped) $("card").classList.add("flipped"); };
   $("shuffle").onclick = function () { buildDeck(true); };
   $("resetKnown").onclick = function () { state.known = {}; save(); updateDashboard(); renderCard(); };
 
@@ -419,7 +556,7 @@
   }
 
   function checkTyping(w) { var inp = $("qInput"); var val = inp.value.trim(); if (!val) return; Q.answered = true; var ok = (val === w.k); if (ok) Q.score++; else Q.wrong.push(w); if (ok) inp.classList.add("correct"); else inp.classList.add("wrong"); inp.disabled = true; showExplain(ok, w); }
-  function showExplain(ok, w) { var ex = $("qExplain"); ex.innerHTML = (ok ? "Chính xác! " : "Chưa đúng. ") + "<b>" + esc(w.j ? w.j + " · " + w.k : w.k) + "</b> nghĩa là " + esc(w.v) + "."; ex.hidden = false; state.stats.totalQuiz++; if (ok) state.stats.correctQuiz++; save(); updateDashboard(); $("qScore").textContent = "Đúng " + Q.score; $("qNext").hidden = false; $("qSpeak").hidden = false; $("qNext").focus(); }
+  function showExplain(ok, w) { var ex = $("qExplain"); ex.innerHTML = (ok ? "Chính xác! " : "Chưa đúng. ") + "<b>" + esc(w.j ? w.j + " · " + w.k : w.k) + "</b> nghĩa là " + esc(w.v) + "."; ex.hidden = false; state.stats.totalQuiz++; if (ok) state.stats.correctQuiz++; logActivity(1); save(); updateDashboard(); $("qScore").textContent = "Đúng " + Q.score; $("qNext").hidden = false; $("qSpeak").hidden = false; $("qNext").focus(); }
   $("qNext").onclick = function () { if (Q.i < Q.list.length - 1) { Q.i++; renderQ(); } else { finish(); } };
 
   function finish() {
@@ -447,41 +584,16 @@
   } catch (error) {
     console.error("Could not load kana review list.", error);
   }
-  var japaneseVoices = [];
-
-  function populateJapaneseVoices() {
-    var voiceSelect = $("kanaVoiceSelect");
-    if (!("speechSynthesis" in window)) {
-      voiceSelect.innerHTML = '<option value="">Không hỗ trợ giọng đọc</option>';
-      voiceSelect.disabled = true;
-      $("previewKanaVoice").disabled = true;
-      return;
-    }
-
-    var savedVoiceURI = localStorage.getItem("n5_japanese_voice_uri") || (selectedJapaneseVoice && selectedJapaneseVoice.voiceURI) || "";
-    japaneseVoices = window.speechSynthesis.getVoices().filter(function (voice) { return /^ja/i.test(voice.lang); });
-    if (!japaneseVoices.length) {
-      voiceSelect.innerHTML = '<option value="">Dùng giọng mặc định của thiết bị</option>';
-      selectedJapaneseVoice = null;
-      return;
-    }
-
-    voiceSelect.innerHTML = japaneseVoices.map(function (voice, index) {
-      return '<option value="' + index + '">' + esc(voice.name + " (" + voice.lang + ")" + (voice.default ? " · Mặc định" : "")) + "</option>";
-    }).join("");
-    var selectedIndex = japaneseVoices.findIndex(function (voice) { return voice.voiceURI === savedVoiceURI; });
-    if (selectedIndex < 0) selectedIndex = 0;
-    voiceSelect.value = String(selectedIndex);
-    selectedJapaneseVoice = japaneseVoices[selectedIndex];
+  // Tự chọn giọng tiếng Nhật tốt nhất của thiết bị (không cần người dùng chọn)
+  function pickJapaneseVoice() {
+    if (!("speechSynthesis" in window)) return;
+    var ja = window.speechSynthesis.getVoices().filter(function (v) { return /^ja/i.test(v.lang); });
+    if (!ja.length) { selectedJapaneseVoice = null; return; }
+    var good = ja.filter(function (v) { return /natural|neural|online|google|kyoko|nanami|haruka|ayumi|o-ren|siri/i.test(v.name); })[0];
+    selectedJapaneseVoice = good || ja.filter(function (v) { return v.default; })[0] || ja[0];
   }
-
-  $("kanaVoiceSelect").onchange = function () {
-    selectedJapaneseVoice = japaneseVoices[parseInt(this.value, 10)] || null;
-    if (selectedJapaneseVoice) localStorage.setItem("n5_japanese_voice_uri", selectedJapaneseVoice.voiceURI);
-  };
-  $("previewKanaVoice").onclick = function () { window.playAudio(null, "あいうえお", 0.35); };
-  populateJapaneseVoices();
-  if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", populateJapaneseVoices);
+  pickJapaneseVoice();
+  if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", pickJapaneseVoice);
 
   function getAlphabetLessons() {
     var alphabet = currentKanaType === "hiragana" ? ALPHABET.hiragana : ALPHABET.katakana;
@@ -1136,5 +1248,7 @@
 
   showPractice();
   refreshSetup();
-  if (savedName && window.syncToCloud) window.syncToCloud(state);
+  if (!cleanName(savedName)) setSyncStatus("Chưa có tên");
+  else if (window.syncToCloud) window.syncToCloud(state, true);
+  else setSyncStatus(navigator.onLine ? "Đang kết nối…" : "Offline");
 })();
