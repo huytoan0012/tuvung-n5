@@ -90,6 +90,10 @@
   .dictionary-note a { color: var(--accent); }
   .dictionary-toolbar { margin-bottom: 18px; }
   .dictionary-toolbar input { width: 100%; }
+  .dictionary-lesson-toolbar { margin-bottom: 18px; }
+  .dictionary-lesson-toolbar select { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .dictionary-lesson-note { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
+  .dictionary-interaction-note { margin: -10px 0 16px; color: var(--muted); font-size: 0.85rem; }
   .dictionary-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 20px; }
   .dictionary-pos-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   .pos-filter-button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); cursor: pointer; }
@@ -111,9 +115,33 @@
   .vocab-table tr:hover td { background: var(--bg); }
   .vocab-table .td-jp { font-family: var(--font-jp); font-size: 1.1rem; font-weight: 500; }
   .vocab-table .td-romaji { font-size: 0.85rem; color: var(--muted); font-weight: 500; display: block; margin-top: 2px; }
+  .vocab-entry { padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .vocab-entry:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .speaker-cell { cursor: pointer; color: var(--accent); background: transparent; border: 0; padding: 4px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
   .speaker-cell:hover { background: var(--accent-soft); }
   .speaker-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+  .word-info-popup, .quick-translate-popup { position: fixed; z-index: 1200; max-width: calc(100vw - 24px); padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); box-shadow: 0 12px 32px rgba(11,38,66,.2); }
+  .word-info-popup { width: 320px; max-height: 80vh; overflow-y: auto; }
+  .word-info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .word-info-term { margin: 0; color: var(--accent); font-family: var(--font-jp); font-size: 1.35rem; }
+  .word-info-close { flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.2rem; line-height: 1; }
+  .word-info-reading { margin: 8px 0 2px; font-family: var(--font-jp); font-size: 1rem; }
+  .word-info-romaji, .word-info-kanji { margin: 0 0 10px; color: var(--muted); font-size: 0.85rem; }
+  .word-info-meaning { margin: 10px 0 14px; font-weight: 600; }
+  .word-info-examples { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .word-info-examples h3 { margin: 0 0 6px; font-size: 0.9rem; }
+  .word-info-example { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .word-info-example:first-child { border-top: 0; }
+  .word-info-example-jp { font-size: 0.98rem; }
+  .word-info-example-romaji, .word-info-example-vi, .word-info-no-examples { margin: 0; color: var(--muted); font-size: 0.82rem; }
+  .word-info-example-vi { color: var(--fg); }
+  .word-info-star { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); cursor: pointer; font-weight: 600; }
+  .word-info-star[aria-pressed="true"] { border-color: #d29b00; background: #fff7db; color: #805d00; }
+  :root[data-theme="dark"] .word-info-star[aria-pressed="true"] { background: #433711; color: #ffe28a; }
+  .quick-translate-popup { width: 360px; pointer-events: none; }
+  .quick-translate-title { display: block; margin-bottom: 5px; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+  .quick-translate-sentence { margin: 0 0 8px; color: var(--muted); font-family: var(--font-jp); font-size: 0.9rem; }
+  .quick-translate-result { margin: 0; font-weight: 600; }
   .scene { perspective: 1200px; }
   .card { position: relative; display: block; width: 100%; height: 360px; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.45s ease; text-align: center; }
   .card.flipped { transform: rotateY(180deg); }
@@ -152,6 +180,34 @@
   .grammar-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   .grammar-intro h2 { margin: 0; font-size: 1.25rem; }
   .grammar-count { color: var(--accent); background: var(--accent-soft); padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+  .grammar-tree { overflow-x: auto; padding: 8px 0 18px; margin-bottom: 12px; }
+  .grammar-tree-inner { min-width: 560px; }
+  .grammar-tree-root { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; margin: 0 auto 34px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font-weight: 700; }
+  .grammar-tree-root::after { content: ""; position: absolute; top: 100%; left: 50%; height: 34px; border-left: 2px solid var(--line); }
+  .grammar-tree-root-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--good-soft); color: var(--good); }
+  .grammar-tree-branches { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-top: 24px; }
+  .grammar-tree-branches::before { content: ""; position: absolute; top: 0; left: 10%; right: 10%; border-top: 2px solid var(--line); }
+  .grammar-tree-leaf { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 78px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; background: var(--surface); color: var(--muted); cursor: not-allowed; }
+  .grammar-tree-leaf::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 24px; border-left: 2px solid var(--line); }
+  .grammar-tree-leaf:disabled { opacity: 0.72; }
+  .grammar-tree-leaf[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); color: var(--good); box-shadow: 0 4px 12px rgba(27, 122, 75, 0.12); cursor: pointer; }
+  .grammar-tree-level { font-size: 1.12rem; font-weight: 700; line-height: 1.2; }
+  .grammar-tree-status { font-size: 0.7rem; text-align: center; }
+  .grammar-topic-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .grammar-topic-heading { margin: 0; font-size: 1rem; }
+  .grammar-show-all { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); cursor: pointer; font-weight: 600; }
+  .grammar-show-all[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .grammar-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .grammar-group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 14px; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
+  .grammar-group:hover { border-color: var(--good); }
+  .grammar-group[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+  .grammar-group-title { font-weight: 700; }
+  .grammar-group-description, .grammar-group-count { color: var(--muted); font-size: 0.76rem; }
+  .grammar-group[aria-pressed="true"] .grammar-group-description, .grammar-group[aria-pressed="true"] .grammar-group-count { color: var(--good); }
+  .grammar-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .grammar-search { flex: 1; }
+  .grammar-search input { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; color: var(--fg); }
+  .grammar-progress { padding-bottom: 10px; color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
   .grammar-source { margin: 0 0 18px; color: var(--muted); font-size: 0.82rem; }
   .grammar-source a { color: var(--accent); }
   .grammar-card .formula { background: var(--accent-soft); padding: 8px 12px; border-radius: 8px; font-family: var(--font-jp); font-weight: 600; margin-bottom: 12px; display: inline-block; }
@@ -166,6 +222,21 @@
   .grammar-card .ex-text { display: flex; flex-direction: column; }
   .grammar-card .ex-jp { font-family: var(--font-jp); font-size: 1.05rem; }
   .grammar-card .ex-vi { color: var(--muted); font-size: 0.9rem; font-style: italic; }
+  .grammar-learned-button { margin-top: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; }
+  .grammar-learned-button:hover, .grammar-learned-button[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .grammar-checklist { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .grammar-checklist-progress { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+  .grammar-checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+  .grammar-checklist-grid .grammar-card { margin: 0; }
+  .grammar-checklist-grid h3 { font-family: var(--font-ui); font-size: 1rem; }
+  @media (max-width: 760px) {
+    .grammar-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grammar-tools { align-items: stretch; flex-direction: column; }
+    .grammar-progress { padding: 0; }
+  }
+  @media (max-width: 420px) {
+    .grammar-group-grid { grid-template-columns: 1fr; }
+  }
   
   /* Alphabet */
   .alphabet-container { display: flex; flex-direction: column; gap: 20px; }
@@ -619,14 +690,46 @@
       <section id="grammarSection" hidden>
         <div class="grammar-intro">
           <div>
-            <h2>Ngữ pháp N5 theo 25 bài</h2>
-            <p class="sub">Mở từng bài để xem công thức, cách dùng và ví dụ ngắn.</p>
+            <h2>Cây ngữ pháp tiếng Nhật</h2>
+            <p class="sub">Chọn cấp độ JLPT để xem các bài ngữ pháp.</p>
           </div>
-          <span class="grammar-count" id="grammarCount">25 bài</span>
+          <span class="grammar-count" id="grammarCount">25 bài N5</span>
         </div>
-        <p class="grammar-source">Phần tóm tắt và ví dụ được biên soạn riêng; tham khảo lộ trình tại <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>.</p>
-        <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý.</p>
+        <div class="grammar-tree" aria-label="Cấp độ ngữ pháp JLPT">
+          <div class="grammar-tree-inner">
+            <div class="grammar-tree-root"><span class="grammar-tree-root-mark" aria-hidden="true">木</span><span>Tiếng Nhật</span></div>
+            <div class="grammar-tree-branches" id="grammarTree" role="group" aria-label="Chọn cấp độ">
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N5" aria-pressed="true"><span class="grammar-tree-level">N5</span><span class="grammar-tree-status">25 bài · Đang học</span></button>
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N4" disabled aria-disabled="true"><span class="grammar-tree-level">N4</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N3" disabled aria-disabled="true"><span class="grammar-tree-level">N3</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N2" disabled aria-disabled="true"><span class="grammar-tree-level">N2</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
+              <button type="button" class="grammar-tree-leaf" data-grammar-level="N1" disabled aria-disabled="true"><span class="grammar-tree-level">N1</span><span class="grammar-tree-status">Sắp ra mắt</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="grammar-topic-heading-row">
+          <h3 class="grammar-topic-heading">Nhánh chủ đề N5</h3>
+          <button type="button" class="grammar-show-all" id="grammarShowAll" aria-pressed="true">Tất cả bài</button>
+        </div>
+        <div class="grammar-group-grid" id="grammarGroups" role="group" aria-label="Nhóm bài ngữ pháp"></div>
+        <div class="grammar-tools">
+          <div class="field grammar-search">
+            <label for="grammarSearch">Tìm mẫu ngữ pháp</label>
+            <input id="grammarSearch" type="search" placeholder="Tìm theo mẫu câu, ý nghĩa..." autocomplete="off">
+          </div>
+          <span class="grammar-progress" id="grammarProgress" role="status" aria-live="polite"></span>
+        </div>
+        <p class="grammar-source">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
+        <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
         <div id="grammarContent"></div>
+        <section class="grammar-checklist" aria-labelledby="grammarChecklistHeading">
+          <div class="grammar-topic-heading-row">
+            <h3 class="grammar-topic-heading" id="grammarChecklistHeading">Checklist mẫu nên rà soát thêm</h3>
+            <span class="grammar-checklist-progress" id="grammarChecklistProgress" role="status" aria-live="polite"></span>
+          </div>
+          <p class="grammar-source">Các mục này được tách khỏi tiến độ 25 bài chính. Đối chiếu thêm với <a href="https://jlptsensei.com/jlpt-n5-grammar-list/" target="_blank" rel="noopener noreferrer">danh sách tham khảo ngữ pháp N5</a>; JLPT không công bố danh sách ngữ pháp chính thức.</p>
+          <div class="grammar-checklist-grid" id="grammarChecklistContent"></div>
+        </section>
       </section>
 
       <section id="dictionarySection" class="panel" hidden>
@@ -636,6 +739,7 @@
             <p class="hint" id="dictionaryCount" style="margin:4px 0 0;"></p>
           </div>
         </div>
+        <p class="dictionary-interaction-note">Nhấn vào từ hoặc kanji để xem nghĩa, từ loại, cách đọc và lưu bằng dấu sao.</p>
         <div class="dictionary-levels" role="group" aria-label="Cấp độ JLPT">
           <div class="level-card available" aria-current="true"><span class="level-mark">N5</span><span class="level-copy"><strong>Đang học</strong><small id="dictionaryLevelCount"></small></span></div>
           <div class="level-card" aria-disabled="true"><span class="level-mark">N4</span><span class="level-copy"><strong>Sắp ra mắt</strong><small>Đang cập nhật</small></span></div>
@@ -648,11 +752,16 @@
             <input type="text" id="dictionarySearch" placeholder="Tìm tiếng Nhật, romaji hoặc nghĩa tiếng Việt..." autocomplete="off">
           </div>
         </div>
+        <div class="dictionary-lesson-toolbar field">
+          <label for="dictionaryLesson">Học từ vựng theo bài ngữ pháp</label>
+          <select id="dictionaryLesson" aria-label="Chọn bài từ vựng theo ngữ pháp"></select>
+          <p class="dictionary-lesson-note">Mỗi bài gồm các từ liên quan đến chủ điểm và ví dụ ngữ pháp; một từ có thể xuất hiện ở nhiều bài.</p>
+        </div>
         <div class="list-header">
-          <h2 style="margin:0; font-size:1.05rem;">Lọc theo từ loại</h2>
+          <h2 style="margin:0; font-size:1.05rem;">Lọc từ loại và từ đã lưu</h2>
           <span class="hint">Tính từ được chia theo đuôi い và な</span>
         </div>
-        <div class="dictionary-pos-filters" id="dictionaryPosFilters" aria-label="Lọc từ vựng theo từ loại"></div>
+        <div class="dictionary-pos-filters" id="dictionaryPosFilters" aria-label="Lọc từ vựng theo từ loại và từ đã lưu"></div>
         <div class="list-header">
           <h2 style="margin:0; font-size:1.05rem;">Chọn chủ đề</h2>
           <span class="hint">Có thể kết hợp với bộ lọc từ loại</span>
@@ -673,6 +782,28 @@
           <button type="button" class="btn" id="dictionaryNext">Sau →</button>
         </nav>
       </section>
+
+      <div id="wordInfoPopup" class="word-info-popup" role="dialog" aria-label="Thông tin từ vựng" hidden>
+        <div class="word-info-head">
+          <h2 class="word-info-term" id="wordPopupTerm"></h2>
+          <button type="button" class="word-info-close" id="wordPopupClose" aria-label="Đóng">×</button>
+        </div>
+        <p class="word-info-kanji" id="wordPopupKanji"></p>
+        <p class="word-info-reading" id="wordPopupReading"></p>
+        <p class="word-info-romaji" id="wordPopupRomaji"></p>
+        <p class="word-info-meaning" id="wordPopupMeaning"></p>
+        <p class="word-info-romaji" id="wordPopupPartOfSpeech"></p>
+        <div class="word-info-examples">
+          <h3>Ví dụ</h3>
+          <div id="wordPopupExamples"></div>
+        </div>
+        <button type="button" class="word-info-star" id="wordPopupStar" aria-pressed="false"></button>
+      </div>
+      <div id="quickTranslatePopup" class="quick-translate-popup" role="status" aria-live="polite" hidden>
+        <span class="quick-translate-title">Bản dịch nhanh</span>
+        <p class="quick-translate-sentence" id="quickTranslateSentence"></p>
+        <p class="quick-translate-result" id="quickTranslateResult"></p>
+      </div>
 
       <section id="profileSection" class="pf" hidden>
         <div class="pf-card pf-head">
