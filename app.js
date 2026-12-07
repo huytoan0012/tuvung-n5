@@ -629,6 +629,10 @@
   function renderGrammar() {
     var container = $("grammarContent");
     var grammarLessons = getGrammarLessons();
+    var grammarHelp = GRAMMAR_HELP[grammarLevel];
+    if (!grammarHelp || grammarHelp.length !== grammarLessons.length) {
+      throw new Error("Missing grammar explanations for level: " + grammarLevel);
+    }
     $("grammarTree").querySelectorAll("[data-grammar-level]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.getAttribute("data-grammar-level") === grammarLevel));
     });
@@ -643,6 +647,9 @@
       if (selectedGroup && selectedGroup.indexes.indexOf(item.index) < 0) return false;
       if (!query) return true;
       var searchable = [item.lesson.title, item.lesson.formula, item.lesson.meaning, item.lesson.usage]
+        .concat(grammarHelp[item.index].reduce(function (parts, explanation) {
+          return parts.concat([explanation.pattern, explanation.text]);
+        }, []))
         .concat(item.lesson.examples.reduce(function (parts, example) {
           return parts.concat([example.jp, example.r, example.vi]);
         }, []))
@@ -658,12 +665,15 @@
     }
     var html = matches.map(function(item, visibleIndex) {
       var g = item.lesson, index = item.index;
+      var explanationHtml = grammarHelp[index].map(function (explanation) {
+        return '<li class="grammar-explanation-item"><strong class="grammar-explanation-pattern">' + esc(explanation.pattern) + '</strong><span>' + esc(explanation.text) + '</span></li>';
+      }).join("");
       var exHtml = g.examples.map(function(ex) {
         return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + highlightFocus(ex.jp, ex.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span><span class="ex-vi">' + esc(ex.vi) + '</span></div></div>';
       }).join("");
       var lessonNumber = ("0" + (index + (grammarLevel === "N4" ? 26 : 1))).slice(-2);
       var isLearned = learnedGrammar.indexOf(index) >= 0;
-      return '<details class="grammar-card grammar-lesson"' + (visibleIndex === 0 ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div><button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button></div></details>';
+      return '<details class="grammar-card grammar-lesson"' + (visibleIndex === 0 ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><section class="grammar-explanations" aria-label="Giải thích từng mẫu"><h4>Giải thích từng mẫu</h4><ul class="grammar-explanation-list">' + explanationHtml + '</ul></section><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div><button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button></div></details>';
     }).join("");
     container.innerHTML = html || '<p class="hint">Không tìm thấy mẫu ngữ pháp phù hợp.</p>';
     $("grammarCount").textContent = matches.length === grammarLessons.length && !query && activeGrammarGroup === "all"

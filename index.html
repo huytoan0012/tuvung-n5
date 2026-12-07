@@ -211,8 +211,14 @@
   .grammar-progress { padding-bottom: 10px; color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
   .grammar-source { margin: 0 0 18px; color: var(--muted); font-size: 0.82rem; }
   .grammar-source a { color: var(--accent); }
+  .grammar-notation { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
   .grammar-card .formula { background: var(--accent-soft); padding: 8px 12px; border-radius: 8px; font-family: var(--font-jp); font-weight: 600; margin-bottom: 12px; display: inline-block; }
   .grammar-card .meaning { font-weight: 700; margin-bottom: 12px; color: var(--good); }
+  .grammar-explanations { margin: 14px 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .grammar-explanations h4 { margin: 0 0 10px; font-size: 0.95rem; }
+  .grammar-explanation-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .grammar-explanation-item { display: flex; flex-direction: column; gap: 3px; line-height: 1.55; font-size: 0.92rem; }
+  .grammar-explanation-pattern { color: var(--accent); font-family: var(--font-jp); }
   .grammar-card .usage { margin-bottom: 16px; padding: 11px 13px; border-left: 3px solid var(--good); border-radius: 8px; background: var(--bg); font-size: 0.95rem; }
   .key-note-label { color: var(--good); font-weight: 700; }
   .grammar-focus { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 3px; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -722,6 +728,7 @@
           <span class="grammar-progress" id="grammarProgress" role="status" aria-live="polite"></span>
         </div>
         <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
+        <p class="grammar-notation">Ký hiệu: N = danh từ · V = động từ · A = tính từ · Vる = dạng từ điển · Vた = dạng quá khứ · Vない = dạng phủ định · Vます-stem = bỏ ます · 普通形 = thể thông thường (dạng ngắn).</p>
         <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
         <div id="grammarContent"></div>
         <section class="grammar-checklist" id="grammarChecklist" aria-labelledby="grammarChecklistHeading">
@@ -962,6 +969,7 @@
 <!-- Nạp dữ liệu và logic -->
 <script src="data.js"></script>
 <script src="n4-data.js"></script>
+<script src="grammar-help.js"></script>
 <script src="kana-strokes.js"></script>
 <script src="app.js"></script>
 
