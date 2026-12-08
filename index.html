@@ -139,10 +139,14 @@
   .word-info-star { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); cursor: pointer; font-weight: 600; }
   .word-info-star[aria-pressed="true"] { border-color: #d29b00; background: #fff7db; color: #805d00; }
   :root[data-theme="dark"] .word-info-star[aria-pressed="true"] { background: #433711; color: #ffe28a; }
+  .word-info-ai { width: 100%; margin-bottom: 8px; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); color: var(--accent); cursor: pointer; font-weight: 600; }
+  .word-info-ai:hover:not(:disabled) { filter: brightness(0.97); }
+  .word-info-ai:disabled { opacity: 0.6; cursor: default; }
+  .word-info-ai-result { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 0.88rem; line-height: 1.55; white-space: pre-wrap; }
   .quick-translate-popup { width: 360px; pointer-events: none; }
   .quick-translate-title { display: block; margin-bottom: 5px; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
   .quick-translate-sentence { margin: 0 0 8px; color: var(--muted); font-family: var(--font-jp); font-size: 0.9rem; }
-  .quick-translate-result { margin: 0; font-weight: 600; }
+  .quick-translate-result { margin: 0; font-weight: 600; white-space: pre-wrap; }
   .scene { perspective: 1200px; }
   .card { position: relative; display: block; width: 100%; height: 360px; padding: 0; border: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform 0.45s ease; text-align: center; }
   .card.flipped { transform: rotateY(180deg); }
@@ -231,6 +235,90 @@
   .grammar-card .ex-vi { color: var(--muted); font-size: 0.9rem; font-style: italic; }
   .grammar-learned-button { margin-top: 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; }
   .grammar-learned-button:hover, .grammar-learned-button[aria-pressed="true"] { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .grammar-card-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .grammar-card-actions .grammar-learned-button { margin-top: 0; }
+  .lesson-status-slot { margin-left: auto; }
+  .lesson-practiced-badge { padding: 4px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .grammar-practice-button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 9px 15px; border: 1px solid var(--navy); border-radius: 12px; background: var(--lime); color: var(--navy); cursor: pointer; font-weight: 700; font-size: .9rem; }
+  .grammar-practice-button:hover { filter: brightness(.95); }
+  .grammar-practice-button:active { transform: translateY(1px); }
+  :root[data-theme="dark"] .grammar-practice-button { border-color: var(--lime); }
+  .gp-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .gp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .gp-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+  .gp-title { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--fg); }
+  .gp-romaji-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .gp-romaji-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .gp-step-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .gp-progress { height: 7px; border-radius: 99px; background: var(--bg); overflow: hidden; margin-bottom: 14px; }
+  .gp-progress > i { display: block; height: 100%; background: var(--good); transition: width .25s ease; }
+  .gp-hints { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow: hidden; }
+  .gp-hints > summary { padding: 9px 13px; cursor: pointer; font-size: .84rem; font-weight: 700; color: var(--accent); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gp-hints > summary::-webkit-details-marker { display: none; }
+  .gp-hints > summary::after { content: "▾"; }
+  .gp-hints[open] > summary::after { content: "▴"; }
+  .gp-hints-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 13px 12px; }
+  .gp-hint-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
+  .gp-hint-chip:hover { border-color: var(--accent); }
+  .gp-hint-jp { font-family: var(--font-jp); font-size: .9rem; font-weight: 700; line-height: 1.25; }
+  .gp-hint-r { font-size: .72rem; color: var(--accent); font-weight: 600; }
+  .gp-hint-vi { font-size: .76rem; color: var(--muted); }
+  .gp-card-stage { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .gp-q-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .gp-q-label { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+  .gp-q-vi { font-size: 1rem; font-weight: 700; color: var(--fg); margin: 0; }
+  .gp-audio-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); cursor: pointer; font-size: .82rem; font-weight: 700; }
+  .gp-audio-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .gp-cloze-sentence { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .gp-cloze-jp { font-family: var(--font-jp); font-size: clamp(1.12rem, 4vw, 1.38rem); font-weight: 600; line-height: 1.55; }
+  .gp-cloze-r { font-size: .88rem; color: var(--accent); font-weight: 600; margin-top: 4px; }
+  .gp-blank { display: inline-block; min-width: 68px; padding: 1px 10px; margin: 0 4px; border-bottom: 2px dashed var(--accent); border-radius: 8px; background: var(--accent-soft); color: var(--accent); text-align: center; font-weight: 700; }
+  .gp-blank.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .gp-blank.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .gp-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
+  .gp-opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .gp-opt:disabled { cursor: default; }
+  .gp-opt-jp { font-family: var(--font-jp); font-size: 1rem; font-weight: 700; }
+  .gp-opt-r { font-size: .78rem; color: var(--muted); }
+  .gp-opt.is-right { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+  .gp-opt.is-right .gp-opt-r { color: var(--good); }
+  .gp-opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .gp-opt.is-wrong .gp-opt-r { color: var(--bad); }
+  .gp-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-match-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .gp-match-col-head { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .gp-match-btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 54px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); cursor: pointer; text-align: left; font: inherit; }
+  .gp-match-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .gp-match-btn.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+  .gp-match-btn.is-matched { border-color: var(--good); background: var(--good-soft); color: var(--good); opacity: .75; cursor: default; }
+  .gp-match-btn.is-wrong { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .gp-match-jp { font-family: var(--font-jp); font-size: .94rem; font-weight: 700; line-height: 1.3; }
+  .gp-match-r { font-size: .74rem; color: var(--accent); font-weight: 600; }
+  .gp-match-vi { font-size: .86rem; font-weight: 600; line-height: 1.35; }
+  .gp-order-tray { min-height: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: var(--surface); margin-bottom: 12px; }
+  .gp-order-tray.is-right { border-style: solid; border-color: var(--good); background: var(--good-soft); }
+  .gp-order-tray.is-wrong { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+  .gp-order-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .gp-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; }
+  .gp-chip:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .gp-chip:disabled { opacity: .35; cursor: default; }
+  .gp-chip-jp { font-family: var(--font-jp); font-size: .96rem; font-weight: 700; }
+  .gp-chip-r { font-size: .72rem; color: var(--accent); font-weight: 600; }
+  .gp-feedback { margin-top: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: .88rem; line-height: 1.5; }
+  .gp-feedback.is-right { border-color: var(--good); background: var(--good-soft); }
+  .gp-feedback.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .gp-actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .gp-done { text-align: center; padding: 12px 6px; }
+  .gp-done-score { font-size: 2rem; font-weight: 800; color: var(--good); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+  .gp-done-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  @media (max-width: 760px) {
+    .gp-box { padding: 14px; }
+    .gp-card-stage { padding: 14px; }
+    .gp-options { grid-template-columns: 1fr; }
+    .gp-match-grid { gap: 8px; }
+    .gp-match-btn { padding: 8px 10px; min-height: 48px; }
+  }
   .grammar-checklist { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
   .grammar-checklist-progress { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
   .grammar-checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
@@ -723,13 +811,14 @@
         <div class="grammar-tools">
           <div class="field grammar-search">
             <label for="grammarSearch">Tìm mẫu ngữ pháp</label>
-            <input id="grammarSearch" type="search" placeholder="Tìm theo mẫu câu, ý nghĩa..." autocomplete="off">
+            <input id="grammarSearch" type="search" placeholder="Tìm theo mẫu câu..." autocomplete="off">
           </div>
           <span class="grammar-progress" id="grammarProgress" role="status" aria-live="polite"></span>
         </div>
-        <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
+        <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); công thức, romaji và ví dụ tiếng Nhật được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
         <p class="grammar-notation">Ký hiệu: N = danh từ · V = động từ · A = tính từ · Vる = dạng từ điển · Vた = dạng quá khứ · Vない = dạng phủ định · Vます-stem = bỏ ます · 普通形 = thể thông thường (dạng ngắn).</p>
         <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
+        <div id="grammarPracticeBox" class="gp-box" hidden aria-live="polite"></div>
         <div id="grammarContent"></div>
         <section class="grammar-checklist" id="grammarChecklist" aria-labelledby="grammarChecklistHeading">
           <div class="grammar-topic-heading-row">
@@ -806,6 +895,8 @@
           <h3>Ví dụ</h3>
           <div id="wordPopupExamples"></div>
         </div>
+        <button type="button" class="word-info-ai" id="wordPopupAI">✨ Giải thích bằng AI</button>
+        <p class="word-info-ai-result" id="wordPopupAIResult" aria-live="polite" hidden></p>
         <button type="button" class="word-info-star" id="wordPopupStar" aria-pressed="false"></button>
       </div>
       <div id="quickTranslatePopup" class="quick-translate-popup" role="status" aria-live="polite" hidden>
@@ -971,6 +1062,7 @@
 <script src="n4-data.js"></script>
 <script src="grammar-help.js"></script>
 <script src="kana-strokes.js"></script>
+<script src="grammar-practice.js"></script>
 <script src="app.js"></script>
 
 </body>

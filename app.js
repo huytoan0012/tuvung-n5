@@ -238,13 +238,50 @@
   var currentPopupWord = null;
   var currentPopupTrigger = null;
   var quickTranslatePopup = $("quickTranslatePopup");
-  var sentenceTranslations = Object.create(null);
   var quickTranslateTimer = null;
-  ALL_GRAMMAR.forEach(function (lesson) {
-    lesson.examples.forEach(function (example) {
-      sentenceTranslations[normalizeJapaneseSentence(example.jp)] = example.vi;
+
+  // ===== AI (Ollama qua ai-server.js) =====
+  // Đổi địa chỉ máy chủ AI bằng cách đặt window.AI_API_BASE trước khi nạp app.js
+  // (ví dụ khi đã đưa ai-server.js lên mạng).
+  var AI_API_BASE = String(window.AI_API_BASE || "http://localhost:8787").replace(/\/+$/, "");
+  var wordExplainRequestId = 0;
+  var quickAIRequestId = 0;
+  var quickAITimer = null;
+  var aiCache = Object.create(null);
+  function callAI(path, body) {
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () { controller.abort(); }, 60000);
+    return fetch(AI_API_BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.error || "AI báo lỗi " + response.status + ".");
+        if (!data.text) throw new Error("AI không trả về nội dung.");
+        // bỏ ký hiệu markdown để hiển thị gọn trong popup
+        return String(data.text).replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
+      });
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") throw new Error("AI xử lý quá lâu, hãy thử lại.");
+      if (error instanceof TypeError) throw new Error("Chưa kết nối được máy chủ AI. Hãy chạy ai-server.js và mở Ollama.");
+      throw error;
+    }).then(function (text) {
+      window.clearTimeout(timer);
+      return text;
+    }, function (error) {
+      window.clearTimeout(timer);
+      throw error;
     });
-  });
+  }
+  function keepPopupInView(popup) {
+    var bounds = popup.getBoundingClientRect();
+    if (bounds.bottom > window.innerHeight - 12) {
+      popup.style.top = Math.max(12, window.innerHeight - 12 - bounds.height) + "px";
+    }
+  }
+
   var dictionaryLevel = "N5";
   var dictionaryWords = N5_WORDS;
   var dictionaryLessons = [];
@@ -324,9 +361,6 @@
   function normalizeSearch(value) {
     return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
   }
-  function normalizeJapaneseSentence(value) {
-    return String(value).replace(/\s+/g, "").replace(/[。.!！?？]+$/g, "");
-  }
   function positionPopup(popup, rect) {
     popup.hidden = false;
     popup.style.left = "12px";
@@ -377,10 +411,15 @@
   function openWordInfo(word, trigger) {
     currentPopupWord = word;
     currentPopupTrigger = trigger;
+    wordExplainRequestId++;
+    $("wordPopupAI").disabled = false;
+    $("wordPopupAIResult").hidden = true;
+    $("wordPopupAIResult").textContent = "";
     renderWordInfoPopup();
     positionPopup(wordInfoPopup, trigger.getBoundingClientRect());
   }
   function closeWordInfo(restoreFocus) {
+    wordExplainRequestId++;
     wordInfoPopup.hidden = true;
     currentPopupWord = null;
     if (restoreFocus && currentPopupTrigger && document.contains(currentPopupTrigger)) currentPopupTrigger.focus();
@@ -388,6 +427,9 @@
   }
   function showQuickTranslation() {
     quickTranslateTimer = null;
+    // mỗi lần vùng chọn thay đổi: hủy yêu cầu AI đang chờ để không hiện nhầm kết quả cũ
+    quickAIRequestId++;
+    if (quickAITimer !== null) { window.clearTimeout(quickAITimer); quickAITimer = null; }
     var selection = window.getSelection();
     var selectedText = selection ? selection.toString().trim() : "";
     if (!selection || selection.isCollapsed || selectedText.length < 5 || !/[\u3040-\u30ff\u3400-\u9fff]/.test(selectedText)) {
@@ -401,10 +443,37 @@
       return;
     }
     var range = selection.getRangeAt(0);
-    var translation = sentenceTranslations[normalizeJapaneseSentence(selectedText)];
+    var rect = range.getBoundingClientRect();
     $("quickTranslateSentence").textContent = selectedText;
-    $("quickTranslateResult").textContent = translation || "Chưa có bản dịch nhanh cho câu này trong dữ liệu hiện có.";
-    positionPopup(quickTranslatePopup, range.getBoundingClientRect());
+    // Dịch mọi đoạn chọn bằng AI để không lộ bản dịch tĩnh Nhật-Việt.
+    if (selectedText.length > 300) {
+      $("quickTranslateResult").textContent = "Đoạn chọn quá dài để dịch nhanh, hãy chọn ngắn hơn.";
+      positionPopup(quickTranslatePopup, rect);
+      return;
+    }
+    var cacheKey = "T|" + selectedText;
+    if (aiCache[cacheKey]) {
+      $("quickTranslateResult").textContent = aiCache[cacheKey];
+      positionPopup(quickTranslatePopup, rect);
+      return;
+    }
+    $("quickTranslateResult").textContent = "Đang dịch bằng AI…";
+    positionPopup(quickTranslatePopup, rect);
+    var requestId = quickAIRequestId;
+    // chờ 0,5 giây sau khi người dùng ngừng kéo chọn rồi mới gọi AI
+    quickAITimer = window.setTimeout(function () {
+      quickAITimer = null;
+      callAI("/api/translate", { text: selectedText }).then(function (text) {
+        aiCache[cacheKey] = text;
+        if (requestId !== quickAIRequestId || quickTranslatePopup.hidden) return;
+        $("quickTranslateResult").textContent = text;
+        positionPopup(quickTranslatePopup, rect);
+      }).catch(function (error) {
+        if (requestId !== quickAIRequestId || quickTranslatePopup.hidden) return;
+        $("quickTranslateResult").textContent = error.message;
+        positionPopup(quickTranslatePopup, rect);
+      });
+    }, 500);
   }
   function scheduleQuickTranslation() {
     if (quickTranslateTimer !== null) window.clearTimeout(quickTranslateTimer);
@@ -544,6 +613,33 @@
     var button = event.target.closest("[data-word]");
     if (button && window.playAudio) window.playAudio(event, button.getAttribute("data-word"), 0.5);
   });
+  $("wordPopupAI").addEventListener("click", function () {
+    if (!currentPopupWord) return;
+    var word = currentPopupWord;
+    var part = POS_CATS.find(function (item) { return item[0] === word.pos; });
+    var button = $("wordPopupAI");
+    var result = $("wordPopupAIResult");
+    var requestId = ++wordExplainRequestId;
+    button.disabled = true;
+    result.hidden = false;
+    result.textContent = "Đang hỏi AI…";
+    keepPopupInView(wordInfoPopup);
+    callAI("/api/explain", {
+      word: word.j || word.k,
+      reading: word.k,
+      meaning: word.v,
+      partOfSpeech: part ? part[1] : ""
+    }).then(function (text) {
+      if (requestId !== wordExplainRequestId || !currentPopupWord) return;
+      result.textContent = text;
+      keepPopupInView(wordInfoPopup);
+    }).catch(function (error) {
+      if (requestId !== wordExplainRequestId || !currentPopupWord) return;
+      result.textContent = error.message;
+      button.disabled = false;
+      keepPopupInView(wordInfoPopup);
+    });
+  });
   $("wordPopupClose").addEventListener("click", function () { closeWordInfo(true); });
   $("wordPopupStar").addEventListener("click", function () {
     if (!currentPopupWord) return;
@@ -611,9 +707,548 @@
       return GRAMMAR_CHECKLIST.some(function (item) { return item.id === id; });
     });
   }
+  var focusGrammarIndex = -1;
+  function loadPracticedGrammar(level) {
+    return (localStorage.getItem(level.toLowerCase() + "_grammar_practiced") || "").split(",").map(function (value) {
+      return parseInt(value, 10);
+    }).filter(function (index) {
+      return Number.isInteger(index) && index >= 0 && index < (level === "N4" ? N4_GRAMMAR.length : GRAMMAR.length);
+    });
+  }
   var activeGrammarGroup = "all";
   var learnedGrammar = loadLearnedGrammar(grammarLevel);
+  var practicedGrammar = loadPracticedGrammar(grammarLevel);
   var learnedGrammarChecklist = loadLearnedGrammarChecklist();
+  var grammarPracticeRomaji = localStorage.getItem("n5_gp_romaji") !== "0";
+  var grammarPracticeHintsOpen = true;
+  var grammarPracticeState = null;
+
+  function markGrammarLessonLearned(index, forceTrue) {
+    var learnedIndex = learnedGrammar.indexOf(index);
+    var nextLearned = forceTrue ? true : learnedIndex < 0;
+    if (nextLearned && learnedIndex < 0) learnedGrammar.push(index);
+    else if (!nextLearned && learnedIndex >= 0) learnedGrammar.splice(learnedIndex, 1);
+    learnedGrammar.sort(function (a, b) { return a - b; });
+    localStorage.setItem(grammarLevel.toLowerCase() + "_grammar_learned", learnedGrammar.join(","));
+    $("grammarProgress").textContent = learnedGrammar.length + " / " + getGrammarLessons().length + " bài đã học";
+    renderGrammarGroups();
+    return nextLearned;
+  }
+
+  function markGrammarPracticed(index) {
+    if (practicedGrammar.indexOf(index) < 0) {
+      practicedGrammar.push(index);
+      practicedGrammar.sort(function (a, b) { return a - b; });
+      localStorage.setItem(grammarLevel.toLowerCase() + "_grammar_practiced", practicedGrammar.join(","));
+    }
+  }
+
+  function getLessonVocabHints(level, index) {
+    var hints = [];
+    var seen = Object.create(null);
+    if (level === "N4") {
+      var n4Lesson = N4_GRAMMAR[index];
+      if (n4Lesson && Array.isArray(n4Lesson.vocab)) {
+        n4Lesson.vocab.forEach(function (entry) {
+          var w = n4WordIndex[entry[0] + "|" + entry[1]];
+          if (w && !seen[w.k]) {
+            seen[w.k] = true;
+            hints.push({ jp: w.j || w.k, k: w.k, r: w.r, vi: w.v });
+          }
+        });
+      }
+    } else {
+      var n5Lesson = GRAMMAR[index];
+      var keys = n5Lesson ? (GRAMMAR_VOCAB[n5Lesson.title] || []) : [];
+      keys.forEach(function (reading) {
+        if (seen[reading]) return;
+        var found = N5_WORDS.find(function (w) { return w.k === reading; });
+        if (found) {
+          seen[reading] = true;
+          hints.push({ jp: found.j || found.k, k: found.k, r: found.r, vi: found.v });
+        }
+      });
+    }
+    return hints;
+  }
+
+  function closeGrammarPractice(skipRender) {
+    var box = $("grammarPracticeBox");
+    var wasOpen = !!grammarPracticeState;
+    var reopenIdx = grammarPracticeState ? grammarPracticeState.index : -1;
+    grammarPracticeState = null;
+    if (box) {
+      box.hidden = true;
+      box.innerHTML = "";
+    }
+    $("grammarContent").hidden = false;
+    $("grammarChecklist").hidden = grammarLevel === "N4";
+    if (wasOpen && !skipRender) {
+      if (reopenIdx >= 0) focusGrammarIndex = reopenIdx;
+      renderGrammar();
+    }
+  }
+
+  function startGrammarPractice(index) {
+    var lessons = getGrammarLessons();
+    var lesson = lessons[index];
+    var practiceSet = typeof GRAMMAR_PRACTICE !== "undefined" && GRAMMAR_PRACTICE[grammarLevel] && GRAMMAR_PRACTICE[grammarLevel][index];
+    if (!lesson || !practiceSet) return;
+
+    var matchPairs = (practiceSet.match || []).map(function (pair, idx) {
+      return { id: idx, jp: pair.jp, r: pair.r, vi: pair.vi };
+    });
+    var steps = [];
+    if (matchPairs.length) {
+      steps.push({
+        kind: "match",
+        pairs: matchPairs,
+        leftItems: shuffle(matchPairs.slice()),
+        rightItems: shuffle(matchPairs.slice()),
+        selLeft: null,
+        selRight: null,
+        matched: {},
+        wrongCount: 0,
+        wrongFlash: null
+      });
+    }
+    (practiceSet.questions || []).forEach(function (q) {
+      if (q.type === "order") {
+        steps.push({
+          kind: "order",
+          vi: q.vi,
+          chunks: q.chunks.slice(),
+          bank: shuffle(q.chunks.map(function (c, i) { return { idx: i, jp: c.jp, r: c.r }; })),
+          picked: [],
+          explain: q.explain || ""
+        });
+      } else {
+        steps.push({
+          kind: q.type,
+          before: q.before || "",
+          after: q.after || "",
+          rBefore: q.rBefore || "",
+          rAfter: q.rAfter || "",
+          vi: q.vi || "",
+          prompt: q.prompt || "",
+          promptR: q.promptR || "",
+          promptVi: q.promptVi || "",
+          answer: q.answer,
+          options: shuffle((q.options || []).slice()),
+          explain: q.explain || ""
+        });
+      }
+    });
+
+    grammarPracticeState = {
+      level: grammarLevel,
+      index: index,
+      lesson: lesson,
+      lessonNumber: ("0" + (index + (grammarLevel === "N4" ? 26 : 1))).slice(-2),
+      hints: getLessonVocabHints(grammarLevel, index),
+      steps: steps,
+      stepIdx: 0,
+      correctSteps: 0,
+      answered: false,
+      chosenOption: null,
+      isCorrect: false,
+      done: false
+    };
+
+    $("grammarContent").hidden = true;
+    $("grammarChecklist").hidden = true;
+    $("grammarPracticeBox").hidden = false;
+    renderGrammarPractice();
+    $("grammarPracticeBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function getStepAudioText(step) {
+    if (!step) return "";
+    if (step.kind === "cloze") return step.before + step.answer + step.after;
+    if (step.kind === "mcq") return step.prompt || step.answer;
+    if (step.kind === "order") return step.chunks.map(function (c) { return c.jp; }).join("");
+    return "";
+  }
+
+  function renderGrammarPractice() {
+    var box = $("grammarPracticeBox");
+    var st = grammarPracticeState;
+    if (!box || !st) return;
+
+    var total = st.steps.length;
+    var pct = st.done ? 100 : Math.round((st.stepIdx / total) * 100);
+    var showR = grammarPracticeRomaji;
+
+    var headerHtml =
+      '<div class="gp-top">' +
+        '<div class="gp-top-left">' +
+          '<button type="button" class="btn small" id="gpBackBtn">← Về bài học</button>' +
+          '<h3 class="gp-title">Luyện Bài ' + esc(st.lessonNumber) + ' (' + esc(st.level) + ') · ' + esc(st.lesson.title) + '</h3>' +
+        '</div>' +
+        '<button type="button" class="gp-romaji-toggle" id="gpRomajiToggle" aria-pressed="' + showR + '">' + (showR ? "Romaji: Đang bật" : "Romaji: Đang tắt") + '</button>' +
+      '</div>' +
+      '<div class="gp-step-meta">' +
+        '<span>' + (st.done ? "Hoàn thành bài luyện" : ("Chặng " + (st.stepIdx + 1) + " / " + total)) + '</span>' +
+        '<span>Điểm đúng: ' + st.correctSteps + ' / ' + total + '</span>' +
+      '</div>' +
+      '<div class="gp-progress" aria-hidden="true"><i style="width:' + pct + '%"></i></div>';
+
+    if (st.done) {
+      var passed = st.correctSteps >= Math.max(1, total - 1);
+      var hasNext = st.index + 1 < getGrammarLessons().length;
+      box.innerHTML = headerHtml +
+        '<div class="gp-card-stage gp-done">' +
+          '<div class="gp-q-label">' + (passed ? "🎉 Hoàn thành xuất sắc!" : "💪 Đã xong lượt luyện") + '</div>' +
+          '<div class="gp-done-score">' + st.correctSteps + ' / ' + total + '</div>' +
+          '<p class="gp-q-vi">' + (passed
+            ? "Bạn đã nắm vững trọng tâm Bài " + esc(st.lessonNumber) + ". Bài học đã được tự động đánh dấu Đã học ✓!"
+            : "Bạn có thể xem lại gợi ý từ vựng và làm lại để đạt ít nhất " + Math.max(1, total - 1) + "/" + total + " nhé.") + '</p>' +
+          '<div class="gp-done-actions">' +
+            '<button type="button" class="btn" id="gpRetryBtn">↻ Làm lại bài này</button>' +
+            '<button type="button" class="btn" id="gpDoneListBtn">← Về danh sách bài</button>' +
+            (hasNext ? '<button type="button" class="btn primary" id="gpNextLessonBtn">Luyện bài tiếp theo →</button>' : '') +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var hintsHtml = "";
+    if (st.hints.length) {
+      hintsHtml =
+        '<details class="gp-hints"' + (grammarPracticeHintsOpen ? " open" : "") + '>' +
+          '<summary><span>💡 Gợi ý từ vựng bài này (' + st.hints.length + ' từ · chạm để nghe)</span></summary>' +
+          '<div class="gp-hints-list">' +
+            st.hints.map(function (h) {
+              return '<button type="button" class="gp-hint-chip" data-gp-speak="' + esc(h.k) + '">' +
+                '<span class="gp-hint-jp">' + esc(h.jp) + '</span>' +
+                (showR ? '<span class="gp-hint-r">' + esc(h.r) + '</span>' : '') +
+                '<span class="gp-hint-vi">' + esc(h.vi) + '</span>' +
+              '</button>';
+            }).join("") +
+          '</div>' +
+        '</details>';
+    }
+
+    var step = st.steps[st.stepIdx];
+    var stageHtml = "";
+
+    if (step.kind === "match") {
+      var matchedCount = Object.keys(step.matched).length;
+      var allMatched = matchedCount >= step.pairs.length;
+      stageHtml =
+        '<div class="gp-card-stage">' +
+          '<div class="gp-q-head">' +
+            '<div><div class="gp-q-label">Nối cặp từ &amp; mẫu câu (' + matchedCount + '/' + step.pairs.length + ')</div>' +
+            '<p class="gp-q-vi">Chạm 1 thẻ tiếng Nhật bên trái rồi chạm nghĩa tiếng Việt tương ứng bên phải.</p></div>' +
+          '</div>' +
+          '<div class="gp-match-grid">' +
+            '<div class="gp-match-col"><div class="gp-match-col-head">Tiếng Nhật' + (showR ? ' + Romaji' : '') + '</div>' +
+              step.leftItems.map(function (item) {
+                var isM = !!step.matched[item.id];
+                var isS = step.selLeft === item.id;
+                var isW = step.wrongFlash && step.wrongFlash.left === item.id;
+                return '<button type="button" class="gp-match-btn' + (isM ? ' is-matched' : '') + (isS ? ' is-selected' : '') + (isW ? ' is-wrong' : '') + '" data-gp-left="' + item.id + '"' + (isM ? ' disabled' : '') + '>' +
+                  '<span class="gp-match-jp">' + esc(item.jp) + '</span>' +
+                  (showR ? '<span class="gp-match-r">' + esc(item.r) + '</span>' : '') +
+                '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="gp-match-col"><div class="gp-match-col-head">Nghĩa tiếng Việt</div>' +
+              step.rightItems.map(function (item) {
+                var isM = !!step.matched[item.id];
+                var isS = step.selRight === item.id;
+                var isW = step.wrongFlash && step.wrongFlash.right === item.id;
+                return '<button type="button" class="gp-match-btn' + (isM ? ' is-matched' : '') + (isS ? ' is-selected' : '') + (isW ? ' is-wrong' : '') + '" data-gp-right="' + item.id + '"' + (isM ? ' disabled' : '') + '>' +
+                  '<span class="gp-match-vi">' + esc(item.vi) + '</span>' +
+                '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          (allMatched
+            ? '<div class="gp-feedback is-right">✓ Đã nối đúng cả ' + step.pairs.length + ' cặp!</div>' +
+              '<div class="gp-actions"><button type="button" class="btn primary" id="gpNextStepBtn">Tiếp tục →</button></div>'
+            : '') +
+        '</div>';
+    } else if (step.kind === "cloze") {
+      var pickedOpt = step.options.find(function (o) { return o.jp === st.chosenOption; });
+      var blankJp = st.answered ? st.chosenOption : "＿＿＿";
+      var blankR = st.answered && pickedOpt ? pickedOpt.r : "___";
+      var blankCls = "gp-blank" + (st.answered ? (st.isCorrect ? " is-right" : " is-wrong") : "");
+      var fullRomaji = [step.rBefore, blankR, step.rAfter].filter(Boolean).join(" ").replace(/\s+([.,!?])/g, "$1");
+
+      stageHtml =
+        '<div class="gp-card-stage">' +
+          '<div class="gp-q-head">' +
+            '<div><div class="gp-q-label">Trắc nghiệm điền vào chỗ trống</div>' +
+            '<p class="gp-q-vi">Nghĩa: ' + esc(step.vi) + '</p></div>' +
+            '<button type="button" class="gp-audio-btn" id="gpSpeakSentenceBtn">🔊 Nghe câu</button>' +
+          '</div>' +
+          '<div class="gp-cloze-sentence">' +
+            '<div class="gp-cloze-jp">' + esc(step.before) + '<span class="' + blankCls + '">' + esc(blankJp) + '</span>' + esc(step.after) + '</div>' +
+            (showR ? '<div class="gp-cloze-r">' + esc(fullRomaji) + '</div>' : '') +
+          '</div>' +
+          '<div class="gp-options">' +
+            step.options.map(function (opt) {
+              var cls = "gp-opt";
+              if (st.answered) {
+                if (opt.jp === step.answer) cls += " is-right";
+                else if (opt.jp === st.chosenOption) cls += " is-wrong";
+              }
+              return '<button type="button" class="' + cls + '" data-gp-opt="' + esc(opt.jp) + '"' + (st.answered ? ' disabled' : '') + '>' +
+                '<span class="gp-opt-jp">' + esc(opt.jp) + '</span>' +
+                (showR ? '<span class="gp-opt-r">' + esc(opt.r) + '</span>' : '') +
+              '</button>';
+            }).join("") +
+          '</div>' +
+          (st.answered
+            ? '<div class="gp-feedback ' + (st.isCorrect ? 'is-right' : 'is-wrong') + '">' +
+                '<strong>' + (st.isCorrect ? '✓ Chính xác!' : '✗ Chưa đúng — Đáp án: ' + esc(step.answer)) + '</strong>' +
+                (step.explain ? '<div style="margin-top:4px;">' + esc(step.explain) + '</div>' : '') +
+              '</div>' +
+              '<div class="gp-actions"><button type="button" class="btn primary" id="gpNextStepBtn">' + (st.stepIdx + 1 >= total ? 'Xem kết quả →' : 'Câu tiếp →') + '</button></div>'
+            : '') +
+        '</div>';
+    } else if (step.kind === "mcq") {
+      stageHtml =
+        '<div class="gp-card-stage">' +
+          '<div class="gp-q-head">' +
+            '<div><div class="gp-q-label">Trắc nghiệm mẫu câu</div>' +
+            '<p class="gp-q-vi">' + esc(step.promptVi) + '</p></div>' +
+            '<button type="button" class="gp-audio-btn" id="gpSpeakSentenceBtn">🔊 Nghe</button>' +
+          '</div>' +
+          (step.prompt
+            ? '<div class="gp-cloze-sentence">' +
+                '<div class="gp-cloze-jp">' + esc(step.prompt) + '</div>' +
+                (showR && step.promptR ? '<div class="gp-cloze-r">' + esc(step.promptR) + '</div>' : '') +
+              '</div>'
+            : '') +
+          '<div class="gp-options">' +
+            step.options.map(function (opt) {
+              var cls = "gp-opt";
+              if (st.answered) {
+                if (opt.jp === step.answer) cls += " is-right";
+                else if (opt.jp === st.chosenOption) cls += " is-wrong";
+              }
+              return '<button type="button" class="' + cls + '" data-gp-opt="' + esc(opt.jp) + '"' + (st.answered ? ' disabled' : '') + '>' +
+                '<span class="gp-opt-jp">' + esc(opt.jp) + '</span>' +
+                (showR ? '<span class="gp-opt-r">' + esc(opt.r) + '</span>' : '') +
+              '</button>';
+            }).join("") +
+          '</div>' +
+          (st.answered
+            ? '<div class="gp-feedback ' + (st.isCorrect ? 'is-right' : 'is-wrong') + '">' +
+                '<strong>' + (st.isCorrect ? '✓ Chính xác!' : '✗ Chưa đúng — Đáp án: ' + esc(step.answer)) + '</strong>' +
+                (step.explain ? '<div style="margin-top:4px;">' + esc(step.explain) + '</div>' : '') +
+              '</div>' +
+              '<div class="gp-actions"><button type="button" class="btn primary" id="gpNextStepBtn">' + (st.stepIdx + 1 >= total ? 'Xem kết quả →' : 'Câu tiếp →') + '</button></div>'
+            : '') +
+        '</div>';
+    } else if (step.kind === "order") {
+      var targetSentence = step.chunks.map(function (c) { return c.jp; }).join("");
+      var targetRomaji = step.chunks.map(function (c) { return c.r; }).join(" ");
+      var trayClass = "gp-order-tray" + (st.answered ? (st.isCorrect ? " is-right" : " is-wrong") : "");
+
+      stageHtml =
+        '<div class="gp-card-stage">' +
+          '<div class="gp-q-head">' +
+            '<div><div class="gp-q-label">Ghép mảnh thành câu hoàn chỉnh</div>' +
+            '<p class="gp-q-vi">' + esc(step.vi) + '</p></div>' +
+            '<button type="button" class="gp-audio-btn" id="gpSpeakSentenceBtn">🔊 Nghe câu mẫu</button>' +
+          '</div>' +
+          '<div class="' + trayClass + '">' +
+            (step.picked.length
+              ? step.picked.map(function (bankIdx, pos) {
+                  var c = step.bank[bankIdx];
+                  return '<button type="button" class="gp-chip" data-gp-unpick="' + pos + '"' + (st.answered ? ' disabled' : '') + '>' +
+                    '<span class="gp-chip-jp">' + esc(c.jp) + '</span>' +
+                    (showR ? '<span class="gp-chip-r">' + esc(c.r) + '</span>' : '') +
+                  '</button>';
+                }).join("")
+              : '<span class="hint">Chạm các mảnh bên dưới theo đúng thứ tự câu...</span>') +
+          '</div>' +
+          '<div class="gp-order-bank">' +
+            step.bank.map(function (c, bIdx) {
+              var used = step.picked.indexOf(bIdx) >= 0;
+              return '<button type="button" class="gp-chip" data-gp-pick="' + bIdx + '"' + (used || st.answered ? ' disabled' : '') + '>' +
+                '<span class="gp-chip-jp">' + esc(c.jp) + '</span>' +
+                (showR ? '<span class="gp-chip-r">' + esc(c.r) + '</span>' : '') +
+              '</button>';
+            }).join("") +
+          '</div>' +
+          (!st.answered
+            ? '<div class="gp-actions">' +
+                '<button type="button" class="btn small" id="gpOrderResetBtn"' + (step.picked.length ? '' : ' disabled') + '>Xóa lại</button>' +
+                '<button type="button" class="btn primary" id="gpOrderCheckBtn"' + (step.picked.length === step.bank.length ? '' : ' disabled') + '>Kiểm tra ✓</button>' +
+              '</div>'
+            : '<div class="gp-feedback ' + (st.isCorrect ? 'is-right' : 'is-wrong') + '">' +
+                '<strong>' + (st.isCorrect ? '✓ Chính xác!' : '✗ Câu đúng là: ' + esc(targetSentence)) + '</strong>' +
+                (showR && !st.isCorrect ? '<div class="gp-cloze-r" style="margin-top:2px;">' + esc(targetRomaji) + '</div>' : '') +
+                (step.explain ? '<div style="margin-top:4px;">' + esc(step.explain) + '</div>' : '') +
+              '</div>' +
+              '<div class="gp-actions"><button type="button" class="btn primary" id="gpNextStepBtn">' + (st.stepIdx + 1 >= total ? 'Xem kết quả →' : 'Câu tiếp →') + '</button></div>') +
+        '</div>';
+    }
+
+    box.innerHTML = headerHtml + hintsHtml + stageHtml;
+  }
+
+  function advanceGrammarPracticeStep() {
+    var st = grammarPracticeState;
+    if (!st) return;
+    if (st.stepIdx + 1 < st.steps.length) {
+      st.stepIdx++;
+      st.answered = false;
+      st.chosenOption = null;
+      st.isCorrect = false;
+      renderGrammarPractice();
+    } else {
+      st.done = true;
+      var passed = st.correctSteps >= Math.max(1, st.steps.length - 1);
+      if (passed) {
+        markGrammarPracticed(st.index);
+        markGrammarLessonLearned(st.index, true);
+      }
+      save();
+      renderGrammarPractice();
+    }
+  }
+
+  $("grammarPracticeBox").addEventListener("toggle", function (event) {
+    var details = event.target.closest(".gp-hints");
+    if (details) grammarPracticeHintsOpen = details.open;
+  }, true);
+
+  $("grammarPracticeBox").addEventListener("click", function (event) {
+    var st = grammarPracticeState;
+    if (!st) return;
+
+    if (event.target.closest("#gpBackBtn") || event.target.closest("#gpDoneListBtn")) {
+      closeGrammarPractice(false);
+      return;
+    }
+    if (event.target.closest("#gpRomajiToggle")) {
+      grammarPracticeRomaji = !grammarPracticeRomaji;
+      try { localStorage.setItem("n5_gp_romaji", grammarPracticeRomaji ? "1" : "0"); } catch (e) {}
+      renderGrammarPractice();
+      return;
+    }
+    if (event.target.closest("#gpRetryBtn")) {
+      startGrammarPractice(st.index);
+      return;
+    }
+    if (event.target.closest("#gpNextLessonBtn")) {
+      startGrammarPractice(st.index + 1);
+      return;
+    }
+    var speakChip = event.target.closest("[data-gp-speak]");
+    if (speakChip) {
+      if (window.playAudio) window.playAudio(event, speakChip.getAttribute("data-gp-speak"), 0.5);
+      return;
+    }
+    if (event.target.closest("#gpSpeakSentenceBtn")) {
+      var audioText = getStepAudioText(st.steps[st.stepIdx]);
+      if (audioText && window.playAudio) window.playAudio(event, audioText);
+      return;
+    }
+    if (event.target.closest("#gpNextStepBtn")) {
+      advanceGrammarPracticeStep();
+      return;
+    }
+
+    var step = st.steps[st.stepIdx];
+    if (!step) return;
+
+    if (step.kind === "match") {
+      var leftBtn = event.target.closest("[data-gp-left]");
+      var rightBtn = event.target.closest("[data-gp-right]");
+      if (leftBtn) {
+        var lid = parseInt(leftBtn.getAttribute("data-gp-left"), 10);
+        if (step.matched[lid]) return;
+        step.selLeft = step.selLeft === lid ? null : lid;
+        var pairObj = step.pairs.find(function (p) { return p.id === lid; });
+        if (pairObj && window.playAudio) window.playAudio(event, pairObj.jp);
+      } else if (rightBtn) {
+        var rid = parseInt(rightBtn.getAttribute("data-gp-right"), 10);
+        if (step.matched[rid]) return;
+        step.selRight = step.selRight === rid ? null : rid;
+      } else {
+        return;
+      }
+
+      if (step.selLeft !== null && step.selRight !== null) {
+        if (step.selLeft === step.selRight) {
+          step.matched[step.selLeft] = true;
+          step.selLeft = null;
+          step.selRight = null;
+          if (Object.keys(step.matched).length >= step.pairs.length && !st.answered) {
+            st.answered = true;
+            if (step.wrongCount <= 2) st.correctSteps++;
+          }
+        } else {
+          step.wrongCount++;
+          step.wrongFlash = { left: step.selLeft, right: step.selRight };
+          step.selLeft = null;
+          step.selRight = null;
+          renderGrammarPractice();
+          window.setTimeout(function () {
+            if (grammarPracticeState === st && step.wrongFlash) {
+              step.wrongFlash = null;
+              renderGrammarPractice();
+            }
+          }, 480);
+          return;
+        }
+      }
+      renderGrammarPractice();
+      return;
+    }
+
+    if ((step.kind === "cloze" || step.kind === "mcq") && !st.answered) {
+      var optBtn = event.target.closest("[data-gp-opt]");
+      if (!optBtn) return;
+      var chosen = optBtn.getAttribute("data-gp-opt");
+      st.chosenOption = chosen;
+      st.answered = true;
+      st.isCorrect = chosen === step.answer;
+      if (st.isCorrect) st.correctSteps++;
+      if (window.playAudio) window.playAudio(event, step.kind === "cloze" ? (step.before + step.answer + step.after) : chosen);
+      renderGrammarPractice();
+      return;
+    }
+
+    if (step.kind === "order") {
+      var pickBtn = event.target.closest("[data-gp-pick]");
+      if (pickBtn && !st.answered) {
+        var bIdx = parseInt(pickBtn.getAttribute("data-gp-pick"), 10);
+        if (step.picked.indexOf(bIdx) < 0) {
+          step.picked.push(bIdx);
+          renderGrammarPractice();
+        }
+        return;
+      }
+      var unpickBtn = event.target.closest("[data-gp-unpick]");
+      if (unpickBtn && !st.answered) {
+        var pos = parseInt(unpickBtn.getAttribute("data-gp-unpick"), 10);
+        step.picked.splice(pos, 1);
+        renderGrammarPractice();
+        return;
+      }
+      if (event.target.closest("#gpOrderResetBtn") && !st.answered) {
+        step.picked = [];
+        renderGrammarPractice();
+        return;
+      }
+      if (event.target.closest("#gpOrderCheckBtn") && !st.answered && step.picked.length === step.bank.length) {
+        var userStr = step.picked.map(function (idx) { return step.bank[idx].jp; }).join("");
+        var targetStr = step.chunks.map(function (c) { return c.jp; }).join("");
+        st.answered = true;
+        st.isCorrect = userStr === targetStr;
+        if (st.isCorrect) st.correctSteps++;
+        if (window.playAudio) window.playAudio(event, targetStr);
+        renderGrammarPractice();
+      }
+    }
+  });
 
   function renderGrammarGroups() {
     $("grammarShowAll").setAttribute("aria-pressed", String(activeGrammarGroup === "all"));
@@ -637,10 +1272,10 @@
       button.setAttribute("aria-pressed", String(button.getAttribute("data-grammar-level") === grammarLevel));
     });
     $("grammarTopicHeading").textContent = "Nhánh chủ đề " + grammarLevel;
-    $("grammarChecklist").hidden = grammarLevel === "N4";
+    if (!grammarPracticeState) $("grammarChecklist").hidden = grammarLevel === "N4";
     $("grammarSource").innerHTML = grammarLevel === "N4"
-      ? "25 bài ngữ pháp N4 với tóm tắt và ví dụ được biên soạn riêng; lộ trình tham khảo trình độ sơ trung cấp, không phải danh mục chính thức của JLPT."
-      : '25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.';
+      ? "25 bài ngữ pháp N4 với công thức, romaji và ví dụ tiếng Nhật; lộ trình tham khảo trình độ sơ trung cấp, không phải danh mục chính thức của JLPT."
+      : '25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); công thức, romaji và ví dụ tiếng Nhật được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.';
     var query = $("grammarSearch").value.trim().toLowerCase();
     var selectedGroup = getGrammarGroups().find(function (group) { return group.id === activeGrammarGroup; });
     var matches = grammarLessons.map(function (lesson, index) { return { lesson: lesson, index: index }; }).filter(function (item) {
@@ -651,7 +1286,7 @@
           return parts.concat([explanation.pattern, explanation.text]);
         }, []))
         .concat(item.lesson.examples.reduce(function (parts, example) {
-          return parts.concat([example.jp, example.r, example.vi]);
+          return parts.concat([example.jp, example.r]);
         }, []))
         .join(" ").toLowerCase();
       return searchable.indexOf(query) >= 0;
@@ -663,18 +1298,28 @@
       if (index < 0) return esc(sentence);
       return esc(sentence.slice(0, index)) + '<mark class="grammar-focus">' + esc(focus) + '</mark>' + esc(sentence.slice(index + focus.length));
     }
+    var hasPracticeData = typeof GRAMMAR_PRACTICE !== "undefined" && GRAMMAR_PRACTICE[grammarLevel];
     var html = matches.map(function(item, visibleIndex) {
       var g = item.lesson, index = item.index;
       var explanationHtml = grammarHelp[index].map(function (explanation) {
         return '<li class="grammar-explanation-item"><strong class="grammar-explanation-pattern">' + esc(explanation.pattern) + '</strong><span>' + esc(explanation.text) + '</span></li>';
       }).join("");
+      var staticExplanation = '<div class="meaning">' + esc(g.meaning) + '</div><section class="grammar-explanations" aria-label="Giải thích từng mẫu"><h4>Giải thích từng mẫu</h4><ul class="grammar-explanation-list">' + explanationHtml + '</ul></section><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div>';
       var exHtml = g.examples.map(function(ex) {
-        return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + highlightFocus(ex.jp, ex.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span><span class="ex-vi">' + esc(ex.vi) + '</span></div></div>';
+        return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + highlightFocus(ex.jp, ex.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span></div></div>';
       }).join("");
       var lessonNumber = ("0" + (index + (grammarLevel === "N4" ? 26 : 1))).slice(-2);
       var isLearned = learnedGrammar.indexOf(index) >= 0;
-      return '<details class="grammar-card grammar-lesson"' + (visibleIndex === 0 ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><section class="grammar-explanations" aria-label="Giải thích từng mẫu"><h4>Giải thích từng mẫu</h4><ul class="grammar-explanation-list">' + explanationHtml + '</ul></section><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div><button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button></div></details>';
+      var isPracticed = practicedGrammar.indexOf(index) >= 0;
+      var shouldOpen = focusGrammarIndex >= 0 ? index === focusGrammarIndex : visibleIndex === 0;
+      var practiceButton = hasPracticeData && hasPracticeData[index]
+        ? '<button type="button" class="grammar-practice-button" data-grammar-practice="' + index + '">🎯 Luyện bài này</button>'
+        : "";
+      var learnedButton = '<button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button>';
+      var actions = '<div class="grammar-card-actions">' + practiceButton + learnedButton + '</div>';
+      return '<details class="grammar-card grammar-lesson"' + (shouldOpen ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span><span class="lesson-status-slot">' + (isPracticed ? '<span class="lesson-practiced-badge">Đã luyện ✓</span>' : '') + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div>' + staticExplanation + '<div class="examples">' + exHtml + '</div>' + actions + '</div></details>';
     }).join("");
+    focusGrammarIndex = -1;
     container.innerHTML = html || '<p class="hint">Không tìm thấy mẫu ngữ pháp phù hợp.</p>';
     $("grammarCount").textContent = matches.length === grammarLessons.length && !query && activeGrammarGroup === "all"
       ? grammarLessons.length + " bài " + grammarLevel
@@ -683,12 +1328,12 @@
     var grammarChecklist = getGrammarChecklist();
     var checklistMatches = grammarChecklist.filter(function (item) {
       if (!query) return true;
-      return [item.title, item.formula, item.meaning, item.example.jp, item.example.r, item.example.vi]
+      return [item.title, item.formula, item.example.jp, item.example.r]
         .join(" ").toLowerCase().indexOf(query) >= 0;
     });
     $("grammarChecklistContent").innerHTML = checklistMatches.map(function (item) {
       var isLearned = learnedGrammarChecklist.indexOf(item.id) >= 0;
-      return '<article class="grammar-card grammar-checklist-item"><h3>' + esc(item.title) + '</h3><div class="formula">' + esc(item.formula) + '</div><div class="meaning">' + esc(item.meaning) + '</div><div class="examples"><div class="ex"><div class="ex-text"><span class="ex-jp">' + esc(item.example.jp) + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(item.example.r) + '</span><span class="ex-vi">' + esc(item.example.vi) + '</span></div></div></div><button type="button" class="grammar-learned-button" data-grammar-checklist="' + esc(item.id) + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã ôn ✓" : "Đánh dấu đã ôn") + '</button></article>';
+      return '<article class="grammar-card grammar-checklist-item"><h3>' + esc(item.title) + '</h3><div class="formula">' + esc(item.formula) + '</div><div class="examples"><div class="ex"><div class="ex-text"><span class="ex-jp">' + esc(item.example.jp) + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(item.example.r) + '</span></div></div></div><button type="button" class="grammar-learned-button" data-grammar-checklist="' + esc(item.id) + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã ôn ✓" : "Đánh dấu đã ôn") + '</button></article>';
     }).join("") || '<p class="hint">Không tìm thấy mẫu bổ sung phù hợp.</p>';
     $("grammarChecklistProgress").textContent = learnedGrammarChecklist.length + " / " + grammarChecklist.length + " mẫu đã ôn";
   }
@@ -696,24 +1341,31 @@
   $("grammarGroups").addEventListener("click", function (event) {
     var button = event.target.closest("[data-grammar-group]");
     if (!button) return;
+    closeGrammarPractice(true);
     activeGrammarGroup = button.getAttribute("data-grammar-group");
     renderGrammarGroups();
     renderGrammar();
   });
 
   $("grammarShowAll").addEventListener("click", function () {
+    closeGrammarPractice(true);
     activeGrammarGroup = "all";
     renderGrammarGroups();
     renderGrammar();
   });
 
-  $("grammarSearch").addEventListener("input", renderGrammar);
+  $("grammarSearch").addEventListener("input", function () {
+    closeGrammarPractice(true);
+    renderGrammar();
+  });
 
   function setGrammarLevel(level) {
     if (level !== "N5" && level !== "N4") return;
+    closeGrammarPractice(true);
     grammarLevel = level;
     learnedGrammar = loadLearnedGrammar(level);
     learnedGrammarChecklist = level === "N5" ? loadLearnedGrammarChecklist() : [];
+    practicedGrammar = loadPracticedGrammar(level);
     activeGrammarGroup = "all";
     $("grammarSearch").value = "";
     renderGrammarGroups();
@@ -721,20 +1373,19 @@
   }
 
   $("grammarContent").addEventListener("click", function (event) {
+    var practiceButton = event.target.closest("[data-grammar-practice]");
+    if (practiceButton) {
+      startGrammarPractice(parseInt(practiceButton.getAttribute("data-grammar-practice"), 10));
+      return;
+    }
+
     var button = event.target.closest("[data-grammar-learned]");
     if (!button) return;
-    var index = parseInt(button.getAttribute("data-grammar-learned"), 10);
-    var learnedIndex = learnedGrammar.indexOf(index);
-    if (learnedIndex >= 0) learnedGrammar.splice(learnedIndex, 1);
-    else learnedGrammar.push(index);
-    learnedGrammar.sort(function (a, b) { return a - b; });
-    localStorage.setItem(grammarLevel.toLowerCase() + "_grammar_learned", learnedGrammar.join(","));
-    var isLearned = learnedGrammar.indexOf(index) >= 0;
-    button.setAttribute("aria-pressed", String(isLearned));
-    button.textContent = isLearned ? "Đã học ✓" : "Đánh dấu đã học";
-    $("grammarProgress").textContent = learnedGrammar.length + " / " + getGrammarLessons().length + " bài đã học";
+    markGrammarLessonLearned(parseInt(button.getAttribute("data-grammar-learned"), 10));
+    renderGrammar();
     renderGrammarGroups();
   });
+
 
   $("grammarChecklistContent").addEventListener("click", function (event) {
     var button = event.target.closest("[data-grammar-checklist]");
