@@ -973,22 +973,34 @@
   .speaker-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
 
   .word-info-popup, .quick-translate-popup { position: fixed; z-index: 1200; max-width: calc(100vw - 24px); padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); }
-  .word-info-popup { width: 320px; max-height: 80vh; overflow-y: auto; }
-  .word-info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .word-info-term { margin: 0; color: var(--accent); font-family: var(--font-jp); font-size: 1.35rem; }
-  .word-info-close { flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.2rem; line-height: 1; }
+  .word-info-popup { width: 340px; max-height: 82vh; overflow-y: auto; }
+  .word-info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .word-info-head-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .word-info-term { margin: 0; color: var(--accent); font-family: var(--font-jp); font-size: 1.35rem; line-height: 1.25; }
+  .word-info-speak { border: 1px solid var(--line); background: var(--surface-2); color: var(--accent); cursor: pointer; border-radius: 9px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+  .word-info-speak:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .word-info-close { flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 2px 4px; }
+  .word-info-surface { margin: 4px 0 8px; padding: 4px 8px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem; font-weight: 600; display: inline-block; }
   .word-info-reading { margin: 8px 0 2px; font-family: var(--font-jp); font-size: 1rem; }
-  .word-info-romaji, .word-info-kanji { margin: 0 0 10px; color: var(--muted); font-size: 0.85rem; }
-  .word-info-meaning { margin: 10px 0 14px; font-weight: 700; }
-  .word-info-examples { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--line); }
-  .word-info-examples h3 { margin: 0 0 6px; font-size: 0.9rem; }
+  .word-info-romaji, .word-info-kanji { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
+  .word-info-meaning { margin: 10px 0 10px; font-weight: 700; }
+  .word-info-examples, .word-info-related { margin: 12px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .word-info-examples h3, .word-info-related h3 { margin: 0 0 8px; font-size: 0.86rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .word-info-example { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
   .word-info-example:first-child { border-top: 0; }
   .word-info-example-jp { font-size: 0.98rem; }
   .word-info-example-romaji, .word-info-example-vi, .word-info-no-examples { margin: 0; color: var(--muted); font-size: 0.82rem; }
   .word-info-example-vi { color: var(--fg); }
+  .word-info-related-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .word-related-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); cursor: pointer; font: inherit; font-size: 0.8rem; text-align: left; transition: border-color 0.14s, background 0.14s; }
+  .word-related-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .word-related-jp { font-family: var(--font-jp); font-weight: 700; color: var(--accent); }
+  .word-related-vi { color: var(--muted); font-size: 0.74rem; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .word-info-star { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--fg); cursor: pointer; font-weight: 600; }
   .word-info-star[aria-pressed="true"] { border-color: var(--warm); background: var(--warm-soft); color: var(--warm); }
+  .jp-word-link { border: 0; background: transparent; padding: 0 1px; margin: 0; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; border-radius: 4px; text-decoration: none; transition: background 0.14s, color 0.14s; display: inline; line-height: inherit; }
+  .jp-word-link:hover, .jp-word-link:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+  .grammar-focus .jp-word-link:hover, .grammar-focus .jp-word-link:focus-visible { background: transparent; text-decoration: underline; text-underline-offset: 2px; }
   .quick-translate-popup { width: 360px; pointer-events: none; }
   .quick-translate-title { display: block; margin-bottom: 5px; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
   .quick-translate-sentence { margin: 0 0 8px; color: var(--muted); font-family: var(--font-jp); font-size: 0.9rem; }
@@ -1895,7 +1907,7 @@
         </div>
         <p class="grammar-source" id="grammarSource">25 bài chính theo lộ trình Minna no Nihongo I (bài 1–25); phần tóm tắt và ví dụ được biên soạn riêng, có tham khảo <a href="https://vtimirai.edu.vn/tong-hop-ngu-phap-n5" target="_blank" rel="noopener noreferrer">VTI Mirai</a>. Checklist bên dưới là danh sách đối chiếu tham khảo, không phải danh mục chính thức của JLPT.</p>
         <p class="grammar-notation">Ký hiệu: N = danh từ · V = động từ · A = tính từ · Vる = dạng từ điển · Vた = dạng quá khứ · Vない = dạng phủ định · Vます-stem = bỏ ます · 普通形 = thể thông thường (dạng ngắn).</p>
-        <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm cần chú ý. Bôi đen câu ví dụ tiếng Nhật để xem bản dịch nhanh.</p>
+        <p class="grammar-highlight-hint"><mark class="grammar-focus">Phần tô màu</mark> trong câu là cấu trúc trọng tâm. Chạm trực tiếp vào <b>bất kỳ từ tiếng Nhật / Kanji nào</b> để xem nghĩa, từ loại và từ liên quan.</p>
         <div id="grammarPracticeBox" class="gp-box" hidden aria-live="polite"></div>
         <div id="grammarContent"></div>
         <section class="grammar-checklist" id="grammarChecklist" aria-labelledby="grammarChecklistHeading">
@@ -1962,8 +1974,12 @@
       <div id="wordInfoPopup" class="word-info-popup" role="dialog" aria-label="Thông tin từ vựng" hidden>
         <div class="word-info-head">
           <h2 class="word-info-term" id="wordPopupTerm"></h2>
-          <button type="button" class="word-info-close" id="wordPopupClose" aria-label="Đóng">×</button>
+          <div class="word-info-head-actions">
+            <button type="button" class="word-info-speak" id="wordPopupSpeak" aria-label="Nghe phát âm" title="Nghe phát âm">🔊</button>
+            <button type="button" class="word-info-close" id="wordPopupClose" aria-label="Đóng">×</button>
+          </div>
         </div>
+        <p class="word-info-surface" id="wordPopupSurface" hidden></p>
         <p class="word-info-kanji" id="wordPopupKanji"></p>
         <p class="word-info-reading" id="wordPopupReading"></p>
         <p class="word-info-romaji" id="wordPopupRomaji"></p>
@@ -1972,6 +1988,10 @@
         <div class="word-info-examples">
           <h3>Ví dụ</h3>
           <div id="wordPopupExamples"></div>
+        </div>
+        <div class="word-info-related" id="wordPopupRelatedWrap" hidden>
+          <h3>Từ liên quan</h3>
+          <div class="word-info-related-list" id="wordPopupRelated"></div>
         </div>
         <button type="button" class="word-info-star" id="wordPopupStar" aria-pressed="false"></button>
       </div>

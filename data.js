@@ -153,11 +153,11 @@ const GRAMMAR = [
 ];
 
 const GRAMMAR_CHECKLIST = [
-  { id: "dake", title: "だけ: chỉ, chỉ có", formula: "N + だけ", meaning: "Giới hạn sự vật hoặc số lượng ở mức “chỉ”.", example: { jp: "水だけ飲みます。", r: "mizu dake nomimasu.", vi: "Tôi chỉ uống nước." } },
-  { id: "shika", title: "しか～ない: chỉ có", formula: "N + しか + phủ định", meaning: "Diễn tả “chỉ có”; động từ phía sau phải ở dạng phủ định.", example: { jp: "りんごが一つしかありません。", r: "ringo ga hitotsu shika arimasen.", vi: "Chỉ có một quả táo." } },
-  { id: "te-kara", title: "てから: sau khi", formula: "Vてから、V", meaning: "Hành động phía sau xảy ra sau khi hành động trước hoàn tất.", example: { jp: "ご飯を食べてから、勉強します。", r: "gohan o tabete kara, benkyou shimasu.", vi: "Sau khi ăn cơm, tôi học bài." } },
-  { id: "mada-teinai", title: "まだ～ていません: vẫn chưa", formula: "まだ + Vていません", meaning: "Nói việc gì đó đến hiện tại vẫn chưa xảy ra hoặc chưa hoàn tất.", example: { jp: "まだ宿題をしていません。", r: "mada shukudai o shite imasen.", vi: "Tôi vẫn chưa làm bài tập." } },
-  { id: "houga", title: "～のほうが: ... hơn", formula: "N1 より N2 のほうが + tính từ", meaning: "So sánh hai sự vật và nói N2 có đặc điểm đó hơn N1.", example: { jp: "バスより電車のほうが速いです。", r: "basu yori densha no hou ga hayai desu.", vi: "Tàu điện nhanh hơn xe buýt." } }
+  { id: "dake", title: "だけ: chỉ, chỉ có", formula: "N + だけ", meaning: "Giới hạn sự vật hoặc số lượng ở mức “chỉ”.", example: { jp: "水だけ飲みます。", r: "mizu dake nomimasu.", vi: "Tôi chỉ uống nước.", focus: "だけ" } },
+  { id: "shika", title: "しか～ない: chỉ có", formula: "N + しか + phủ định", meaning: "Diễn tả “chỉ có”; động từ phía sau phải ở dạng phủ định.", example: { jp: "りんごが一つしかありません。", r: "ringo ga hitotsu shika arimasen.", vi: "Chỉ có một quả táo.", focus: ["しか", "ありません"] } },
+  { id: "te-kara", title: "てから: sau khi", formula: "Vてから、V", meaning: "Hành động phía sau xảy ra sau khi hành động trước hoàn tất.", example: { jp: "ご飯を食べてから、勉強します。", r: "gohan o tabete kara, benkyou shimasu.", vi: "Sau khi ăn cơm, tôi học bài.", focus: "てから" } },
+  { id: "mada-teinai", title: "まだ～ていません: vẫn chưa", formula: "まだ + Vていません", meaning: "Nói việc gì đó đến hiện tại vẫn chưa xảy ra hoặc chưa hoàn tất.", example: { jp: "まだ宿題をしていません。", r: "mada shukudai o shite imasen.", vi: "Tôi vẫn chưa làm bài tập.", focus: ["まだ", "ていません"] } },
+  { id: "houga", title: "～のほうが: ... hơn", formula: "N1 より N2 のほうが + tính từ", meaning: "So sánh hai sự vật và nói N2 có đặc điểm đó hơn N1.", example: { jp: "バスより電車のほうが速いです。", r: "basu yori densha no hou ga hayai desu.", vi: "Tàu điện nhanh hơn xe buýt.", focus: ["より", "のほうが"] } }
 ];
 
 const GRAMMAR_VOCAB = {
@@ -188,43 +188,43 @@ const GRAMMAR_VOCAB = {
   "Điều kiện “nếu” và “dù”": ["~じかん","あめ","ふる","でかける","いそがしい","やすむ","もし","たぶん","うみ","まいにち","がっこう","いく","みる","えいがかん"]
 };
 
-GRAMMAR[0].examples.push({ jp: "これはミンさんのノートです。", r: "kore wa Min-san no nooto desu.", vi: "Đây là quyển vở của bạn Minh.", focus: "のノート" });
+GRAMMAR[0].examples.push({ jp: "これはミンさんのノートです。", r: "kore wa Min-san no nooto desu.", vi: "Đây là quyển vở của bạn Minh.", focus: { text: "の", after: "ミンさん" } });
 GRAMMAR[1].examples.push({ jp: "あれはだれの自転車ですか。", r: "are wa dare no jitensha desu ka.", vi: "Kia là xe đạp của ai?", focus: "あれ" });
-GRAMMAR[2].examples.push({ jp: "郵便局はどこですか。", r: "yuubinkyoku wa doko desu ka.", vi: "Bưu điện ở đâu?", focus: "どこ" });
-GRAMMAR[3].examples.push({ jp: "会議は九時から十時までです。", r: "kaigi wa ku-ji kara juu-ji made desu.", vi: "Cuộc họp từ 9 giờ đến 10 giờ.", focus: "から十時まで" });
-GRAMMAR[4].examples.push({ jp: "日曜日に家族と公園へ行きます。", r: "nichiyoubi ni kazoku to kouen e ikimasu.", vi: "Chủ nhật tôi đi công viên với gia đình.", focus: "と公園へ" });
-GRAMMAR[5].examples.push({ jp: "駅で新聞を買いましょう。", r: "eki de shinbun o kaimashou.", vi: "Cùng mua báo ở nhà ga nhé.", focus: "で新聞を" });
-GRAMMAR[6].examples.push({ jp: "日本語で手紙を書きました。", r: "Nihongo de tegami o kakimashita.", vi: "Tôi đã viết thư bằng tiếng Nhật.", focus: "で手紙を" });
-GRAMMAR[7].examples.push({ jp: "この料理はおいしくて、安いです。", r: "kono ryouri wa oishikute, yasui desu.", vi: "Món này ngon và rẻ.", focus: "おいしくて" });
-GRAMMAR[8].examples.push({ jp: "漢字が少しわかります。", r: "kanji ga sukoshi wakarimasu.", vi: "Tôi hiểu được một chút kanji.", focus: "が少しわかります" });
-GRAMMAR[9].examples.push({ jp: "庭に犬が二匹います。", r: "niwa ni inu ga nihiki imasu.", vi: "Có hai con chó trong vườn.", focus: "犬が二匹います" });
+GRAMMAR[2].examples.push({ jp: "郵便局はどこですか。", r: "yuubinkyoku wa doko desu ka.", vi: "Bưu điện ở đâu?", focus: ["どこ", "ですか"] });
+GRAMMAR[3].examples.push({ jp: "会議は九時から十時までです。", r: "kaigi wa ku-ji kara juu-ji made desu.", vi: "Cuộc họp từ 9 giờ đến 10 giờ.", focus: ["から", "まで"] });
+GRAMMAR[4].examples.push({ jp: "日曜日に家族と公園へ行きます。", r: "nichiyoubi ni kazoku to kouen e ikimasu.", vi: "Chủ nhật tôi đi công viên với gia đình.", focus: ["と", "へ"] });
+GRAMMAR[5].examples.push({ jp: "駅で新聞を買いましょう。", r: "eki de shinbun o kaimashou.", vi: "Cùng mua báo ở nhà ga nhé.", focus: ["で", "を", "ましょう"] });
+GRAMMAR[6].examples.push({ jp: "日本語で手紙を書きました。", r: "Nihongo de tegami o kakimashita.", vi: "Tôi đã viết thư bằng tiếng Nhật.", focus: ["で", "を"] });
+GRAMMAR[7].examples.push({ jp: "この料理はおいしくて、安いです。", r: "kono ryouri wa oishikute, yasui desu.", vi: "Món này ngon và rẻ.", focus: "くて" });
+GRAMMAR[8].examples.push({ jp: "漢字が少しわかります。", r: "kanji ga sukoshi wakarimasu.", vi: "Tôi hiểu được một chút kanji.", focus: ["が", "わかります"] });
+GRAMMAR[9].examples.push({ jp: "庭に犬が二匹います。", r: "niwa ni inu ga nihiki imasu.", vi: "Có hai con chó trong vườn.", focus: ["に", "が", "います"] });
 GRAMMAR[10].examples.push({ jp: "毎晩三十分日本語を勉強します。", r: "maiban sanjuppun Nihongo o benkyou shimasu.", vi: "Mỗi tối tôi học tiếng Nhật 30 phút.", focus: "三十分" });
-GRAMMAR[11].examples.push({ jp: "きのうのテストは簡単でした。", r: "kinou no tesuto wa kantan deshita.", vi: "Bài kiểm tra hôm qua đã dễ.", focus: "簡単でした" });
-GRAMMAR[12].examples.push({ jp: "週末に海で泳ぎたいです。", r: "shuumatsu ni umi de oyogitai desu.", vi: "Cuối tuần tôi muốn bơi ở biển.", focus: "泳ぎたいです" });
-GRAMMAR[13].examples.push({ jp: "妹は今テレビを見ています。", r: "imouto wa ima terebi o mite imasu.", vi: "Em gái tôi đang xem ti vi.", focus: "見ています" });
-GRAMMAR[14].examples.push({ jp: "ここで靴を脱いでもいいです。", r: "koko de kutsu o nuide mo ii desu.", vi: "Ở đây có thể cởi giày.", focus: "脱いでもいい" });
-GRAMMAR[15].examples.push({ jp: "窓を開けて、部屋を掃除します。", r: "mado o akete, heya o souji shimasu.", vi: "Tôi mở cửa sổ rồi dọn phòng.", focus: "開けて" });
-GRAMMAR[16].examples.push({ jp: "今日は早く寝なければなりません。", r: "kyou wa hayaku nenakereba narimasen.", vi: "Hôm nay tôi phải ngủ sớm.", focus: "寝なければなりません" });
-GRAMMAR[17].examples.push({ jp: "わたしの趣味は写真を撮ることです。", r: "watashi no shumi wa shashin o toru koto desu.", vi: "Sở thích của tôi là chụp ảnh.", focus: "撮ることです" });
-GRAMMAR[18].examples.push({ jp: "休みの日は本を読んだり、音楽を聞いたりします。", r: "yasumi no hi wa hon o yondari, ongaku o kiitari shimasu.", vi: "Ngày nghỉ tôi đọc sách, nghe nhạc và làm vài việc khác.", focus: "読んだり" });
-GRAMMAR[19].examples.push({ jp: "日曜日はどこにも行かなかった。", r: "nichiyoubi wa doko ni mo ikanakatta.", vi: "Chủ nhật tôi đã không đi đâu cả.", focus: "行かなかった" });
-GRAMMAR[20].examples.push({ jp: "この店は安いと思います。", r: "kono mise wa yasui to omoimasu.", vi: "Tôi nghĩ quán này rẻ.", focus: "安いと思います" });
-GRAMMAR[21].examples.push({ jp: "母が作ったケーキを食べました。", r: "haha ga tsukutta keeki o tabemashita.", vi: "Tôi đã ăn chiếc bánh mẹ làm.", focus: "母が作った" });
-GRAMMAR[22].examples.push({ jp: "家を出るとき、電気を消します。", r: "ie o deru toki, denki o keshimasu.", vi: "Khi ra khỏi nhà, tôi tắt điện.", focus: "出るとき" });
-GRAMMAR[23].examples.push({ jp: "兄がわたしに傘を貸してくれました。", r: "ani ga watashi ni kasa o kashite kuremashita.", vi: "Anh trai đã cho tôi mượn ô.", focus: "貸してくれました" });
-GRAMMAR[24].examples.push({ jp: "忙しくても、毎日日本語を勉強します。", r: "isogashikute mo, mainichi Nihongo o benkyou shimasu.", vi: "Dù bận, tôi vẫn học tiếng Nhật mỗi ngày.", focus: "忙しくても" });
+GRAMMAR[11].examples.push({ jp: "きのうのテストは簡単でした。", r: "kinou no tesuto wa kantan deshita.", vi: "Bài kiểm tra hôm qua đã dễ.", focus: "でした" });
+GRAMMAR[12].examples.push({ jp: "週末に海で泳ぎたいです。", r: "shuumatsu ni umi de oyogitai desu.", vi: "Cuối tuần tôi muốn bơi ở biển.", focus: "たいです" });
+GRAMMAR[13].examples.push({ jp: "妹は今テレビを見ています。", r: "imouto wa ima terebi o mite imasu.", vi: "Em gái tôi đang xem ti vi.", focus: "ています" });
+GRAMMAR[14].examples.push({ jp: "ここで靴を脱いでもいいです。", r: "koko de kutsu o nuide mo ii desu.", vi: "Ở đây có thể cởi giày.", focus: "でもいいです" });
+GRAMMAR[15].examples.push({ jp: "窓を開けて、部屋を掃除します。", r: "mado o akete, heya o souji shimasu.", vi: "Tôi mở cửa sổ rồi dọn phòng.", focus: { text: "て", after: "開け" } });
+GRAMMAR[16].examples.push({ jp: "今日は早く寝なければなりません。", r: "kyou wa hayaku nenakereba narimasen.", vi: "Hôm nay tôi phải ngủ sớm.", focus: "なければなりません" });
+GRAMMAR[17].examples.push({ jp: "わたしの趣味は写真を撮ることです。", r: "watashi no shumi wa shashin o toru koto desu.", vi: "Sở thích của tôi là chụp ảnh.", focus: "ことです" });
+GRAMMAR[18].examples.push({ jp: "休みの日は本を読んだり、音楽を聞いたりします。", r: "yasumi no hi wa hon o yondari, ongaku o kiitari shimasu.", vi: "Ngày nghỉ tôi đọc sách, nghe nhạc và làm vài việc khác.", focus: ["だり", "たりします"] });
+GRAMMAR[19].examples.push({ jp: "日曜日はどこにも行かなかった。", r: "nichiyoubi wa doko ni mo ikanakatta.", vi: "Chủ nhật tôi đã không đi đâu cả.", focus: "なかった" });
+GRAMMAR[20].examples.push({ jp: "この店は安いと思います。", r: "kono mise wa yasui to omoimasu.", vi: "Tôi nghĩ quán này rẻ.", focus: "と思います" });
+GRAMMAR[21].examples.push({ jp: "母が作ったケーキを食べました。", r: "haha ga tsukutta keeki o tabemashita.", vi: "Tôi đã ăn chiếc bánh mẹ làm.", focus: "作った" });
+GRAMMAR[22].examples.push({ jp: "家を出るとき、電気を消します。", r: "ie o deru toki, denki o keshimasu.", vi: "Khi ra khỏi nhà, tôi tắt điện.", focus: "とき" });
+GRAMMAR[23].examples.push({ jp: "兄がわたしに傘を貸してくれました。", r: "ani ga watashi ni kasa o kashite kuremashita.", vi: "Anh trai đã cho tôi mượn ô.", focus: "てくれました" });
+GRAMMAR[24].examples.push({ jp: "忙しくても、毎日日本語を勉強します。", r: "isogashikute mo, mainichi Nihongo o benkyou shimasu.", vi: "Dù bận, tôi vẫn học tiếng Nhật mỗi ngày.", focus: "ても" });
 var GRAMMAR_EXAMPLE_FOCUS = [
-  ["は学生です", "も学生です"], ["これは", "この本"], ["どこですか", "いくらですか"],
-  ["に起きます", "しませんでした"], ["と電車で", "へ来ました"], ["で昼ご飯を", "ましょう"],
-  ["で魚を", "もう"], ["静かで", "高くないです"], ["が好きです", "ありますから"],
-  ["に本があります", "学生が三人います"], ["三つ買いました", "一週間に二回"],
-  ["寒かったです", "より速いです"], ["がほしいです", "買いに店へ行きます"],
-  ["を書いてください", "持ちましょうか"], ["撮ってもいい", "入ってはいけません"],
-  ["起きて", "安くて"], ["泳がないで", "飲まなければなりません"],
-  ["読むことができます", "寝る前に"], ["登ったことがあります", "暖かくなりました"],
-  ["行かない", "おもしろかった"], ["と思います", "と言いました"],
-  ["母が作った", "買った時計"], ["行ったとき", "押すと"],
-  ["手伝ってくれました", "教えてあげます"], ["あったら", "降っても"]
+  [["は", "です"], ["も", "ですか"]], ["これ", ["この", { text: "の", after: "だれ" }]], [["どこ", "ですか"], ["いくら", "ですか"]],
+  [["に", "ます"], "ませんでした"], [["と", "で", "へ"], ["へ", "ました"]], [["で", "を", "ませんか"], "ましょう"],
+  [["で", "を"], ["もう", "ました"]], [[{ text: "で", after: "静か" }, "です"], "くないです"], [[{ text: "が", after: "音楽" }, "好き"], ["どうして", "から"]],
+  [["に", "が", "あります"], ["に", "が", "います"]], ["三つ", "一週間に二回"],
+  ["かったです", "より"], ["がほしいです", [{ text: "に", after: "買い" }, "へ", "行きます"]],
+  ["てください", "ましょうか"], ["てもいいですか", "てはいけません"],
+  [{ text: "て", after: "起き" }, "くて"], ["ないでください", "なければなりません"],
+  ["ことができます", "前に"], ["たことがあります", [{ text: "く", after: "暖か" }, "なりました"]],
+  ["ない", "かった"], ["と思います", "と言いました"],
+  ["作った", "買った"], ["たとき", { text: "と", after: "押す" }],
+  ["てくれました", "てあげます"], ["たら", "ても"]
 ];
 GRAMMAR.forEach(function (lesson, lessonIndex) {
   GRAMMAR_EXAMPLE_FOCUS[lessonIndex].forEach(function (focus, exampleIndex) {

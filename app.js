@@ -802,6 +802,548 @@
   function normalizeJapaneseSentence(value) {
     return String(value).replace(/\s+/g, "").replace(/[。.!！?？]+$/g, "");
   }
+  var EXTRA_POS_LABELS = {
+    particle: "Trợ từ",
+    aux: "Trợ động từ / Đuôi câu",
+    counter: "Số đếm & Bộ đếm",
+    proper: "Danh từ riêng",
+    grammar_term: "Thuật ngữ ngữ pháp"
+  };
+
+  var EXTRA_GRAMMAR_ENTRIES = [
+    ["は", "", "wa", "Đánh dấu chủ đề câu; đọc là 'wa'", "particle", ["が", "も", "の", "を", "です"]],
+    ["が", "", "ga", "Đánh dấu chủ ngữ hoặc đối tượng của tính từ thích/ghét/hiểu", "particle", ["は", "を", "に", "の", "から"]],
+    ["を", "", "o", "Đánh dấu tân ngữ chịu tác động trực tiếp của động từ; đọc là 'o'", "particle", ["が", "で", "に", "へ", "は"]],
+    ["に", "", "ni", "Chỉ thời điểm, địa điểm tồn tại, mục đích hoặc người nhận", "particle", ["で", "へ", "から", "まで", "と"]],
+    ["で", "", "de", "Chỉ nơi hành động diễn ra, phương tiện hoặc công cụ", "particle", ["に", "へ", "を", "と", "から"]],
+    ["へ", "", "e", "Chỉ phương hướng di chuyển 'tới/đến'; đọc là 'e'", "particle", ["に", "で", "から", "まで", "と"]],
+    ["と", "", "to", "Nghĩa là 'và' (liệt kê hết), 'cùng với' hoặc đánh dấu trích dẫn", "particle", ["や", "も", "に", "で", "から"]],
+    ["も", "", "mo", "Mang nghĩa 'cũng' hoặc nhấn mạnh 'cả... đều'", "particle", ["は", "と", "や", "しか", "だけ"]],
+    ["の", "", "no", "Nối hai danh từ (sở hữu 'của') hoặc danh từ hóa hành động", "particle", ["は", "が", "こと", "と", "を"]],
+    ["か", "", "ka", "Đặt cuối câu để hỏi; hoặc nối các lựa chọn / câu hỏi gián tiếp", "particle", ["ですか", "かどうか", "は", "も", "ね"]],
+    ["や", "", "ya", "Liệt kê một vài ví dụ tiêu biểu ('nào là A, B...')", "particle", ["と", "など", "も", "の", "か"]],
+    ["から", "", "kara", "Chỉ điểm bắt đầu 'từ' hoặc nguyên nhân 'vì'", "particle", ["まで", "ので", "のに", "より", "どうして"]],
+    ["まで", "", "made", "Chỉ giới hạn điểm kết thúc 'đến / cho tới'", "particle", ["から", "に", "へ", "より", "だけ"]],
+    ["より", "", "yori", "Đánh dấu mốc so sánh 'hơn...'", "particle", ["一番", "ほど", "から", "まで", "どちら"]],
+    ["だけ", "", "dake", "Giới hạn ở mức 'chỉ, chỉ có'", "particle", ["しか", "も", "ばかり", "ほど", "から"]],
+    ["しか", "", "shika", "Chỉ có (luôn đi với động từ phủ định ～ない/ません)", "particle", ["だけ", "ばかり", "も", "ない", "ありません"]],
+    ["ので", "", "node", "Nêu nguyên nhân, lý do một cách khách quan, nhẹ nhàng ('vì nên')", "particle", ["から", "のに", "し", "ため", "ても"]],
+    ["のに", "", "noni", "Nối hai ý tương phản 'dù... vậy mà' hoặc chỉ công dụng 'để'", "particle", ["ので", "ても", "のに", "から", "ために"]],
+    ["ながら", "", "nagara", "Hai hành động xảy ra đồng thời ('vừa... vừa...')", "particle", ["て", "し", "あとで", "まえに", "まま"]],
+    ["し", "", "shi", "Liệt kê thêm lý do, đặc điểm ('vừa... lại vừa...')", "particle", ["から", "ので", "それに", "ながら", "も"]],
+    ["たり", "", "tari", "Liệt kê một số hành động tiêu biểu (～たり～たりします)", "particle", ["て", "や", "し", "た", "ます"]],
+    ["たら", "", "tara", "Điều kiện giả định 'nếu / sau khi'", "particle", ["ば", "なら", "と", "ても", "とき"]],
+    ["なら", "", "nara", "Nêu điều kiện hoặc gợi ý theo chủ đề người nghe vừa nhắc ('nếu là...')", "particle", ["たら", "ば", "と", "ても", "の"]],
+    ["ば", "", "ba", "Thể điều kiện 'nếu... thì...'", "particle", ["たら", "なら", "と", "ても", "のに"]],
+    ["ても", "", "temo", "Nghịch lý 'dù... vẫn...' hoặc xin phép (～てもいい)", "particle", ["たら", "でも", "のに", "ば", "いい"]],
+    ["でも", "", "demo", "Nghĩa là 'nhưng' hoặc 'dù là' (sau danh từ/tính từ な)", "particle", ["ても", "しかし", "のに", "けれど", "たら"]],
+    ["です", "", "desu", "Đuôi câu lịch sự (khẳng định hiện tại/tương lai)", "aux", ["じゃありません", "でした", "ます", "だ", "でしょう"]],
+    ["じゃありません", "", "ja arimasen", "Phủ định lịch sự của です ('không phải là')", "aux", ["です", "ではありません", "ない", "ません", "でした"]],
+    ["ではありません", "", "dewa arimasen", "Phủ định trang trọng của です ('không phải là')", "aux", ["じゃありません", "です", "ない", "ません", "でした"]],
+    ["でした", "", "deshita", "Quá khứ lịch sự của です ('đã là')", "aux", ["です", "じゃありません", "だった", "ました", "かった"]],
+    ["この", "", "kono", "Này (đứng trước danh từ: cái ... này)", "question", ["その", "あの", "どの", "これ", "ここ"]],
+    ["その", "", "sono", "Đó (đứng trước danh từ: cái ... đó)", "question", ["この", "あの", "どの", "それ", "そこ"]],
+    ["あの", "", "ano", "Kia (đứng trước danh từ: cái ... kia)", "question", ["この", "その", "どの", "あれ", "あそこ"]],
+    ["どの", "", "dono", "Nào (đứng trước danh từ: cái ... nào?)", "question", ["この", "その", "あの", "どれ", "どんな"]],
+    ["そちら", "", "sochira", "Phía đó / Ngài, anh chị (cách nói lịch sự của そこ)", "question", ["こちら", "あちら", "どちら", "そこ", "それ"]],
+    ["あちら", "", "achira", "Phía đằng kia (cách nói lịch sự của あそこ)", "question", ["こちら", "そちら", "どちら", "あそこ", "あれ"]],
+    ["だ", "", "da", "Là (thể thông thường của です)", "aux", ["です", "だった", "じゃない", "でした", "普通形"]],
+    ["だった", "", "datta", "Đã là (quá khứ thể thông thường của です)", "aux", ["だ", "でした", "じゃない", "普通形", "だった"]],
+    ["だったら", "", "dattara", "Nếu là (điều kiện với danh từ / tính từ な)", "aux", ["たら", "なら", "だ", "だった", "ても"]],
+    ["じゃない", "", "janai", "Không phải (phủ định thân mật của danh từ / tính từ な)", "aux", ["じゃありません", "ではない", "だ", "ない", "普通形"]],
+    ["ではない", "", "dewa nai", "Không phải (phủ định dạng ngắn trang trọng hơn じゃない)", "aux", ["ではありません", "じゃない", "じゃありません", "だ", "ない"]],
+    ["ない", "", "nai", "Không (đuôi phủ định dạng ngắn của động từ / tính từ い)", "aux", ["ません", "ないで", "なかった", "なく", "普通形"]],
+    ["ないで", "", "naide", "Không làm gì mà... / Đừng làm (～ないでください)", "aux", ["ないでください", "ない", "て", "ずに", "なくて"]],
+    ["なかった", "", "nakatta", "Đã không (quá khứ phủ định thể thông thường)", "aux", ["ない", "ませんでした", "だ", "た", "普通形"]],
+    ["て", "", "te", "Đuôi thể て dùng để nối động từ, yêu cầu hoặc miêu tả trạng thái", "aux", ["てください", "ています", "ても", "てから", "た"]],
+    ["た", "", "ta", "Đuôi thể quá khứ / hoàn thành (thể thông thường)", "aux", ["ました", "ない", "たり", "たら", "普通形"]],
+    ["る", "", "ru", "Đuôi động từ thể từ điển (nguyên thể)", "aux", ["ます", "ない", "た", "て", "普通形"]],
+    ["い", "", "i", "Đuôi đặc trưng của tính từ nhóm い", "aux", ["くない", "かった", "くて", "な", "く"]],
+    ["な", "", "na", "Trợ từ nối tính từ な với danh từ (hoặc đuôi cấm đoán sau Vる)", "particle", ["に", "い", "だ", "禁止形", "です"]],
+    ["く", "", "ku", "Biến tính từ い thành phó từ bổ nghĩa cho động từ (～くします/なります)", "aux", ["い", "くなる", "くする", "くて", "くない"]],
+    ["よ", "", "yo", "Trợ từ cuối câu nhấn mạnh thông tin mới, nhắc nhở nhẹ", "particle", ["ね", "か", "です", "ます", "かな"]],
+    ["ね", "", "ne", "Trợ từ cuối câu xác nhận, đồng cảm ('nhỉ, nhé')", "particle", ["よ", "か", "でしょう", "です", "ます"]],
+    ["けど", "", "kedo", "Nhưng, tuy nhiên (dạng thân mật của けれど)", "conjunction", ["が", "でも", "しかし", "のに", "けれど"]],
+    ["けれど", "", "keredo", "Nhưng, tuy nhiên (văn nói lịch sự vừa phải)", "conjunction", ["けど", "が", "でも", "しかし", "のに"]],
+    ["んです", "", "ndesu", "Giải thích nguyên nhân, hoàn cảnh hoặc nhấn mạnh (～んです)", "aux", ["んですか", "のです", "から", "ので", "です"]],
+    ["んですか", "", "ndesu ka", "Hỏi lý do, xác nhận tình huống ('vậy à? / sao lại thế?')", "aux", ["んです", "のですか", "か", "どうして", "なぜ"]],
+    ["のです", "", "no desu", "Giải thích nguyên nhân, hoàn cảnh (dạng đầy đủ của ～んです)", "aux", ["んです", "のですか", "ので", "から", "です"]],
+    ["のですか", "", "no desu ka", "Hỏi lý do hoặc xác nhận sự việc (dạng đầy đủ của ～んですか)", "aux", ["んですか", "のです", "か", "どうして", "なぜ"]],
+    ["てはいけません", "", "te wa ikemasen", "Không được phép làm, bị cấm (Vて + はいけません)", "aux", ["てもいい", "ないでください", "禁止形", "ください", "だめ"]],
+    ["はいけません", "", "wa ikemasen", "Không được phép (cấu trúc cấm đoán ～てはいけません)", "aux", ["てはいけません", "てもいい", "だめ", "禁止形", "ください"]],
+    ["なければなりません", "", "nakereba narimasen", "Phải làm gì (nghĩa vụ bắt buộc: Vない + ければなりません)", "aux", ["なくてもいい", "ないでください", "てはいけません", "ない", "はず"]],
+    ["なければならない", "", "nakereba naranai", "Phải làm gì (dạng ngắn của ～なければなりません)", "aux", ["なければなりません", "なくてもいい", "ない", "普通形", "はず"]],
+    ["ないでください", "", "naide kudasai", "Xin đừng làm (Vない + でください)", "aux", ["ください", "てはいけません", "なければなりません", "ないで", "禁止形"]],
+    ["ていただけませんか", "", "te itadakemasen ka", "Nhờ vả rất lịch sự ('anh/chị có thể ... giúp tôi được không?')", "aux", ["ください", "てくれます", "てもらいます", "ましょうか", "お願いします"]],
+    ["いただけませんか", "", "itadakemasen ka", "Có thể giúp tôi được không? (cách nhờ lịch sự)", "aux", ["ていただけませんか", "ください", "もらう", "くれる", "お願いします"]],
+    ["ています", "", "te imasu", "Đang diễn ra hoặc trạng thái kéo dài (Vて + います)", "aux", ["ていました", "います", "てあります", "てしまう", "ます"]],
+    ["ていました", "", "te imashita", "Đã đang làm / từng trong trạng thái (quá khứ của ～ています)", "aux", ["ています", "います", "ました", "ていた", "あります"]],
+    ["ていますか", "", "te imasu ka", "Đang làm ... phải không? / Đã có trạng thái ... chưa?", "aux", ["ています", "います", "か", "ます", "ありません"]],
+    ["てくれます", "", "te kuremasu", "Ai đó làm giúp mình (hướng về phía người nói)", "aux", ["てくれました", "てもらいます", "てあげます", "くれる", "ていただけませんか"]],
+    ["てくれました", "", "te kuremashita", "Ai đó đã làm giúp mình (quá khứ của ～てくれます)", "aux", ["てくれます", "てもらいました", "くれる", "ました", "てあげます"]],
+    ["てもらいます", "", "te moraimasu", "Nhờ / nhận được việc ai đó làm giúp cho mình", "aux", ["てもらいました", "てくれます", "てあげます", "もらう", "ていただけませんか"]],
+    ["てもらいました", "", "te moraimashita", "Đã nhờ / được ai đó làm giúp (quá khứ của ～てもらいます)", "aux", ["てもらいます", "てくれました", "もらう", "ました", "てくれます"]],
+    ["てあります", "", "te arimasu", "Đã được làm sẵn và trạng thái vẫn còn đó (tha động từ)", "aux", ["ておきます", "ています", "あります", "と書いてあります", "ます"]],
+    ["ておきます", "", "te okimasu", "Làm chuẩn bị sẵn trước cho việc sau (Vて + おきます)", "aux", ["てあります", "ています", "ます", "まえに", "準備"]],
+    ["ていただきました", "", "te itadakimashita", "Đã được người trên làm giúp (khiêm nhường ngữ)", "aux", ["てくれました", "てもらいました", "ていただけませんか", "ました", "てあげます"]],
+    ["てから", "", "te kara", "Sau khi làm xong việc trước rồi mới làm tiếp (Vて + から)", "particle", ["あとで", "まえに", "から", "て", "とき"]],
+    ["ていません", "", "te imasen", "Vẫn chưa làm hoặc hiện tại không đang làm (～ていません)", "aux", ["ています", "まだ", "ていました", "ません", "います"]],
+    ["てください", "", "te kudasai", "Yêu cầu lịch sự 'xin hãy...' (Vて + ください)", "aux", ["ください", "ないでください", "て", "ましょうか", "てくれます"]],
+    ["てもいいですか", "", "te mo ii desu ka", "Xin phép lịch sự ('tôi làm ... có được không?')", "aux", ["てもいい", "でもいいです", "てはいけません", "いい", "か"]],
+    ["でもいいです", "", "de mo ii desu", "Cho phép làm (sau động từ biến âm で như 脱いで)", "aux", ["てもいいですか", "てはいけません", "ても", "いい", "です"]],
+    ["ないです", "", "nai desu", "Không (phủ định lịch sự nhẹ của tính từ い: ～くないです)", "aux", ["くないです", "ありません", "ない", "ません", "です"]],
+    ["くないです", "", "kunai desu", "Không... (phủ định lịch sự của tính từ い)", "aux", ["くない", "くありません", "ないです", "かった", "いい"]],
+    ["かった", "", "katta", "Quá khứ dạng ngắn của tính từ い ('đã...')", "aux", ["かったです", "くない", "かったら", "た", "い"]],
+    ["かったです", "", "katta desu", "Quá khứ lịch sự của tính từ い ('đã...')", "aux", ["かった", "くないです", "でした", "い", "です"]],
+    ["かったら", "", "kattara", "Nếu... (điều kiện của tính từ い: Aかったら)", "aux", ["たら", "ければ", "なら", "かった", "ても"]],
+    ["くて", "", "kute", "Dạng nối tính từ い ('vừa... vừa...' hoặc nguyên nhân)", "aux", ["い", "て", "で", "くない", "かった"]],
+    ["ければ", "", "kereba", "Nếu... (điều kiện dạng ば của tính từ い / ～なければ)", "aux", ["ば", "たら", "なら", "なければなりません", "いい"]],
+    ["がほしいです", "", "ga hoshii desu", "Muốn có (danh từ + がほしいです)", "aux", ["ほしい", "たいです", "が", "もらいます", "あります"]],
+    ["たいです", "", "tai desu", "Muốn làm gì (Vます-stem + たいです)", "aux", ["たい", "がほしいです", "ます", "ましょう", "ません"]],
+    ["ましたか", "", "mashita ka", "Câu hỏi quá khứ lịch sự ('đã ... chưa?')", "aux", ["ました", "ませんでした", "ます", "か", "た"]],
+    ["たことがあります", "", "ta koto ga arimasu", "Đã từng có trải nghiệm làm gì (Vた + ことがあります)", "aux", ["ことがあります", "こと", "あります", "た", "前に"]],
+    ["ことがあります", "", "koto ga arimasu", "Đã từng làm (sau Vた) hoặc thỉnh thoảng có lúc (sau Vる)", "aux", ["たことがあります", "ことができます", "こと", "あります", "ます"]],
+    ["ことができます", "", "koto ga dekimasu", "Có thể làm việc gì (Vる + ことができます)", "aux", ["できます", "こと", "可能形", "が", "ます"]],
+    ["ことです", "", "koto desu", "Danh từ hóa hành động làm vị ngữ (Sở thích là việc...)", "aux", ["こと", "ことができます", "たことがあります", "の", "です"]],
+    ["たばかり", "", "ta bakari", "Vừa mới làm xong (cảm nhận chủ quan còn mới)", "aux", ["ばかり", "ところです", "た", "ところ", "もう"]],
+    ["ところです", "", "tokoro desu", "Sắp làm / Đang làm / Vừa làm xong (tùy thể của V trước ところ)", "aux", ["ところ", "たばかり", "ています", "です", "ばかり"]],
+    ["たとき", "", "ta toki", "Khi đã làm / sau khi làm (Vた + とき)", "aux", ["とき", "まえに", "あとで", "たら", "と"]],
+    ["だり", "", "dari", "Liệt kê hành động tiêu biểu (sau động từ âm đục như 読んだ)", "particle", ["たり", "たりします", "し", "て", "や"]],
+    ["たりします", "", "tari shimasu", "Làm các việc như là... (Vたり Vたりします)", "aux", ["たり", "だり", "します", "し", "ます"]],
+    ["のほうが", "", "no hou ga", "Đánh dấu vế nổi trội hơn trong câu so sánh (Aより Bのほうが)", "particle", ["より", "ほう", "一番", "どちら", "が"]],
+    ["と言いました", "", "to iimashita", "Đã nói rằng... (trích dẫn lời nói)", "aux", ["と言っていました", "と思います", "と", "言う", "ました"]],
+    ["と言っていました", "", "to itte imashita", "Đã nói / dặn rằng... (trích dẫn lại thông tin)", "aux", ["と言いました", "と書いてあります", "と", "います", "ました"]],
+    ["と書いてあります", "", "to kaite arimasu", "Có viết/ghi rằng... (trên biển báo, văn bản)", "aux", ["てあります", "と言っていました", "と", "書く", "あります"]],
+    ["させます", "", "sasemasu", "Thể sai khiến ('cho phép / bảo ai làm gì')", "aux", ["させてください", "使役形", "られます", "ます", "に"]],
+    ["させてください", "", "sasete kudasai", "Xin hãy cho phép tôi làm... (V使役て + ください)", "aux", ["させます", "せてください", "使役形", "ください", "お願いします"]],
+    ["せてください", "", "sete kudasai", "Xin hãy cho phép tôi làm... (đuôi sai khiến nhóm I + てください)", "aux", ["させてください", "させます", "使役形", "ください", "お願いします"]],
+    ["れます", "", "remasu", "Đuôi thể bị động hoặc khả năng của động từ nhóm I", "aux", ["れました", "られます", "によって", "ます", "に"]],
+    ["れました", "", "remashita", "Quá khứ thể bị động / khả năng của động từ nhóm I", "aux", ["れます", "られました", "によって", "ました", "に"]],
+    ["られます", "", "raremasu", "Thể bị động hoặc thể khả năng / tôn kính của động từ nhóm II", "aux", ["られました", "られる", "れます", "自動詞", "によって"]],
+    ["られました", "", "raremashita", "Quá khứ thể bị động / khả năng của động từ nhóm II", "aux", ["られます", "れました", "によって", "ました", "自動詞"]],
+    ["そう", "", "sou", "Trông có vẻ (sau gốc V/A) hoặc Nghe nói rằng (sau 普通形)", "aux", ["そうです", "そうな", "そうに", "ようです", "みたい"]],
+    ["になります", "", "ni narimasu", "Trở thành / hoặc đuôi kính ngữ tôn trọng (お + Vます-stem + になります)", "aux", ["お", "尊敬語", "なる", "します", "ます"]],
+    ["します", "", "shimasu", "Làm (lịch sự của する) / hoặc đuôi khiêm nhường (お/ご + V + します)", "aux", ["する", "お", "ご", "謙譲語", "ます"]],
+    ["つもりです", "", "tsumori desu", "Dự định, có ý định làm gì (Vる/Vない + つもりです)", "aux", ["ようと思っています", "予定", "意向形", "です", "つもり"]],
+    ["ようと思っています", "", "you to omotte imasu", "Đang dự định làm (thể ý hướng + と思っています)", "aux", ["と思っています", "つもりです", "意向形", "思う", "ます"]],
+    ["はずです", "", "hazu desu", "Chắc hẳn là (suy đoán có căn cứ)", "aux", ["はず", "かもしれません", "でしょう", "ようです", "そうです"]],
+    ["どうか", "", "dou ka", "Có hay không (trong câu hỏi gián tiếp ～かどうか)", "particle", ["かどうか", "か", "どう", "疑問詞", "ですか"]],
+    ["かどうか", "", "ka dou ka", "Có hay không (nối câu hỏi có/không vào câu lớn)", "particle", ["どうか", "か", "疑問詞", "質問", "ます"]],
+    ["何時に", "", "nanji ni", "Vào lúc mấy giờ (câu hỏi thời điểm)", "question", ["何時", "に", "か", "いつ", "時間"]],
+    ["てしまう", "", "te shimau", "Làm xong hoàn toàn hoặc lỡ làm điều gì đó (thể ngắn)", "aux", ["てしまいます", "てしまいました", "ちゃいます", "ちゃいました", "しまう"]],
+    ["てしまいます", "", "te shimaimasu", "Làm xong hoàn toàn hoặc lỡ làm mất (～てしまいます)", "aux", ["てしまいました", "ちゃいます", "ちゃいました", "しまう", "ます"]],
+    ["てしまいました", "", "te shimaimashita", "Đã hoàn tất hoặc đã lỡ làm mất (quá khứ của ～てしまいます)", "aux", ["てしまいます", "ちゃいました", "ました", "しまう", "てしまう"]],
+    ["ちゃいます", "", "chaimasu", "Làm xong / lỡ làm (dạng nói gọn của ～てしまいます)", "aux", ["ちゃいました", "てしまいます", "てしまいました", "ます", "しまう"]],
+    ["ちゃいました", "", "chaimashita", "Đã lỡ / đã làm xong (dạng nói gọn của ～てしまいます)", "aux", ["ちゃいます", "てしまいました", "てしまいます", "ました", "しまう"]],
+    ["たほうがいい", "", "ta hou ga ii", "Nên làm gì (khuyên nhủ tích cực: Vた + ほうがいい)", "aux", ["ないほうがいい", "ほう", "いい", "たら", "ば"]],
+    ["ないほうがいい", "", "nai hou ga ii", "Không nên làm gì (khuyên nhủ tránh làm: Vない + ほうがいい)", "aux", ["たほうがいい", "ほう", "ないでください", "いい", "ない"]],
+    ["ほう", "", "hou", "Phía / hướng / lựa chọn so sánh (～のほうがいい)", "noun", ["たほうがいい", "ないほうがいい", "より", "どちら", "一番"]],
+    ["かもしれません", "", "kamoshiremasen", "Có lẽ, biết đâu chừng (khả năng ~50%)", "aux", ["かもしれない", "でしょう", "はずです", "そうです", "と思います"]],
+    ["かもしれない", "", "kamoshirenai", "Có lẽ (dạng ngắn của ～かもしれません)", "aux", ["かもしれません", "でしょう", "はず", "普通形", "と思います"]],
+    ["と思います", "", "to omoimasu", "Tôi nghĩ rằng... (nêu ý kiến cá nhân)", "aux", ["と思っています", "思う", "でしょう", "かもしれません", "と"]],
+    ["と思っています", "", "to omotte imasu", "Đang dự định / đang nghĩ rằng (V意向形 + と思っています)", "aux", ["と思います", "思う", "つもり", "予定", "います"]],
+    ["まま", "", "mama", "Giữ nguyên trạng thái như vậy (Vた/Nの + まま)", "noun", ["とおりに", "ながら", "ば", "てあります", "状態"]],
+    ["によって", "", "ni yotte", "Bởi (tác nhân câu bị động) hoặc Tùy theo / Nhờ vào", "particle", ["られます", "から", "で", "に", "自動詞"]],
+    ["どうやって", "", "douyatte", "Làm bằng cách nào, làm thế nào?", "question", ["どう", "どんな", "どこ", "なぜ", "どうして"]],
+    ["お", "", "o", "Tiền tố kính ngữ / lịch sự đặt trước danh từ hoặc gốc động từ", "aux", ["ご", "尊敬語", "謙譲語", "お帰り", "お持ち"]],
+    ["ご", "", "go", "Tiền tố kính ngữ / lịch sự đặt trước danh từ gốc Hán", "aux", ["お", "尊敬語", "謙譲語", "ご連絡", "ます"]],
+    ["おもう", "思う", "omou", "Nghĩ, cho rằng (～と思います)", "verb", ["と思います", "と思っています", "考える", "気持ち", "意見"]],
+    ["なる", "", "naru", "Trở nên, trở thành (Aくなる / Nになる / ～ようになる)", "verb", ["く", "ように", "お帰り", "する", "あります"]],
+    ["くれる", "", "kureru", "Cho tôi / làm giúp cho tôi (hướng về người nói)", "verb", ["てくれます", "もらう", "あげる", "くださる", "私"]],
+    ["ちがう", "違う", "chigau", "Khác, nhầm, sai rồi", "verb", ["同じ", "間違う", "まちがう", "いいえ", "そうです"]],
+    ["だす", "出す", "dasu", "Nộp (bài/đơn), gửi (thư), lấy ra", "verb", ["出る", "申込書", "手紙", "宿題", "渡す"]],
+    ["こむ", "混む", "komu", "Đông đúc, tắc nghẽn (đường, tàu)", "verb", ["込む", "道", "電車", "車", "多い"]],
+    ["えいが", "映画", "eiga", "Phim điện ảnh", "noun", ["映画館", "見る", "テレビ", "おもしろい", "音楽"]],
+    ["はやい", "速い", "hayai", "Nhanh (tốc độ)", "adj_i", ["早い", "遅い", "電車", "車", "走る"]],
+    ["テスト", "", "tesuto", "Bài kiểm tra, kỳ thi", "noun", ["試験", "勉強", "問題", "難しい", "簡単"]],
+    ["ぎもんし", "疑問詞", "gimonshi", "Từ nghi vấn (だれ, なに, どこ, いつ, どう...)", "grammar_term", ["か", "かどうか", "だれ", "なに", "どこ"]],
+    ["ます", "", "masu", "Đuôi động từ thể lịch sự (hiện tại/tương lai)", "aux", ["ません", "ました", "ませんでした", "ましょう", "です"]],
+    ["ません", "", "masen", "Phủ định lịch sự của động từ ('không...')", "aux", ["ます", "ませんでした", "ない", "ませんか", "じゃありません"]],
+    ["ました", "", "mashita", "Quá khứ lịch sự của động từ ('đã...')", "aux", ["ます", "ませんでした", "た", "でした", "もう"]],
+    ["ませんでした", "", "masen deshita", "Quá khứ phủ định lịch sự của động từ ('đã không...')", "aux", ["ません", "ました", "なかった", "ます", "でした"]],
+    ["ましょう", "", "mashou", "Đề nghị cùng làm hoặc đề nghị giúp ('cùng... nhé')", "aux", ["ませんか", "ましょうか", "ます", "たい", "よう"]],
+    ["ましょうか", "", "mashou ka", "Chủ động đề nghị làm giúp ('để tôi... giúp nhé?')", "aux", ["ましょう", "ませんか", "ください", "てあげます", "ます"]],
+    ["ませんか", "", "masen ka", "Lời mời, rủ rê nhẹ nhàng ('làm... cùng không?')", "aux", ["ましょう", "ましょうか", "ません", "ます", "ください"]],
+    ["でしょう", "", "deshou", "Phỏng đoán tương đối chắc hoặc xác nhận nhẹ ('chắc là / nhỉ')", "aux", ["かもしれません", "はずです", "と思います", "です", "そうです"]],
+    ["ください", "", "kudasai", "Yêu cầu lịch sự 'xin hãy...' (Vて + ください)", "aux", ["ないでください", "ていただけませんか", "ましょう", "てください", "お願いします"]],
+    ["あります", "", "arimasu", "Có, tồn tại (dùng cho đồ vật, cây cối, sự việc)", "verb", ["います", "ある", "ない", "ありました", "てあります"]],
+    ["います", "", "imasu", "Có, tồn tại (dùng cho người, động vật) hoặc đang diễn ra (Vています)", "verb", ["あります", "いる", "いない", "いました", "ています"]],
+    ["こと", "", "koto", "Danh từ hóa hành động (～ことができます / ～ことがあります)", "noun", ["の", "もの", "とき", "ため", "ところ"]],
+    ["とき", "時", "toki", "Khi, lúc (Vる/Vた/Nの + とき)", "noun", ["まえに", "あとで", "ながら", "ところ", "時間"]],
+    ["まえに", "前に", "mae ni", "Trước khi (Vる / Nの + 前に)", "noun", ["あとで", "とき", "ながら", "から", "まで"]],
+    ["あとで", "後で", "ato de", "Sau khi (Vた / Nの + あとで)", "noun", ["まえに", "とき", "てから", "それから", "ながら"]],
+    ["ほしい", "欲しい", "hoshii", "Muốn có (danh từ + がほしいです)", "adj_i", ["たい", "ほしいです", "すき", "いる", "もらう"]],
+    ["たい", "", "tai", "Muốn làm (Vます-stem + たいです)", "aux", ["ほしい", "つもり", "よう", "ます", "ほしい"]],
+    ["はず", "", "hazu", "Chắc hẳn là (phán đoán có căn cứ)", "noun", ["でしょう", "かもしれません", "そうです", "ようです", "場合"]],
+    ["ところ", "所", "tokoro", "Chỗ; hoặc giai đoạn hành động (sắp / đang / vừa xong)", "noun", ["ばかり", "まえに", "あとで", "とき", "ばしょ"]],
+    ["ばかり", "", "bakari", "Vừa mới làm xong (theo cảm nhận của người nói) hoặc 'toàn là'", "particle", ["ところ", "だけ", "しか", "もう", "たった今"]],
+    ["そうです", "", "sou desu", "Trông có vẻ (sau gốc V/A) hoặc Nghe nói rằng (sau 普通形)", "aux", ["ようです", "みたいです", "でしょう", "かもしれません", "はず"]],
+    ["そうな", "", "sou na", "Trông có vẻ (dùng bổ nghĩa trước danh từ: そうな + N)", "aux", ["そうです", "そうに", "ようです", "みたい", "らしい"]],
+    ["そうに", "", "sou ni", "Trông có vẻ (dùng bổ nghĩa cho động từ: そうに + V)", "aux", ["そうです", "そうな", "ようです", "みたい", "く"]],
+    ["ようです", "", "you desu", "Hình như là (suy đoán dựa trên dấu hiệu)", "aux", ["そうです", "みたいです", "はず", "でしょう", "かもしれません"]],
+    ["みたい", "", "mitai", "Giống như, hình như là (dùng trong văn nói)", "adj_na", ["ようです", "そうです", "らしい", "と", "よう"]],
+    ["ために", "", "tame ni", "Vì, để nhằm mục đích (Vる/Nの + ために)", "noun", ["ように", "のに", "から", "ので", "目的"]],
+    ["ように", "", "you ni", "Để đạt mục tiêu / như là / cố gắng (～ようになる/する)", "aux", ["ために", "とおりに", "ようです", "ようにします", "ようになります"]],
+    ["とおりに", "", "toori ni", "Đúng theo như (hướng dẫn, lời nói, mẫu)", "noun", ["ように", "ために", "まま", "あとで", "じゅんばん"]],
+    ["日本語", "日本語", "Nihongo", "Tiếng Nhật", "noun", ["日本", "日本人", "英語", "中国", "漢字"]],
+    ["漢字", "漢字", "kanji", "Chữ Hán (Kanji)", "noun", ["日本語", "ひらがな", "カタカナ", "文字", "読む"]],
+    ["富士山", "富士山", "Fujisan", "Núi Phú Sĩ", "proper", ["山", "日本", "登る", "高い", "きれい"]],
+    ["東京", "東京", "Toukyou", "Tokyo (thủ đô Nhật Bản)", "proper", ["日本", "京都", "町", "駅", "電車"]],
+    ["京都", "京都", "Kyouto", "Kyoto (cố đô Nhật Bản)", "proper", ["日本", "東京", "お寺", "秋", "観光"]],
+    ["田中", "田中", "Tanaka", "Tanaka (họ người Nhật phổ biến)", "proper", ["さん", "先生", "友だち", "会社員", "学生"]],
+    ["ミン", "", "Min", "Minh (tên riêng)", "proper", ["さん", "学生", "友だち", "わたし", "あなた"]],
+    ["さん", "", "san", "Anh / Chị / Bạn (hậu tố lịch sự sau tên người)", "noun", ["ちゃん", "くん", "先生", "名前", "人"]],
+    ["普通形", "普通形", "futsuukei", "Thể thông thường (dạng ngắn thân mật trong tiếng Nhật)", "grammar_term", ["意向形", "可能形", "命令形", "禁止形", "使役形"]],
+    ["意向形", "意向形", "ikoukei", "Thể ý hướng (dùng để rủ hoặc nêu dự định ～ようと思っています)", "grammar_term", ["普通形", "可能形", "つもり", "予定", "ましょう"]],
+    ["可能形", "可能形", "kanoukei", "Thể khả năng (có thể làm được việc gì)", "grammar_term", ["普通形", "できます", "見えます", "聞こえます", "こと"]],
+    ["自動詞", "自動詞", "jidoushi", "Tự động từ (diễn tả sự việc tự xảy ra, thường đi với が)", "grammar_term", ["他動詞", "が", "開く", "閉まる", "壊れる"]],
+    ["他動詞", "他動詞", "tadoushi", "Tha động từ (hành động tác động có chủ ý, thường đi với を)", "grammar_term", ["自動詞", "を", "開ける", "閉める", "壊す"]],
+    ["命令形", "命令形", "meireikei", "Thể mệnh lệnh trực tiếp ('hãy làm!')", "grammar_term", ["禁止形", "ください", "普通形", "使役形", "ないで"]],
+    ["禁止形", "禁止形", "kinshikei", "Thể cấm đoán trực tiếp ('cấm làm!': Vる + な)", "grammar_term", ["命令形", "てはいけません", "禁止", "ないで", "普通形"]],
+    ["使役形", "使役形", "shiekikei", "Thể sai khiến (cho phép hoặc yêu cầu/bắt ai làm gì)", "grammar_term", ["尊敬語", "謙譲語", "普通形", "ください", "もらう"]],
+    ["尊敬語", "尊敬語", "sonkeigo", "Kính ngữ tôn trọng (nâng hành động của người nghe/người trên)", "grammar_term", ["謙譲語", "いらっしゃる", "おっしゃる", "召し上がる", "ご覧になる"]],
+    ["謙譲語", "謙譲語", "kenjougo", "Khiêm nhường ngữ (hạ mình để tôn trọng đối phương)", "grammar_term", ["尊敬語", "うかがう", "いたす", "拝見", "申し上げる"]],
+    ["みがく", "磨く", "migaku", "Đánh (răng), chải, mài giũa", "verb", ["歯", "歯ブラシ", "歯磨き粉", "洗う", "朝"]],
+    ["お帰り", "お帰り", "okaeri", "Việc trở về (dạng lịch sự trong お帰りになります)", "noun", ["帰る", "尊敬語", "お宅", "家", "ただいま"]],
+    ["お持ち", "お持ち", "omochi", "Việc mang cầm (dạng khiêm nhường trong お持ちします)", "noun", ["持つ", "謙譲語", "荷物", "資料", "手"]],
+    ["申込書", "申込書", "moushikomisho", "Đơn đăng ký, phiếu đăng ký", "noun", ["申し込む", "申し込み", "書き方", "書く", "確認"]],
+    ["七時", "七時", "shichi-ji", "7 giờ", "time", ["いま", "毎朝", "起きる", "何時", "時間"]],
+    ["九時", "九時", "ku-ji", "9 giờ", "time", ["十時", "会議", "から", "まで", "何時"]],
+    ["十時", "十時", "juu-ji", "10 giờ", "time", ["九時", "時間", "半分", "から", "まで"]],
+    ["三人", "三人", "sannin", "Ba người", "num", ["ひとり", "ふたり", "何人", "学生", "人"]],
+    ["二匹", "二匹", "nihiki", "Hai con (động vật nhỏ)", "num", ["犬", "猫", "何匹", "いる", "庭"]],
+    ["二回", "二回", "nikai", "Hai lần", "num", ["一週間", "一回", "何回", "一度", "毎日"]],
+    ["一週間", "一週間", "isshuukan", "Một tuần lễ", "time", ["先週", "今週", "来週", "週末", "二回"]],
+    ["百年", "百年", "hyaku-nen", "Một trăm năm", "time", ["百", "今年", "去年", "来年", "建てる"]],
+    ["三十分", "三十分", "sanjuppun", "Ba mươi phút", "time", ["半分", "時間", "毎晩", "勉強", "何分"]],
+    ["勉強", "勉強", "benkyou", "Việc học tập", "noun", ["学校", "学生", "宿題", "試験", "日本語"]],
+    ["結婚", "結婚", "kekkon", "Việc kết hôn", "noun", ["家族", "奥さん", "ご主人", "する", "お祝い"]],
+    ["掃除", "掃除", "souji", "Việc dọn dẹp", "noun", ["掃除機", "部屋", "片付ける", "窓", "洗う"]],
+    ["写真", "写真", "shashin", "Bức ảnh", "noun", ["撮る", "カメラ", "思い出", "見る", "旅行"]],
+    ["ボタン", "", "botan", "Cái nút bấm, cúc áo", "noun", ["押す", "ドア", "開く", "閉める", "引く"]],
+    ["円", "円", "en", "Yên Nhật (đơn vị tiền tệ)", "num", ["いくら", "お金", "財布", "銀行", "高い"]],
+    ["人", "人", "hito", "Người", "noun", ["男の人", "女の人", "あの人", "ひとり", "ふたり"]]
+  ];
+
+  var grammarWordLookup = Object.create(null);
+  var grammarSurfaceMap = Object.create(null);
+  var grammarSingleKanjiMap = Object.create(null);
+  var grammarMaxSurfaceLen = 1;
+
+  function registerGrammarSurface(surface, key, overwrite) {
+    if (!surface || surface.indexOf("~") >= 0 || surface.indexOf("～") >= 0) return;
+    if (!grammarSurfaceMap[surface] || overwrite) {
+      grammarSurfaceMap[surface] = key;
+      if (surface.length > grammarMaxSurfaceLen) grammarMaxSurfaceLen = surface.length;
+    }
+  }
+
+  function addVerbConjugations(baseJp, baseKana, key) {
+    var forms = [];
+    if (!baseJp || baseJp.indexOf("~") >= 0) return;
+    var godanRuExceptions = ["かえる", "はいる", "はしる", "しる", "きる", "しゃべる", "すべる", "へる", "いる", "あせる", "かえ"];
+    var honorificIrregular = {
+      "いらっしゃる": "いらっしゃい",
+      "おっしゃる": "おっしゃい",
+      "なさる": "なさい",
+      "くださる": "ください",
+      "ござる": "ござい"
+    };
+    var isSuru = baseKana === "する" || baseKana.endsWith("する");
+    var isKuru = baseKana === "くる" || baseKana === "来る";
+    var isIchidan = !isSuru && !isKuru && !honorificIrregular[baseKana] && baseKana.endsWith("る") && baseKana.length >= 2 &&
+      "えけせてねへめれげぜでべぺいきしちにひみりぎじぢびぴ".indexOf(baseKana.charAt(baseKana.length - 2)) >= 0 &&
+      godanRuExceptions.indexOf(baseKana) < 0;
+
+    if (honorificIrregular[baseKana]) {
+      var hStem = baseJp.slice(0, -baseKana.length) + honorificIrregular[baseKana];
+      forms = [hStem + "ます", hStem + "ませんか", hStem + "ません", hStem + "ました", hStem + "ませんでした"];
+    } else if (baseKana === "する") {
+      forms = ["し", "します", "しません", "しました", "しませんでした", "して", "した", "しない", "しなかった", "しなければ", "しよう", "しろ", "できる", "でき", "できます", "される", "させる", "させ", "させて"];
+    } else if (isSuru) {
+      var sStem = baseJp.slice(0, -2);
+      ["し", "します", "しません", "しました", "しませんでした", "して", "した", "しない", "しなかった", "しなければ", "しよう", "できる", "できます", "され", "させ"].forEach(function (suf) {
+        forms.push(sStem + suf);
+      });
+    } else if (isKuru) {
+      var kStem = baseJp.slice(0, -1);
+      var isKanjiKuru = baseJp.charAt(0) === "来";
+      if (isKanjiKuru) {
+        forms = ["来", "来ます", "来ません", "来ました", "来ませんでした", "来て", "来た", "来たら", "来たり", "来ない", "来なかった", "来なければ", "来よう", "来られる", "来させる"];
+      } else {
+        forms = [kStem + "ます", kStem + "ません", kStem + "ました", kStem + "ませんでした", kStem + "て", kStem + "た", kStem + "たら", kStem + "たり", "こない", "こなかった", "こなければ", "こよう"];
+      }
+    } else if (isIchidan) {
+      var iStem = baseJp.slice(0, -1);
+      ["ます", "ません", "ました", "ませんでした", "て", "た", "たら", "たり", "ない", "なかった", "なければ", "たい", "たいです", "よう", "られる", "られます", "られ", "られました", "させる", "させます", "させ", "させて", "れば", "ろ", "ながら", "すぎる", "すぎます", "すぎました", "やすい", "にくい", "ています", "ていました", "ていません", "ている", "ていた", "ていない", "ておく", "てある", "てしまう", "てしまいます", "てしまいました"].forEach(function (suf) {
+        forms.push(iStem + suf);
+      });
+      if (iStem.length >= 1) forms.push(iStem);
+    } else {
+      var last = baseJp.slice(-1);
+      var gStem = baseJp.slice(0, -1);
+      var map = {
+        "う": { i: "い", a: "わ", te: "って", ta: "った", e: "え", o: "おう" },
+        "く": { i: "き", a: "か", te: "いて", ta: "いた", e: "け", o: "こう" },
+        "ぐ": { i: "ぎ", a: "が", te: "いで", ta: "いだ", e: "げ", o: "ごう" },
+        "す": { i: "し", a: "さ", te: "して", ta: "した", e: "せ", o: "そう" },
+        "つ": { i: "ち", a: "た", te: "って", ta: "った", e: "て", o: "とう" },
+        "ぬ": { i: "に", a: "な", te: "んで", ta: "んだ", e: "ね", o: "のう" },
+        "ぶ": { i: "び", a: "ば", te: "んで", ta: "んだ", e: "べ", o: "ぼう" },
+        "む": { i: "み", a: "ま", te: "んで", ta: "んだ", e: "め", o: "もう" },
+        "る": { i: "り", a: "ら", te: "って", ta: "った", e: "れ", o: "ろう" }
+      };
+      var row = map[last];
+      if (row) {
+        if (baseKana === "いく" || baseKana === "行く") {
+          row = { i: "き", a: "か", te: "って", ta: "った", e: "け", o: "こう" };
+        }
+        [row.i + "ます", row.i + "ません", row.i + "ました", row.i + "ませんでした", row.i + "たい", row.i + "たいです", row.i + "ながら", row.i + "すぎる", row.i + "すぎます", row.i + "すぎました", row.i + "やすい", row.i + "にくい",
+          row.te, row.ta, row.ta + "ら", row.ta + "り", row.te + "います", row.te + "いました", row.te + "いません", row.te + "いる", row.te + "いた", row.te + "いない",
+          row.a + "ない", row.a + "なかった", row.a + "なければ", row.a + "れる", row.a + "れます", row.a + "れました", row.a + "せる", row.a + "せます", row.a + "せて",
+          row.e + "ば", row.e + "る", row.e, row.o].forEach(function (f) {
+          forms.push(gStem + f);
+        });
+        if (gStem.length >= 1) forms.push(gStem + row.i);
+      }
+    }
+    forms.forEach(function (f) {
+      registerGrammarSurface(f, key, false);
+    });
+  }
+
+  function addAdjIConjugations(baseJp, baseKana, key) {
+    if (!baseJp || !baseJp.endsWith("い") || baseJp.length < 2) return;
+    if (baseKana === "いい" || baseKana === "良い") {
+      ["よく", "よかった", "よくない", "よくなかった"].forEach(function (f) {
+        registerGrammarSurface(f, key, false);
+      });
+      return;
+    }
+    var stem = baseJp.slice(0, -1);
+    ["く", "くない", "くないです", "かった", "かったです", "くなかった", "くて", "ければ", "そう", "さ"].forEach(function (suf) {
+      registerGrammarSurface(stem + suf, key, false);
+    });
+  }
+
+  (function buildGrammarWordIndex() {
+    ALL_WORDS.forEach(function (word) {
+      grammarWordLookup[word.id] = word;
+      if (word.j) registerGrammarSurface(word.j, word.id, true);
+      if (word.k) registerGrammarSurface(word.k, word.id, !grammarSurfaceMap[word.k]);
+      if (word.pos === "verb") {
+        if (word.j) addVerbConjugations(word.j, word.k, word.id);
+        addVerbConjugations(word.k, word.k, word.id);
+      } else if (word.pos === "adj_i") {
+        if (word.j) addAdjIConjugations(word.j, word.k, word.id);
+        addAdjIConjugations(word.k, word.k, word.id);
+      }
+      if (word.j) {
+        for (var ci = 0; ci < word.j.length; ci++) {
+          var ch = word.j.charAt(ci);
+          if (/[\u4e00-\u9faf]/.test(ch) && !grammarSingleKanjiMap[ch]) {
+            grammarSingleKanjiMap[ch] = word.id;
+          }
+        }
+      }
+    });
+    EXTRA_GRAMMAR_ENTRIES.forEach(function (item) {
+      var id = "G|" + (item[1] || item[0]);
+      var existingKey = grammarSurfaceMap[item[1] || item[0]];
+      if (existingKey && grammarWordLookup[existingKey] && !grammarWordLookup[existingKey].isVirtual) {
+        if (!grammarWordLookup[existingKey].relatedHints) {
+          grammarWordLookup[existingKey].relatedHints = item[5] || [];
+        }
+        return;
+      }
+      var entry = {
+        id: id,
+        k: item[0],
+        j: item[1],
+        r: item[2],
+        v: item[3],
+        pos: item[4],
+        c: "misc",
+        isVirtual: true,
+        relatedHints: item[5] || []
+      };
+      grammarWordLookup[id] = entry;
+      registerGrammarSurface(item[0], id, !item[1] || !grammarSurfaceMap[item[0]]);
+      if (item[1]) registerGrammarSurface(item[1], id, true);
+      if (item[4] === "verb") {
+        if (item[1]) addVerbConjugations(item[1], item[0], id);
+        addVerbConjugations(item[0], item[0], id);
+      } else if (item[4] === "adj_i") {
+        if (item[1]) addAdjIConjugations(item[1], item[0], id);
+        addAdjIConjugations(item[0], item[0], id);
+      }
+    });
+    if (grammarSurfaceMap["ともだち"]) registerGrammarSurface("友だち", grammarSurfaceMap["ともだち"], true);
+    if (grammarSurfaceMap["こども"]) registerGrammarSurface("子ども", grammarSurfaceMap["こども"], true);
+    ["勉強", "結婚", "掃除", "予約", "練習", "留学", "連絡", "運転", "説明", "確認", "質問", "散歩"].forEach(function (nounJp) {
+      var key = grammarSurfaceMap[nounJp];
+      if (!key) return;
+      ["する", "し", "します", "しません", "しました", "しませんでした", "して", "した", "しない", "しよう"].forEach(function (suf) {
+        registerGrammarSurface(nounJp + suf, key, false);
+      });
+    });
+  })();
+
+  function tokenizeJapaneseSegments(text) {
+    var src = String(text || "");
+    var segments = [];
+    if (!src) return segments;
+    var jpRunRegex = /[\u3040-\u30ff\u3400-\u9fffー々]+/g;
+    var lastIdx = 0;
+    var match;
+    while ((match = jpRunRegex.exec(src)) !== null) {
+      if (match.index > lastIdx) {
+        segments.push({ type: "plain", start: lastIdx, end: match.index, text: src.slice(lastIdx, match.index) });
+      }
+      var run = match[0];
+      var runOffset = match.index;
+      var pos = 0;
+      while (pos < run.length) {
+        var matchedKey = null;
+        var matchedText = "";
+        var maxTry = Math.min(grammarMaxSurfaceLen, run.length - pos);
+        for (var len = maxTry; len >= 1; len--) {
+          var sub = run.slice(pos, pos + len);
+          if (sub === "はい" && run.slice(pos, pos + 4) === "はいくら") continue;
+          if (grammarSurfaceMap[sub]) {
+            matchedKey = grammarSurfaceMap[sub];
+            matchedText = sub;
+            break;
+          }
+        }
+        if (!matchedKey) {
+          var singleChar = run.charAt(pos);
+          if (/[\u4e00-\u9faf]/.test(singleChar) && grammarSingleKanjiMap[singleChar]) {
+            matchedKey = grammarSingleKanjiMap[singleChar];
+            matchedText = singleChar;
+          }
+        }
+        if (matchedKey) {
+          segments.push({
+            type: "word",
+            start: runOffset + pos,
+            end: runOffset + pos + matchedText.length,
+            text: matchedText,
+            key: matchedKey,
+            surface: matchedText
+          });
+          pos += matchedText.length;
+        } else {
+          segments.push({
+            type: "plain",
+            start: runOffset + pos,
+            end: runOffset + pos + 1,
+            text: run.charAt(pos)
+          });
+          pos++;
+        }
+      }
+      lastIdx = jpRunRegex.lastIndex;
+    }
+    if (lastIdx < src.length) {
+      segments.push({ type: "plain", start: lastIdx, end: src.length, text: src.slice(lastIdx) });
+    }
+    return segments;
+  }
+
+  function renderSegmentHtml(seg, sliceStart, sliceEnd) {
+    var chunk = seg.text.slice(sliceStart - seg.start, sliceEnd - seg.start);
+    if (!chunk) return "";
+    if (seg.type !== "word") return esc(chunk);
+    return '<button type="button" class="jp-word-link" data-jp-word="' + esc(seg.key) + '" data-jp-surface="' + esc(seg.surface) + '">' + esc(chunk) + '</button>';
+  }
+
+  function linkifyJapaneseText(text) {
+    var segs = tokenizeJapaneseSegments(text);
+    return segs.map(function (seg) {
+      return renderSegmentHtml(seg, seg.start, seg.end);
+    }).join("");
+  }
+
+  function resolveFocusRanges(sentence, focus) {
+    if (!focus) return [];
+    var items = Array.isArray(focus) ? focus : [focus];
+    var ranges = [];
+    var cursor = 0;
+    items.forEach(function (spec) {
+      var target = typeof spec === "string" ? spec : (spec && spec.text);
+      if (!target) return;
+      var searchFrom = cursor;
+      if (spec && typeof spec === "object" && spec.after) {
+        var anchorIdx = sentence.indexOf(spec.after, cursor);
+        if (anchorIdx < 0) anchorIdx = sentence.indexOf(spec.after);
+        if (anchorIdx >= 0) searchFrom = anchorIdx + spec.after.length;
+      }
+      var idx = sentence.indexOf(target, searchFrom);
+      if (idx < 0 && searchFrom > 0) idx = sentence.indexOf(target);
+      if (idx >= 0) {
+        ranges.push([idx, idx + target.length]);
+        cursor = Math.max(cursor, idx + target.length);
+      }
+    });
+    ranges.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    ranges.forEach(function (r) {
+      if (!merged.length || r[0] > merged[merged.length - 1][1]) {
+        merged.push([r[0], r[1]]);
+      } else if (r[1] > merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = r[1];
+      }
+    });
+    return merged;
+  }
+
+  function getRelatedWords(word) {
+    var results = [];
+    var seen = Object.create(null);
+    seen[word.id] = true;
+    function addCandidate(cand) {
+      if (!cand || seen[cand.id] || results.length >= 6) return;
+      seen[cand.id] = true;
+      results.push(cand);
+    }
+
+    if (Array.isArray(word.relatedHints)) {
+      word.relatedHints.forEach(function (hintSurface) {
+        var key = grammarSurfaceMap[hintSurface];
+        if (key && grammarWordLookup[key]) addCandidate(grammarWordLookup[key]);
+      });
+    }
+
+    var kanjiSource = (word.j || "") + (word.matchedSurface || "");
+    var kanjis = kanjiSource.match(/[\u4e00-\u9faf]/g) || [];
+    if (kanjis.length) {
+      var kanjiHits = [];
+      ALL_WORDS.forEach(function (cand) {
+        if (seen[cand.id] || !cand.j) return;
+        var shared = 0;
+        kanjis.forEach(function (kChar) {
+          if (cand.j.indexOf(kChar) >= 0) shared++;
+        });
+        if (shared > 0) kanjiHits.push({ word: cand, score: shared * 10 - (cand.level === "N4" ? 1 : 0) });
+      });
+      kanjiHits.sort(function (a, b) { return b.score - a.score; });
+      kanjiHits.slice(0, 4).forEach(function (item) { addCandidate(item.word); });
+    }
+
+    if (results.length < 6 && !word.isVirtual) {
+      ALL_WORDS.forEach(function (cand) {
+        if (results.length >= 6) return;
+        if (cand.c === word.c && cand.pos === word.pos) addCandidate(cand);
+      });
+      ALL_WORDS.forEach(function (cand) {
+        if (results.length >= 6) return;
+        if (cand.c === word.c) addCandidate(cand);
+      });
+    }
+    return results;
+  }
+
   function positionPopup(popup, rect) {
     popup.hidden = false;
     popup.style.left = "12px";
@@ -817,44 +1359,69 @@
     if (!currentPopupWord) return;
     var word = currentPopupWord;
     var part = POS_CATS.find(function (item) { return item[0] === word.pos; });
-    var isFavorite = favoriteWordIds.indexOf(word.id) >= 0;
+    var posLabel = part ? part[1] : (EXTRA_POS_LABELS[word.pos] || "Từ khác & giao tiếp");
+    var isFavorite = !word.isVirtual && favoriteWordIds.indexOf(word.id) >= 0;
     var examples = [];
     var kanjiForms = word.j ? [word.j] : [];
-    var readingForms = word.k.length > 1 && word.k.indexOf("~") < 0 ? [word.k] : [];
-    if (word.level === "N4" && word.pos === "verb") {
+    var readingForms = word.k && word.k.length > 1 && word.k.indexOf("~") < 0 ? [word.k] : [];
+    if (word.matchedSurface) {
+      if (kanjiForms.indexOf(word.matchedSurface) < 0) kanjiForms.push(word.matchedSurface);
+    }
+    if (word.pos === "verb") {
       if (word.j && word.j.endsWith("る") && word.j.length > 2) kanjiForms.push(word.j.slice(0, -1));
-      if (word.k.endsWith("る") && word.k.length > 2) readingForms.push(word.k.slice(0, -1));
+      if (word.k && word.k.endsWith("る") && word.k.length > 2) readingForms.push(word.k.slice(0, -1));
     }
     ALL_GRAMMAR.forEach(function (lesson) {
       lesson.examples.forEach(function (example) {
-        var matchesKanji = kanjiForms.some(function (form) { return example.jp.indexOf(form) >= 0; });
-        var matchesReading = readingForms.some(function (form) { return example.jp.indexOf(form) >= 0; });
+        var matchesKanji = kanjiForms.some(function (form) { return form && example.jp.indexOf(form) >= 0; });
+        var matchesReading = readingForms.some(function (form) { return form && example.jp.indexOf(form) >= 0; });
         if ((matchesKanji || matchesReading) && !examples.some(function (item) { return item.jp === example.jp; }) && examples.length < 2) {
           examples.push(example);
         }
       });
     });
     $("wordPopupTerm").textContent = word.j || word.k;
-    $("wordPopupKanji").textContent = word.j ? "Kanji: " + word.j : "Từ viết bằng kana";
+    if (word.matchedSurface && word.matchedSurface !== (word.j || word.k)) {
+      $("wordPopupSurface").hidden = false;
+      $("wordPopupSurface").textContent = "Trong câu: " + word.matchedSurface + " (từ gốc: " + (word.j || word.k) + ")";
+    } else {
+      $("wordPopupSurface").hidden = true;
+      $("wordPopupSurface").textContent = "";
+    }
+    $("wordPopupKanji").textContent = word.j ? "Kanji: " + word.j + (word.level ? " · " + word.level : "") : "Từ viết bằng kana" + (word.level ? " · " + word.level : "");
     $("wordPopupReading").textContent = "Cách đọc: " + word.k;
     $("wordPopupRomaji").textContent = "Romaji: " + word.r;
     $("wordPopupMeaning").textContent = "Nghĩa: " + word.v;
-    $("wordPopupPartOfSpeech").textContent = "Từ loại: " + (part ? part[1] : "Từ khác & giao tiếp");
+    $("wordPopupPartOfSpeech").textContent = "Từ loại: " + posLabel;
     $("wordPopupExamples").innerHTML = examples.length
       ? examples.map(function (example) {
         return '<div class="word-info-example"><span class="word-info-example-jp jp">' + esc(example.jp) + '</span><span class="word-info-example-romaji">' + esc(example.r) + '</span><span class="word-info-example-vi">' + esc(example.vi) + "</span></div>";
       }).join("")
       : '<p class="word-info-no-examples">Chưa có câu ví dụ chứa từ này trong các bài hiện có.</p>';
+
+    var related = getRelatedWords(word);
+    $("wordPopupRelatedWrap").hidden = related.length === 0;
+    $("wordPopupRelated").innerHTML = related.map(function (rel) {
+      return '<button type="button" class="word-related-chip" data-related-id="' + esc(rel.id) + '">' +
+        '<span class="word-related-jp">' + esc(rel.j || rel.k) + '</span>' +
+        '<span class="word-related-vi">' + esc(rel.v) + '</span>' +
+      '</button>';
+    }).join("");
+
+    $("wordPopupStar").hidden = !!word.isVirtual;
     $("wordPopupStar").textContent = isFavorite ? "★ Đã lưu" : "☆ Lưu từ";
     $("wordPopupStar").setAttribute("aria-label", isFavorite ? "Bỏ lưu từ" : "Lưu từ");
     $("wordPopupStar").setAttribute("aria-pressed", String(isFavorite));
   }
   function openWordInfo(word, trigger) {
     currentPopupWord = word;
-    currentPopupTrigger = trigger;
+    if (trigger && !wordInfoPopup.contains(trigger)) currentPopupTrigger = trigger;
     renderWordInfoPopup();
-    positionPopup(wordInfoPopup, trigger.getBoundingClientRect());
-    if (activePlanSession && activePlanSession.id === "review" && activePlanSession.mode === "dict" && !activePlanSession.done) {
+    var anchorRect = (currentPopupTrigger && document.contains(currentPopupTrigger))
+      ? currentPopupTrigger.getBoundingClientRect()
+      : (trigger ? trigger.getBoundingClientRect() : wordInfoPopup.getBoundingClientRect());
+    positionPopup(wordInfoPopup, anchorRect);
+    if (!word.isVirtual && activePlanSession && activePlanSession.id === "review" && activePlanSession.mode === "dict" && !activePlanSession.done) {
       activePlanSession.seen[word.id] = true;
       var seenCnt = Object.keys(activePlanSession.seen).length;
       if (seenCnt >= activePlanSession.target) {
@@ -1031,8 +1598,18 @@
     if (button && window.playAudio) window.playAudio(event, button.getAttribute("data-word"), 0.5);
   });
   $("wordPopupClose").addEventListener("click", function () { closeWordInfo(true); });
-  $("wordPopupStar").addEventListener("click", function () {
+  $("wordPopupSpeak").addEventListener("click", function (event) {
     if (!currentPopupWord) return;
+    if (window.playAudio) window.playAudio(event, currentPopupWord.k || currentPopupWord.j, 0.5);
+  });
+  $("wordPopupRelated").addEventListener("click", function (event) {
+    var relBtn = event.target.closest("[data-related-id]");
+    if (!relBtn) return;
+    var nextWord = grammarWordLookup[relBtn.getAttribute("data-related-id")];
+    if (nextWord) openWordInfo(nextWord, relBtn);
+  });
+  $("wordPopupStar").addEventListener("click", function () {
+    if (!currentPopupWord || currentPopupWord.isVirtual) return;
     var favoriteIndex = favoriteWordIds.indexOf(currentPopupWord.id);
     if (favoriteIndex >= 0) favoriteWordIds.splice(favoriteIndex, 1);
     else favoriteWordIds.push(currentPopupWord.id);
@@ -1043,7 +1620,6 @@
     if (favoriteIndex < 0 && activePlanSession && activePlanSession.id === "review" && activePlanSession.mode === "dict" && !activePlanSession.done) {
       completePlanSession("Đã lưu ★ từ '" + currentPopupWord.k + "' vào Từ điển!");
     }
-    currentPopupTrigger = null;
   });
   document.addEventListener("pointerdown", function (event) {
     if (!wordInfoPopup.hidden && !wordInfoPopup.contains(event.target)) closeWordInfo(false);
@@ -1057,7 +1633,8 @@
   document.addEventListener("mouseup", scheduleQuickTranslation);
   document.addEventListener("touchend", scheduleQuickTranslation, { passive: true });
   document.addEventListener("selectionchange", scheduleQuickTranslation);
-  window.addEventListener("scroll", function () {
+  window.addEventListener("scroll", function (event) {
+    if (event.target === wordInfoPopup || wordInfoPopup.contains(event.target)) return;
     if (!wordInfoPopup.hidden) {
       if (currentPopupTrigger && document.contains(currentPopupTrigger)) positionPopup(wordInfoPopup, currentPopupTrigger.getBoundingClientRect());
       else closeWordInfo(false);
@@ -1691,17 +2268,38 @@
       return searchable.indexOf(query) >= 0;
     });
     var svgSpeaker = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+    function renderNonFocusRange(segs, from, to) {
+      if (from >= to) return "";
+      var out = "";
+      for (var si = 0; si < segs.length; si++) {
+        var seg = segs[si];
+        if (seg.end <= from) continue;
+        if (seg.start >= to) break;
+        var a = Math.max(from, seg.start);
+        var b = Math.min(to, seg.end);
+        out += renderSegmentHtml(seg, a, b);
+      }
+      return out;
+    }
     function highlightFocus(sentence, focus) {
-      if (!focus) return esc(sentence);
-      var index = sentence.indexOf(focus);
-      if (index < 0) return esc(sentence);
-      return esc(sentence.slice(0, index)) + '<mark class="grammar-focus">' + esc(focus) + '</mark>' + esc(sentence.slice(index + focus.length));
+      var ranges = resolveFocusRanges(sentence, focus);
+      if (!ranges.length) return linkifyJapaneseText(sentence);
+      var segs = tokenizeJapaneseSegments(sentence);
+      var out = "";
+      var pos = 0;
+      ranges.forEach(function (range) {
+        if (range[0] > pos) out += renderNonFocusRange(segs, pos, range[0]);
+        out += '<mark class="grammar-focus">' + linkifyJapaneseText(sentence.slice(range[0], range[1])) + '</mark>';
+        pos = range[1];
+      });
+      if (pos < sentence.length) out += renderNonFocusRange(segs, pos, sentence.length);
+      return out;
     }
     var hasPracticeData = typeof GRAMMAR_PRACTICE !== "undefined" && GRAMMAR_PRACTICE[grammarLevel];
     var html = matches.map(function(item, visibleIndex) {
       var g = item.lesson, index = item.index;
       var explanationHtml = grammarHelp[index].map(function (explanation) {
-        return '<li class="grammar-explanation-item"><strong class="grammar-explanation-pattern">' + esc(explanation.pattern) + '</strong><span>' + esc(explanation.text) + '</span></li>';
+        return '<li class="grammar-explanation-item"><strong class="grammar-explanation-pattern">' + linkifyJapaneseText(explanation.pattern) + '</strong><span>' + linkifyJapaneseText(explanation.text) + '</span></li>';
       }).join("");
       var exHtml = g.examples.map(function(ex) {
         return '<div class="ex"><button class="ex-audio" onclick="window.playAudio(event, \'' + esc(ex.jp) + '\')">' + svgSpeaker + '</button><div class="ex-text"><span class="ex-jp">' + highlightFocus(ex.jp, ex.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(ex.r) + '</span><span class="ex-vi">' + esc(ex.vi) + '</span></div></div>';
@@ -1713,7 +2311,7 @@
       var practiceBtn = hasPracticeData && hasPracticeData[index]
         ? '<button type="button" class="grammar-practice-button" data-grammar-practice="' + index + '">🎯 Luyện bài này</button>'
         : '';
-      return '<details class="grammar-card grammar-lesson"' + (shouldOpen ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span><span class="lesson-status-slot">' + (isPracticed ? '<span class="lesson-practiced-badge">Đã luyện ✓</span>' : '') + '</span></summary><div class="grammar-body"><div class="formula">' + esc(g.formula) + '</div><div class="meaning">' + esc(g.meaning) + '</div><section class="grammar-explanations" aria-label="Giải thích từng mẫu"><h4>Giải thích từng mẫu</h4><ul class="grammar-explanation-list">' + explanationHtml + '</ul></section><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + esc(g.usage) + '</div><div class="examples">' + exHtml + '</div><div class="grammar-card-actions">' + practiceBtn + '<button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button></div></div></details>';
+      return '<details class="grammar-card grammar-lesson"' + (shouldOpen ? " open" : "") + '><summary><span class="lesson-number">Bài ' + lessonNumber + '</span><span class="lesson-heading">' + esc(g.title) + '</span><span class="lesson-status-slot">' + (isPracticed ? '<span class="lesson-practiced-badge">Đã luyện ✓</span>' : '') + '</span></summary><div class="grammar-body"><div class="formula">' + linkifyJapaneseText(g.formula) + '</div><div class="meaning">' + linkifyJapaneseText(g.meaning) + '</div><section class="grammar-explanations" aria-label="Giải thích từng mẫu"><h4>Giải thích từng mẫu</h4><ul class="grammar-explanation-list">' + explanationHtml + '</ul></section><div class="usage"><span class="key-note-label">Ghi nhớ:</span> ' + linkifyJapaneseText(g.usage) + '</div><div class="examples">' + exHtml + '</div><div class="grammar-card-actions">' + practiceBtn + '<button type="button" class="grammar-learned-button" data-grammar-learned="' + index + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã học ✓" : "Đánh dấu đã học") + '</button></div></div></details>';
     }).join("");
     focusGrammarIndex = -1;
     container.innerHTML = html || '<p class="hint">Không tìm thấy mẫu ngữ pháp phù hợp.</p>';
@@ -1729,7 +2327,7 @@
     });
     $("grammarChecklistContent").innerHTML = checklistMatches.map(function (item) {
       var isLearned = learnedGrammarChecklist.indexOf(item.id) >= 0;
-      return '<article class="grammar-card grammar-checklist-item"><h3>' + esc(item.title) + '</h3><div class="formula">' + esc(item.formula) + '</div><div class="meaning">' + esc(item.meaning) + '</div><div class="examples"><div class="ex"><div class="ex-text"><span class="ex-jp">' + esc(item.example.jp) + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(item.example.r) + '</span><span class="ex-vi">' + esc(item.example.vi) + '</span></div></div></div><button type="button" class="grammar-learned-button" data-grammar-checklist="' + esc(item.id) + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã ôn ✓" : "Đánh dấu đã ôn") + '</button></article>';
+      return '<article class="grammar-card grammar-checklist-item"><h3>' + linkifyJapaneseText(item.title) + '</h3><div class="formula">' + linkifyJapaneseText(item.formula) + '</div><div class="meaning">' + linkifyJapaneseText(item.meaning) + '</div><div class="examples"><div class="ex"><div class="ex-text"><span class="ex-jp">' + highlightFocus(item.example.jp, item.example.focus || "") + '</span><span class="hint" style="font-size:0.8rem; margin-bottom:2px;">' + esc(item.example.r) + '</span><span class="ex-vi">' + esc(item.example.vi) + '</span></div></div></div><button type="button" class="grammar-learned-button" data-grammar-checklist="' + esc(item.id) + '" aria-pressed="' + isLearned + '">' + (isLearned ? "Đã ôn ✓" : "Đánh dấu đã ôn") + '</button></article>';
     }).join("") || '<p class="hint">Không tìm thấy mẫu bổ sung phù hợp.</p>';
     $("grammarChecklistProgress").textContent = learnedGrammarChecklist.length + " / " + grammarChecklist.length + " mẫu đã ôn";
   }
@@ -1768,7 +2366,34 @@
     renderGrammar();
   }
 
+  function handleGrammarWordClick(event) {
+    var jpBtn = event.target.closest("[data-jp-word]");
+    if (!jpBtn) return false;
+    var key = jpBtn.getAttribute("data-jp-word");
+    var surface = jpBtn.getAttribute("data-jp-surface");
+    var entry = grammarWordLookup[key];
+    if (entry) {
+      var payload = {
+        id: entry.id,
+        k: entry.k,
+        j: entry.j,
+        r: entry.r,
+        v: entry.v,
+        c: entry.c,
+        pos: entry.pos,
+        level: entry.level,
+        isVirtual: !!entry.isVirtual,
+        relatedHints: entry.relatedHints,
+        matchedSurface: surface || ""
+      };
+      openWordInfo(payload, jpBtn);
+      return true;
+    }
+    return false;
+  }
+
   $("grammarContent").addEventListener("click", function (event) {
+    if (handleGrammarWordClick(event)) return;
     var practiceBtn = event.target.closest("[data-grammar-practice]");
     if (practiceBtn) {
       var pIdx = parseInt(practiceBtn.getAttribute("data-grammar-practice"), 10);
@@ -1784,6 +2409,7 @@
   });
 
   $("grammarChecklistContent").addEventListener("click", function (event) {
+    if (handleGrammarWordClick(event)) return;
     var button = event.target.closest("[data-grammar-checklist]");
     if (!button) return;
     var id = button.getAttribute("data-grammar-checklist");
