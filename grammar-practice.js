@@ -1,4 +1,4 @@
-﻿// grammar-practice.js - Dữ liệu luyện tập cho 25 bài N5 và 25 bài N4 (hỗ trợ Romaji & gợi ý từ vựng)
+// grammar-practice.js - Dữ liệu luyện tập cho 25 bài N5 và 25 bài N4 (hỗ trợ Romaji & gợi ý từ vựng)
 const GRAMMAR_PRACTICE = {
   N5: [
     // N5 Bài 01: Chào hỏi và giới thiệu
