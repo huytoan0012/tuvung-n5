@@ -87,6 +87,7 @@
   });
   var ALL_WORDS = N5_WORDS.concat(N4_WORDS);
   var ALL_GRAMMAR = GRAMMAR.concat(N4_GRAMMAR);
+  var showFurigana = localStorage.getItem("n5_furigana") !== "0";
   var practiceLevel = localStorage.getItem("n5_practice_level") === "N4" ? "N4" : "N5";
   var WORDS = practiceLevel === "N4" ? N4_WORDS : N5_WORDS;
   var SHUFFLED_WORDS = shuffle(WORDS.slice());
@@ -573,6 +574,12 @@
     var totalGrammarLearned = n5Learned + n4Learned;
     var totalGrammarCount = GRAMMAR.length + N4_GRAMMAR.length;
     var weakKanaTotal = Object.keys(weakKana).length;
+
+    var startCard = $("startCard");
+    if (startCard) {
+      var hasProgress = Object.keys(state.known).length > 0 || (state.stats.totalQuiz || 0) > 0 || totalGrammarLearned > 0;
+      startCard.hidden = hasProgress || localStorage.getItem("n5_start_dismissed") === "1";
+    }
 
     $("homeModFlashCount").textContent = "N5 · N4 · " + ALL_WORDS.length + " thẻ";
     $("homeModQuizCount").textContent = "3 chế độ · " + (st.totalQuiz || 0) + " câu";
@@ -2459,6 +2466,51 @@
     showGrammar();
   };
   $("homeSection").addEventListener("click", function (event) {
+    if (event.target.closest("#startDismiss")) {
+      try { localStorage.setItem("n5_start_dismissed", "1"); } catch (e) {}
+      renderHome();
+      return;
+    }
+    var startStep = event.target.closest("[data-start]");
+    if (startStep) {
+      clearPlanSession();
+      var step = startStep.getAttribute("data-start");
+      if (step === "kana") {
+        showAlphabet();
+        $("btnHiragana").click();
+        setTimeout(function () {
+          var grid = $("alphabetGrid");
+          if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      } else if (step === "vocab") {
+        if (practiceLevel !== "N5") {
+          practiceLevel = "N5";
+          WORDS = N5_WORDS;
+          SHUFFLED_WORDS = shuffle(WORDS.slice());
+          try { localStorage.setItem("n5_practice_level", "N5"); } catch (e) {}
+          practiceLevelSelect.value = "N5";
+          state.cat = "all";
+          renderPracticeCategories();
+          save();
+        }
+        state.cat = "all";
+        save();
+        showPractice();
+        setTab("card");
+        state.deck = N5_WORDS.slice(0, 10);
+        state.idx = 0;
+        renderCard();
+      } else if (step === "grammar") {
+        focusGrammarIndex = 0;
+        setGrammarLevel("N5");
+        showGrammar();
+        setTimeout(function () {
+          var firstLesson = document.querySelector("#grammarContent details");
+          if (firstLesson) firstLesson.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
+      return;
+    }
     var preset = event.target.closest("[data-plan-min]");
     if (preset) {
       var m = parseInt(preset.getAttribute("data-plan-min"), 10);
@@ -2598,7 +2650,7 @@
   });
   $("pfName").addEventListener("change", function () { applyName(this.value); renderProfile(); });
 
-  var BACKUP_KEYS = [STORE, "n5_username", "n5_avatar", "n5_goal", "n5_since", "n5_weak_kana_v1", "n5_theme"];
+  var BACKUP_KEYS = [STORE, "n5_username", "n5_avatar", "n5_goal", "n5_since", "n5_weak_kana_v1", "n5_theme", "n5_furigana", "n5_start_dismissed"];
   function pfMsg(t) { $("pfMsg").textContent = t; }
   $("pfExport").onclick = function () {
     var data = {}; BACKUP_KEYS.forEach(function (k) { var v = lsGet(k); if (v !== null) data[k] = v; });
@@ -2673,13 +2725,39 @@
   $("cardScene").addEventListener("touchstart", function(e) { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
   $("cardScene").addEventListener("touchend", function(e) { var touchEndX = e.changedTouches[0].screenX; var diff = touchEndX - touchStartX; if (Math.abs(diff) > 50) { if (diff > 0) $("prev").click(); else $("next").click(); } }, {passive: true});
 
+  function furiganaMarkup(w) {
+    if (!showFurigana || !w.j) return esc(front(w));
+    return '<span class="furi-word"><span class="furi-reading">' + esc(w.k) + '</span><span class="furi-base">' + esc(w.j) + "</span></span>";
+  }
+  function syncFuriganaToggle() {
+    var btn = $("furiganaToggle"); if (!btn) return;
+    btn.textContent = "Furigana: " + (showFurigana ? "Bật" : "Tắt");
+    btn.setAttribute("aria-pressed", String(showFurigana));
+    btn.title = showFurigana ? "Đang hiện cách đọc trên chữ Hán" : "Đang ẩn cách đọc trên chữ Hán";
+  }
+  syncFuriganaToggle();
+  $("furiganaToggle").onclick = function () {
+    showFurigana = !showFurigana;
+    try { localStorage.setItem("n5_furigana", showFurigana ? "1" : "0"); } catch (e) {}
+    syncFuriganaToggle();
+    if ($("practiceSection").hidden) return;
+    if (!$("cardView").hidden) {
+      var flipped = $("card").classList.contains("flipped");
+      renderCard();
+      if (flipped) $("card").classList.add("flipped");
+    } else if (!$("quizPlay").hidden && Q.list[Q.i]) {
+      var big = document.querySelector("#qPrompt .big");
+      if (big) big.innerHTML = furiganaMarkup(Q.list[Q.i].w);
+    }
+  };
+
   function renderCard() {
     var w = state.deck[state.idx]; if (!w) return;
     var card = $("card"); card.classList.remove("flipped");
     var known = !!state.known[w.id];
     var kanjiLine = w.j ? '<div class="hint jp" data-vocab-id="' + esc(w.id) + '">Chữ Hán: ' + esc(w.j) + "</div>" : '<div class="hint">Không có kanji</div>';
     var speakerSvg = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
-    card.innerHTML = '<span class="face front"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="big" data-vocab-id="' + esc(w.id) + '">' + esc(front(w)) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span><span class="face back"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">Đáp án</span>' + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="mid" data-vocab-id="' + esc(w.id) + '">' + esc(w.k) + '</span><span class="romaji-text">' + esc(w.r) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
+    card.innerHTML = '<span class="face front"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">' + (w.j ? "Kanji" : "Kana") + "</span>" + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="big" data-vocab-id="' + esc(w.id) + '">' + furiganaMarkup(w) + '</span><span class="hint">Chạm để xem cách đọc và nghĩa</span></span><span class="face back"><button class="speaker-btn" onclick="window.playAudio(event, \'' + esc(w.k) + '\', 0.5)">' + speakerSvg + '</button><span class="tag">Đáp án</span>' + (known ? '<span class="known-badge">Đã thuộc</span>' : "") + '<span class="mid" data-vocab-id="' + esc(w.id) + '">' + esc(w.k) + '</span><span class="romaji-text">' + esc(w.r) + '</span><span class="vi">' + esc(w.v) + "</span>" + kanjiLine + "</span>";
     $("cardPos").textContent = "Thẻ " + (state.idx + 1) + " / " + state.deck.length;
     var n = state.deck.filter(function (x) { return state.known[x.id]; }).length;
     $("cardKnown").textContent = "Đã thuộc " + n + " / " + state.deck.length;
@@ -2740,11 +2818,14 @@
   bindSeg("numSeg", "data-n", function (v) { state.num = parseInt(v, 10); save(); refreshSetup(); });
   bindSeg("modeSeg", "data-mode", function (v) { state.mode = v; save(); $("dirField").style.display = (v === "listen") ? "none" : "flex"; refreshSetup(); });
 
-  function refreshSetup() { var size = poolFor(state.cat).length; var n = Math.min(state.num, size); var txt = "Chủ đề đang chọn có " + size + " từ. Bài " + (state.mode === "quiz" ? "trắc nghiệm " : state.mode === "type" ? "đánh máy " : "nghe hiểu ") + "sẽ gồm " + n + " câu."; $("setupNote").textContent = txt; $("dirField").style.display = (state.mode === "listen") ? "none" : "flex"; }
+  function refreshSetup() { var size = poolFor(state.cat).length; var n = Math.min(state.num, size); var txt = "Chủ đề đang chọn có " + size + " từ. Bài " + (state.mode === "quiz" ? "trắc nghiệm " : state.mode === "type" ? "đánh máy " : "nghe hiểu ") + "sẽ gồm " + n + " câu" + (state.mode === "type" ? " — gõ kana hoặc romaji đều được." : "."); $("setupNote").textContent = txt; $("dirField").style.display = (state.mode === "listen") ? "none" : "flex"; }
   function showSetup() { $("quizSetup").hidden = false; $("quizPlay").hidden = true; $("quizDone").hidden = true; refreshSetup(); }
 
   function makeQuestions(customCount) {
-    var pool = poolFor(state.cat);
+    var pool = state.mode === "type"
+      ? poolFor(state.cat).filter(function (w) { return w.k && !/[~〜\/／]/.test(w.k); })
+      : poolFor(state.cat);
+    if (!pool.length) pool = poolFor(state.cat);
     var limit = typeof customCount === "number" && customCount > 0 ? customCount : state.num;
     var picked = shuffle(pool).slice(0, Math.min(limit, pool.length));
     return picked.map(function (w) {
@@ -2767,9 +2848,9 @@
       renderPlanBanner();
     }
     $("qPos").textContent = "Câu " + (Q.i + 1) + " / " + Q.list.length; $("qScore").textContent = "Đúng " + Q.score; $("qBar").style.width = (Q.i / Q.list.length * 100) + "%";
-    if (state.mode === "quiz") { if (state.dir === "jv") { $("qPrompt").innerHTML = '<span class="hint">Từ này có nghĩa là gì?</span><span class="big">' + esc(front(w)) + "</span>"; } else { $("qPrompt").innerHTML = '<span class="hint">Chọn từ tiếng Nhật đúng</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; } }
+    if (state.mode === "quiz") { if (state.dir === "jv") { $("qPrompt").innerHTML = '<span class="hint">Từ này có nghĩa là gì?</span><span class="big">' + furiganaMarkup(w) + "</span>"; } else { $("qPrompt").innerHTML = '<span class="hint">Chọn từ tiếng Nhật đúng</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; } }
     else if (state.mode === "listen") { $("qPrompt").innerHTML = '<span class="hint">Nghe và chọn chữ đúng</span><button class="btn primary" id="qPlayAudio" style="margin-top:10px;">Nghe lại</button>'; setTimeout(function() { window.playAudio(null, w.k, 0.5); }, 300); $("qPlayAudio").onclick = function() { window.playAudio(null, w.k, 0.5); }; }
-    else { $("qPrompt").innerHTML = '<span class="hint">Nhìn nghĩa và gõ chữ Nhật</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; }
+    else { $("qPrompt").innerHTML = '<span class="hint">Nhìn nghĩa và gõ chữ Nhật (kana hoặc romaji)</span><span class="vi" style="font-size:clamp(1.5rem,7vw,2.1rem)">' + esc(w.v) + "</span>"; }
     var content = $("qContent"); content.innerHTML = "";
     if (state.mode === "quiz" || state.mode === "listen") {
       content.innerHTML = '<div class="options" id="qOptions"></div>';
@@ -2777,13 +2858,30 @@
       $("qOptions").innerHTML = optHtml;
       $("qOptions").onclick = function (e) { var b = e.target.closest(".opt"); if (!b || Q.answered) return; Q.answered = true; var chosen = q.options[parseInt(b.getAttribute("data-i"), 10)]; var ok = chosen.id === w.id; if (ok) Q.score++; else Q.wrong.push(w); Array.prototype.forEach.call($("qOptions").children, function (btn, idx) { btn.disabled = true; if (q.options[idx].id === w.id) btn.classList.add("correct"); else if (btn === b) btn.classList.add("wrong"); }); showExplain(ok, w); };
     } else {
-      content.innerHTML = '<div class="typing-area"><input type="text" id="qInput" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập bằng Hiragana/Katakana..."></div>';
+      content.innerHTML = '<div class="typing-area"><input type="text" id="qInput" class="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Gõ kana hoặc romaji..."><p class="typing-hint">Không cần bàn phím tiếng Nhật — gõ romaji (vd. taberu) cũng được chấp nhận.</p></div>';
       var inp = $("qInput"); inp.focus(); inp.onkeydown = function (e) { if (e.key === "Enter" && !Q.answered) { e.preventDefault(); checkTyping(w); } };
     }
     $("qExplain").hidden = true; $("qNext").hidden = true; $("qSpeak").hidden = true; $("qNext").textContent = Q.i === Q.list.length - 1 ? "Xem kết quả" : "Câu tiếp";
   }
 
-  function checkTyping(w) { var inp = $("qInput"); var val = inp.value.trim(); if (!val) return; Q.answered = true; var ok = (val === w.k); if (ok) Q.score++; else Q.wrong.push(w); if (ok) inp.classList.add("correct"); else inp.classList.add("wrong"); inp.disabled = true; showExplain(ok, w); }
+  function normalizeTyping(value) {
+    return String(value || "")
+      .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .toLowerCase()
+      .replace(/[\s\-'’・]/g, "");
+  }
+  function typingMatches(value, w) {
+    var raw = String(value || "").trim();
+    if (!raw) return false;
+    if (raw === w.k) return true;
+    var normalized = normalizeTyping(raw);
+    if (!normalized) return false;
+    if (normalized === normalizeTyping(w.k)) return true;
+    if (normalized === normalizeTyping(w.r)) return true;
+    if (w.r === "o" && normalized === "wo") return true;
+    return false;
+  }
+  function checkTyping(w) { var inp = $("qInput"); var val = inp.value.trim(); if (!val) return; Q.answered = true; var ok = typingMatches(val, w); if (ok) Q.score++; else Q.wrong.push(w); if (ok) inp.classList.add("correct"); else inp.classList.add("wrong"); inp.disabled = true; showExplain(ok, w); }
   function showExplain(ok, w) { var ex = $("qExplain"); ex.innerHTML = (ok ? "Chính xác! " : "Chưa đúng. ") + "<b>" + esc(w.j ? w.j + " · " + w.k : w.k) + "</b> nghĩa là " + esc(w.v) + "."; ex.hidden = false; state.stats.totalQuiz++; if (ok) state.stats.correctQuiz++; logActivity(1); save(); updateDashboard(); $("qScore").textContent = "Đúng " + Q.score; $("qNext").hidden = false; $("qSpeak").hidden = false; $("qNext").focus(); }
   $("qNext").onclick = function () { if (Q.i < Q.list.length - 1) { Q.i++; renderQ(); } else { finish(); } };
 

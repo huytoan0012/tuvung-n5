@@ -459,6 +459,102 @@
     color: var(--muted);
   }
 
+  /* ===== Người mới: bắt đầu từ con số 0 ===== */
+  .start-card {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 72%);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+  .start-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .start-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .start-title {
+    margin: 3px 0 3px;
+    font-size: 1.14rem;
+    font-weight: 800;
+  }
+  .start-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .start-dismiss {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .start-dismiss:hover { background: var(--surface-2); color: var(--fg); }
+  .start-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .start-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-align: left;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--fg);
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+  .start-step:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+  .start-num {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .start-step-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .start-step-copy b { font-size: 0.9rem; }
+  .start-step-copy small {
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
   .home-modules {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -908,6 +1004,8 @@
   .chart-bar-fill { height: 100%; background: var(--good); transition: width 0.4s ease; }
 
   .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .practice-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .furigana-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .tabs { display: inline-flex; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; gap: 4px; }
   .tab { border: 0; background: transparent; padding: 9px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted); transition: background 0.15s, color 0.15s; }
   .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -1018,6 +1116,9 @@
   .tag { position: absolute; top: 18px; left: 18px; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .known-badge { position: absolute; top: 14px; left: 76px; font-size: 0.76rem; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 3px 9px; border-radius: 8px; }
   .big { font-family: var(--font-jp); font-size: clamp(2.5rem, 12vw, 4.4rem); font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; padding-top: 16px; }
+  .furi-word { display: inline-flex; flex-direction: column; align-items: center; gap: 0.02em; line-height: 1.02; }
+  .furi-reading { font-family: var(--font-jp); font-size: 0.34em; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); line-height: 1.15; }
+  .furi-base { font-family: var(--font-jp); }
   .mid { font-family: var(--font-jp); font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 500; overflow-wrap: anywhere; }
   .romaji-text { font-size: 1rem; color: var(--accent); font-weight: 600; margin-top: -2px; }
   .vi { font-size: clamp(1.2rem, 5vw, 1.55rem); font-weight: 700; text-wrap: balance; }
@@ -1351,6 +1452,7 @@
   .panel h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
   .qprompt { text-align: center; padding: 10px 0 4px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
   .typing-area { display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: center; }
+  .typing-hint { margin: 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
   .typing-input { width: 100%; max-width: 320px; padding: 12px 16px; font-size: 1.2rem; text-align: center; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface-2); color: var(--fg); font-family: var(--font-jp); }
   .typing-input:focus { border-color: var(--accent); outline: none; }
   .typing-input.correct { border-color: var(--good); background: var(--good-soft); }
@@ -1470,6 +1572,9 @@
     .page-header { align-items: center; flex-wrap: nowrap; }
     .page-header .sub { display: none; }
     .home-view { gap: 16px; }
+    .start-card { padding: 14px; gap: 11px; }
+    .start-steps { grid-template-columns: 1fr; gap: 8px; }
+    .start-step { padding: 10px 11px; }
     .home-section-head { margin-bottom: 10px; gap: 2px 10px; }
     .home-section-head h2 { font-size: 1.02rem; }
     .home-section-head span { font-size: 0.78rem; }
@@ -1505,6 +1610,7 @@
     .controls .btn { padding: 8px 6px; font-size: 0.9rem; }
     #cardHint { display: none; }
     .bar { gap: 10px; }
+    .bar .practice-bar-left { flex: 1 1 100%; justify-content: space-between; }
     .bar .field { flex: 1 1 0; min-width: 0; }
     .bar .field label { display: none; }
     .dictionary-levels { gap: 6px; }
@@ -1525,7 +1631,7 @@
     .grammar-group-grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card, .progress > i, .chart-bar-fill, .home-module, .home-task-row, .draw-board.write-success, .draw-board.write-error { transition: none; animation: none; }
+    .card, .progress > i, .chart-bar-fill, .home-module, .home-task-row, .start-step, .draw-board.write-success, .draw-board.write-error { transition: none; animation: none; }
   }
 </style>
 </head>
@@ -1600,6 +1706,31 @@
               <b id="homeWeekSummary">0/7 ngày</b>
             </div>
             <span class="home-today-status" id="homeTodayStatus">✓ Đã điểm danh</span>
+          </div>
+        </div>
+
+        <div class="start-card" id="startCard" hidden>
+          <div class="start-head">
+            <div>
+              <span class="start-kicker">Người mới bắt đầu</span>
+              <h2 class="start-title">Bắt đầu từ con số 0</h2>
+              <p class="start-sub">Chưa cần biết gì trước — chọn một bước bên dưới.</p>
+            </div>
+            <button type="button" class="start-dismiss" id="startDismiss" aria-label="Ẩn gợi ý cho người mới">Ẩn</button>
+          </div>
+          <div class="start-steps">
+            <button type="button" class="start-step" data-start="kana">
+              <span class="start-num" aria-hidden="true">1</span>
+              <span class="start-step-copy"><b>Bảng chữ cái</b><small>Học 5 nguyên âm あ・い・う・え・お</small></span>
+            </button>
+            <button type="button" class="start-step" data-start="vocab">
+              <span class="start-num" aria-hidden="true">2</span>
+              <span class="start-step-copy"><b>10 từ đầu tiên</b><small>Flashcard N5, kèm cách đọc chữ Hán</small></span>
+            </button>
+            <button type="button" class="start-step" data-start="grammar">
+              <span class="start-num" aria-hidden="true">3</span>
+              <span class="start-step-copy"><b>Bài ngữ pháp 01</b><small>Chào hỏi và giới thiệu</small></span>
+            </button>
           </div>
         </div>
 
@@ -1746,9 +1877,12 @@
 
       <section id="practiceSection" hidden>
         <div class="bar" style="margin-bottom: 20px;">
-          <div class="tabs" role="tablist">
-            <button class="tab" role="tab" id="tabCard" aria-selected="true">Flashcard</button>
-            <button class="tab" role="tab" id="tabQuiz" aria-selected="false">Quiz</button>
+          <div class="practice-bar-left">
+            <div class="tabs" role="tablist">
+              <button class="tab" role="tab" id="tabCard" aria-selected="true">Flashcard</button>
+              <button class="tab" role="tab" id="tabQuiz" aria-selected="false">Quiz</button>
+            </div>
+            <button type="button" class="btn small furigana-toggle" id="furiganaToggle" aria-pressed="true">Furigana: Bật</button>
           </div>
           <div class="field"><label for="practiceLevel">Cấp độ</label><select id="practiceLevel"><option value="N5">N5 · Cơ bản</option><option value="N4">N4 · Sơ trung cấp</option></select></div>
           <div class="field"><label for="cat">Chủ đề</label><select id="cat"></select></div>
